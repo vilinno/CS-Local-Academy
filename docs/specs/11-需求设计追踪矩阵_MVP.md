@@ -1,0 +1,53 @@
+# CS Academy Local 需求—设计—测试追踪矩阵（MVP）
+
+> document_id：TRACE-001  
+> version：0.1.0  
+> status：conditionally_approved  
+> owner：项目所有者  
+> reviewers：开发前一致性自审（2026-07-17）  
+> approved_at：待项目所有者确认  
+> last_reviewed_at：2026-07-17
+
+## 1. 核心追踪
+
+| 需求 | 设计/契约 | 数据/API | 测试 |
+|---|---|---|---|
+| 一主一副、暂停不释放 | PRD 4；ADR-0004 | DB Enrollment；API 9 | COURSE-01—06、E2E-03 |
+| 今日学习与提醒 | PRD 8；TECH 4；UX 2—4 | plans/sessions；API 10 | 学习与恢复、性能 |
+| 中断恢复 | PRD 7、14 | recovery cases；API 10 | E2E-02 |
+| 课程包导入与信任 | PRD 5；SCHEMA；RUNNER 3 | packages/trust/auth；API 8 | M0-10、课程包契约 |
+| 活动课程版本固定 | ADR-0008；SCHEMA 15 | pinned fields；upgrade impact | COURSE-06 |
+| Python/Notebook 实验 | RUNNER 2、9 | workspace/jobs/test runs | 实验与评分 |
+| VS Code 外部编辑 | TECH 4；RUNNER 6；UX 6 | Tauri command + workspace | E2E-01 |
+| 自动评分与六类证据 | PRD 14；SCHEMA 11 | attempts/test/mastery | 实验与评分、复测 |
+| 严格 AI 私教 | PRD 11；TUTOR | tutor/transfer API | TUTOR-01—04 |
+| 不可变云端批准 | ADR-0007；DB 6；API 13 | transfer preview/items/attempts | PRIV-01—05、E2E-04 |
+| 教材本地导入 | PRD 9 | user documents；API 11 | 学习与恢复、隐私 |
+| 快速记录问题 | PRD 8.3 | quick notes；API 11 | CRUD + 重启保持 |
+| 学习笔记 | PRD 9.2 | learning notes；API 11 | CRUD + transfer selection |
+| 富内容不可信 | ADR-0009；TECH 7 | resource grants | M0-09 |
+| 备份恢复 | PRD NFR；DB 10 | backup/restore API | 备份迁移删除 |
+| CS106A 主课程 | COURSE-ADAPT | course package | E2E-01、Candidate 真实使用 |
+
+## 2. 非功能追踪
+
+| NFR | 设计 | 测试 |
+|---|---|---|
+| 本地单用户 | TECH 2、5；DB 1 | 无网络核心闭环 |
+| 启动与常驻 | TECH 2、12 | M0-01、热/冷路径 |
+| 权限最小化 | ADR-0003；TECH 4 | M0-02—04 |
+| 数据可恢复 | DB 10—12 | 备份/迁移/中断 |
+| 课程内容安全 | SCHEMA 13—14；RUNNER | 课程包安全矩阵 |
+| Windows V1 | TECH 13 | Windows 实机 Gate |
+
+## 3. 里程碑覆盖
+
+- M0：TECH、SCHEMA、DB、API、RUNNER 的阻塞风险；
+- M1—M3：桌面、课程制度、今日学习和无实验闭环；
+- M4：实验垂直切片；
+- M5：AI 与隐私；
+- M6：Notebook、恢复、报告与备份；
+- M7：完整课程与示范单元；
+- M8：Candidate Gate。
+
+任何新增 P0 需求必须先增加追踪行；没有设计、契约和测试三者之一，不得进入开发。
