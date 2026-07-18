@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "package": {
+    "id": "local.example.exploration",
+    "version": "0.1.0",
+    "title": "最小探索课程"
+  },
+  "content_hash": "bc29548011f9c277a35a22e71746c0cbe8b80df9823d8cc2bbd5a8bf63b2132f",
+  "files": [
+    {
+      "path": "LICENSES.md",
+      "sha256": "07253ea7e4933123a87ca49fd700e8e2aae22579f196265781b1ae9b9332d8d8",
+      "size_bytes": 84
+    },
+    {
+      "path": "course.yaml",
+      "sha256": "8e5e5b9e4aabaae9b8ed96a7642f2c9c918c112d12148c4542cf1573cb4b7fa4",
+      "size_bytes": 536
+    },
+    {
+      "path": "sources.yaml",
+      "sha256": "b210c03ff0169fe0fe79fc221b9c08c398651723afca8a681ba0b9666d17208e",
+      "size_bytes": 310
+    },
+    {
+      "path": "syllabus/objectives.yaml",
+      "sha256": "a73ccca90dd93d210ed6255a613c160918a9a81b5207484b4d233b642b9061b4",
+      "size_bytes": 66
+    },
+    {
+      "path": "syllabus/units.yaml",
+      "sha256": "0467e3e0847c932642a7f7c25b8fb50fd7165c67b6529dbf08096e517a265317",
+      "size_bytes": 58
+    }
+  ],
+  "protected_material_ids": [],
+  "grader_version": "m0-fixture",
+  "environment_digests": [],
+  "lock_hash": "0dffeef1c4ac8a928c498c22f6229071d799d6898784a4a6af00ffef0af1bf23"
+}

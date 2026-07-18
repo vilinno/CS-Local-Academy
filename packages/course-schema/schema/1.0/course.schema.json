@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cs-academy.local/schema/course/1.0/course.schema.json",
+  "title": "CS Academy Local Course Package",
+  "type": "object",
+  "required": ["schema_version", "package", "language", "source", "content", "policies", "runtime", "completion"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "package": {
+      "type": "object",
+      "required": ["id", "version", "title"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{2,63}$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "title": {"type": "string", "minLength": 1},
+        "description": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "language": {
+      "type": "object",
+      "required": ["source", "tutor", "terminology_mode"],
+      "properties": {
+        "source": {"type": "string"},
+        "tutor": {"type": "string"},
+        "terminology_mode": {"enum": ["bilingual", "source_only", "localized"]}
+      },
+      "additionalProperties": true
+    },
+    "source": {"type": "object", "required": ["institution", "course_name"], "additionalProperties": true},
+    "content": {"type": "object", "required": ["objectives_path", "units_path"], "additionalProperties": true},
+    "policies": {"type": "object", "required": ["tutor_policy_ref"], "additionalProperties": true},
+    "runtime": {"type": "object", "required": ["default_environment_ref"], "additionalProperties": true},
+    "completion": {"type": "object", "required": ["required_units"], "additionalProperties": true}
+  },
+  "additionalProperties": false
+}

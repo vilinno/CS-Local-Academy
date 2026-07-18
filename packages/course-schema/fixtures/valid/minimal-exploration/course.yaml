@@ -1,0 +1,21 @@
+schema_version: "1.0"
+package:
+  id: "local.example.exploration"
+  version: "0.1.0"
+  title: "最小探索课程"
+language:
+  source: "zh-CN"
+  tutor: "zh-CN"
+  terminology_mode: "bilingual"
+source:
+  institution: "CS Academy Local"
+  course_name: "M0 Fixture"
+content:
+  objectives_path: "syllabus/objectives.yaml"
+  units_path: "syllabus/units.yaml"
+policies:
+  tutor_policy_ref: "course://tutor-policy/strict-socratic"
+runtime:
+  default_environment_ref: "course://environment/python-basic"
+completion:
+  required_units: "all-core"

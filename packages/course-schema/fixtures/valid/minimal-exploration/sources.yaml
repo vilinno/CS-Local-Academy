@@ -1,0 +1,12 @@
+sources:
+  - id: local-source
+    type: authoring
+    title: Local fixture
+    url: https://example.invalid/m0-fixture
+    accessed_at: "2026-07-18"
+    license:
+      status: reviewed
+      reviewed_by: project-owner
+      reviewed_at: "2026-07-18"
+      evidence: local fixture
+      allowed_use: test-only

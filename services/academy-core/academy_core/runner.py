@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class RunnerLimits:
+    timeout_seconds: int = 30
+    memory_mb: int = 512
+    cpu_count: float = 1.0
+    pids_limit: int = 128
+    output_bytes: int = 1_048_576
+
+
+@dataclass(frozen=True)
+class DockerPolicy:
+    network: bool = False
+    privileged: bool = False
+    read_only_rootfs: bool = True
+    non_root_user: str = "1000:1000"
+    drop_all_capabilities: bool = True
+    docker_socket: bool = False
+
+
+def docker_available() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    result = subprocess.run(
+        ["docker", "info", "--format", "{{.ServerVersion}}"],
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
+    )
+    return result.returncode == 0 and bool(result.stdout.strip())
+
+
+def validate_policy(policy: DockerPolicy) -> None:
+    if policy.network or policy.privileged or not policy.read_only_rootfs:
+        raise ValueError("M0 default Docker policy violation")
+    user = policy.non_root_user.strip().lower()
+    user_id = user.split(":", 1)[0]
+    if (
+        policy.docker_socket
+        or not policy.drop_all_capabilities
+        or not user
+        or user_id in {"0", "root"}
+    ):
+        raise ValueError("M0 Docker capability policy violation")
+
+
+def build_run_command(
+    *,
+    image: str,
+    workspace: Path,
+    command: str,
+    args: list[str],
+    limits: RunnerLimits = RunnerLimits(),
+    policy: DockerPolicy = DockerPolicy(),
+) -> list[str]:
+    validate_policy(policy)
+    if not image or "@sha256:" not in image:
+        raise ValueError("runner images must use a digest")
+    if not workspace.is_absolute():
+        raise ValueError("workspace must be resolved by the core")
+    return [
+        "docker",
+        "run",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges:true",
+        f"--user={policy.non_root_user}",
+        f"--memory={limits.memory_mb}m",
+        f"--cpus={limits.cpu_count}",
+        f"--pids-limit={limits.pids_limit}",
+        f"--mount=type=bind,src={workspace},dst=/workspace,rw",
+        image,
+        command,
+        *args,
+    ]

@@ -1,0 +1,15 @@
+{
+  "name": "cs-academy-local",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/desktop",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "generate:contracts": "python scripts/generate_contracts.py",
+    "test": "python -m pytest",
+    "typecheck": "npm --workspace apps/desktop run typecheck",
+    "build:desktop": "npm --workspace apps/desktop run build"
+  }
+}

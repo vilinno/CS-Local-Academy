@@ -1,8 +1,8 @@
 # CS Academy Local 项目交接
 
 > 快照日期：2026-07-18  
-> 当前阶段：正式开发前  
-> 当前结论：开发前文档已通过内部评审，待项目所有者正式批准后进入 M0  
+> 当前阶段：M0 技术风险验证（实现批次）
+> 当前结论：M0 骨架与自动化验证已实现；Docker/部分 Windows 实机证据待补齐；文档包仍为 `conditionally_approved`
 > 维护规则：每个有实质影响的开发或文档批次结束后更新本文件
 
 ## 1. 一分钟了解项目
@@ -17,11 +17,19 @@ V1 的工程目标是形成可运行的 Windows 桌面闭环；产品有效性�
 
 ### 2.1 已有内容
 
-当前仓库只有设计、评审和约束文档，尚未开始正式产品代码实现，也没有可执行测试。
+当前仓库已包含 M0 技术验证实现和自动化测试；M1—M8 产品功能尚未开始。完整产品 UI、课程内容和正式业务数据库仍未实现。
 
 ```text
 AGENTS.md                     仓库级长期约束
 HANDOVER.md                   当前交接快照
+README.md                     开发入口和 M0 检查说明
+package.json                 Node workspace 与检查脚本
+pyproject.toml               Python 依赖和测试配置
+apps/desktop/                Tauri + React/Vite M0 桌面骨架
+services/academy-core/      FastAPI Sidecar、迁移和安全模块
+packages/                    contracts、课程包 Schema、Runner 说明
+scripts/                     合约生成、课程 CLI、M0 Windows 检查脚本
+tests/                       Python 单元、集成和 M0 环境测试
 docs/
 ├── README.md                 正式开发前文档目录与状态
 ├── 00-设计治理与ADR规范.md
@@ -34,7 +42,7 @@ reviews/
 └── 2026-07-16-现有设计文档评审.md
 ```
 
-根目录存在空的 `.git/` 目录，但当前并不是有效 Git 仓库；`git status` 会失败。正式开发前应由项目所有者决定是否在此目录初始化仓库，不要擅自覆盖或伪造历史。
+根目录 Git 已初始化并建立首个基线提交；没有覆盖或伪造历史。
 
 ### 2.2 文档状态
 
@@ -121,27 +129,28 @@ reviews/
 - `docs/specs/04-本地API接口规范_V1.1.md`；
 - ADR-0001、0002、0003、0010、0011。
 
-## 6. 下一步：仅进入 M0
+## 6. 下一步：完成 M0 实机验证后再进入 M1
 
 ### 6.1 前置动作
 
-1. 由项目所有者明确批准当前 `0.4.0-review` 文档包；
-2. 将批准日期和状态同步到当前基线文档；
-3. 决定是否初始化 Git 仓库；
-4. 确认本机具备 Rust/Tauri、Node、Python 3.12、WebView2、Docker Desktop 和 VS Code 基线环境。
+1. 保持当前 `0.4.0-review` 文档包的 `conditionally_approved` 事实状态，不将本批实现描述为文档已正式批准；
+2. Git 已初始化并建立首个基线提交；
+3. Rust/Tauri、Node、Python 3.12、WebView2 和 VS Code 已检测可用；Docker CLI 可用但 daemon 当前未运行；
+4. Docker daemon 启动后运行 `scripts/windows_m0.ps1`，补齐真实 Docker 与 Tauri 生命周期证据。
 
-### 6.2 首个开发迭代
+### 6.2 首个开发迭代（已实现，待实机收口）
 
-批准后按顺序完成：
+本批次已按以下范围实现：
 
-1. 创建 `apps/desktop`、`services/academy-core`、`packages/contracts`、`packages/course-schema`、`packages/runner` 和 `tests/e2e` 的最小骨架；
-2. 让 Tauri 启动并关闭一个只提供健康检查的 FastAPI Sidecar；
-3. 实现进程内 UI/Core 双 Token 与 `/healthz`；
-4. 建立 FastAPI OpenAPI 到 TypeScript 类型/客户端的可重复生成；
-5. 增加 SQLite 版本门和首个 Alembic migration；
-6. 编写并执行 M0 自动化和 Windows 实机验证脚本。
+1. 创建 M0 最小骨架；
+2. 实现 Tauri Sidecar 启动、ready、退出和 Core/UI 身份边界；
+3. 实现 `/healthz`、最小业务 Job/SSE、凭据租约和文件 handle 桥接；
+4. 建立 OpenAPI → TypeScript 可重复生成；
+5. 增加 SQLite 版本门、首个 Alembic migration 和运行时恢复账本；
+6. 实现富内容清洗、课程包信任门、Docker 参数策略和不可变 transfer preview；
+7. 编写 Python 自动化、课程包 CLI 和 Windows M0 检查脚本。
 
-不要在该迭代中实现完整首页、课程状态机、整套数据库、完整课程包或 AI 功能。
+仍未在该迭代实现完整首页、课程状态机、整套数据库、完整课程包或 AI 产品功能。
 
 ### 6.3 M0 必须验证的风险
 
@@ -172,7 +181,7 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 
 ## 8. 已知风险与注意事项
 
-- 文档契约较完整，但尚未经过真实 Tauri、WebView2、Credential Manager、Docker 和 Windows 文件系统验证；
+- 已完成 Tauri release 应用启动/退出生命周期烟测和本地浏览器技术壳交互；Credential Manager 实际命令、WebView2 release 画面、Docker 和 Windows 文件系统安全场景仍待专项验证；
 - SQLite WAL 是否启用必须由运行时版本门决定，不能仅检查主版本号；
 - 课程内容与 Notebook 输出属于攻击面，不能因为“本地单用户”而跳过清洗；
 - 隐藏材料即使加密，也不能进入学生工作区或 AI 上下文；
@@ -204,3 +213,46 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 - **明确不做**：当前版本范围排除。
 
 禁止把“计划实现”“接口草稿”或“内部评审通过”写成已经发布、已经批准或已经达到 V1 Candidate。
+
+## 10. 2026-07-18 M0 实现批次
+
+### 已完成并验证
+
+- 初始化 Git 并提交文档与仓库基线：`1ccd832 chore: establish project baseline`；
+- 建立 Tauri 2、React、TypeScript、Vite 和 FastAPI Sidecar 最小骨架；
+- 实现 UI/Core 双 Token、`/healthz`、业务 API/内部桥认证、ready 消息和 OpenAPI 安全契约；
+- 实现 SQLite 实际版本门、首个 Alembic migration、M0 运行时任务账本和重启对账；
+- 实现 Job 状态、fetch-stream SSE、事件序号、取消、重试和幂等键最小验证；
+- 实现固定 `m0-fixed` 工作区登记、Core Token 编辑器意图校验和固定路径 VS Code 启动命令；
+- 实现 Markdown/Notebook/SVG/Mermaid 清洗、课程包路径安全与信任生命周期、Docker 参数策略和不可变 transfer preview；
+- 实现课程包 `validate/inspect/lock/pack` CLI 和最小探索课程 fixture；
+- `python -m pytest -q`：24 个测试通过，包含 CORS 预检和固定工作区登记回归用例；
+- `python scripts/generate_contracts.py`：生成 16 个 API 路径和 7 个 Schema；
+- React/Vite `typecheck` 与 production build 通过；
+- Tauri `cargo fmt -- --check`、`cargo check` 和 release executable 构建通过；
+- Windows 生命周期烟测观察到 Tauri 子进程启动 Python Sidecar，退出后父子进程均已结束，且 SQLite 文件已创建；
+- 本地浏览器技术壳已验证“首屏加载 → 刷新状态 → 创建安全探针任务 → 任务完成”，浏览器错误/警告日志为空；
+- 严格 M0 脚本已修正为：仅 Docker daemon 缺失时返回专用退出码 2，非严格模式保留可诊断通过。
+
+### 已完成但未验证
+
+- Tauri 主窗口、WebView2、Credential Manager 实际命令调用尚未完成人工交互验证；
+- release 应用的 ready 注入、WebView2 内前端按钮和 Credential Manager 实际命令尚未单独采集证据；开发服务器中的前端交互已完成浏览器验证；
+- Docker 断网、非特权、资源限制、取消和残留清理尚未在真实 daemon 上执行；
+- 备份恢复目前完成数据库门和代码路径验证，尚未完成断电/进程中断实机演练。
+
+### 阻塞项
+
+- Docker Desktop daemon 当前未运行：`docker info` 无法连接 `dockerDesktopLinuxEngine`；
+- 因此 M0-11 和依赖 Docker 的 Candidate 条件不能标记为通过。
+
+### 下一步最小任务
+
+1. 启动 Docker Desktop daemon；
+2. 运行 `scripts/windows_m0.ps1`；
+3. 记录 Docker 与 Tauri 实机证据；
+4. 只有 M0-01 至 M0-12 全部有可重复证据后，才评审是否进入 M1。
+
+### 明确不做
+
+本批次未实现完整首页、课程状态机、完整数据库、CS106A 完整课程、AI Provider、完整 Notebook 产品能力或 M1—M8 功能；文档状态仍为 `conditionally_approved`，本批次不代表 V1 Candidate 或 V1 Validated。

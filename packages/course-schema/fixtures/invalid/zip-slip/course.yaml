@@ -1,0 +1,5 @@
+schema_version: "1.0"
+package:
+  id: "local.invalid.zip-slip"
+  version: "0.1.0"
+  title: "非法路径 fixture"
