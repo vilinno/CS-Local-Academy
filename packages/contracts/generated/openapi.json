@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "CS Academy Local Core",
-    "description": "M0 contract; high-privilege actions remain Tauri Command only.",
+    "description": "V1 本地 API 契约；高权限操作只通过窄化的 Tauri Command 暴露。",
     "version": "v1"
   },
   "paths": {
@@ -32,6 +32,853 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Update Profile",
+        "operationId": "update_profile_api_v1_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/course-packages": {
+      "get": {
+        "summary": "List Courses",
+        "operationId": "list_courses_api_v1_course_packages_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollment-trials": {
+      "post": {
+        "summary": "Create Enrollment",
+        "operationId": "create_enrollment_api_v1_enrollment_trials_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments": {
+      "get": {
+        "summary": "List Enrollments",
+        "operationId": "list_enrollments_api_v1_enrollments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}": {
+      "get": {
+        "summary": "Get Enrollment",
+        "operationId": "get_enrollment_api_v1_enrollments__enrollment_id__get",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}/activate": {
+      "post": {
+        "summary": "Activate Enrollment",
+        "operationId": "activate_enrollment_api_v1_enrollments__enrollment_id__activate_post",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}/abandon-trial": {
+      "post": {
+        "summary": "Abandon Trial",
+        "operationId": "abandon_trial_api_v1_enrollments__enrollment_id__abandon_trial_post",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}/pause": {
+      "post": {
+        "summary": "Pause Enrollment",
+        "operationId": "pause_enrollment_api_v1_enrollments__enrollment_id__pause_post",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}/resume": {
+      "post": {
+        "summary": "Resume Enrollment",
+        "operationId": "resume_enrollment_api_v1_enrollments__enrollment_id__resume_post",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}/withdraw": {
+      "post": {
+        "summary": "Withdraw Enrollment",
+        "operationId": "withdraw_enrollment_api_v1_enrollments__enrollment_id__withdraw_post",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/enrollments/{enrollment_id}/complete": {
+      "post": {
+        "summary": "Complete Enrollment",
+        "operationId": "complete_enrollment_api_v1_enrollments__enrollment_id__complete_post",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Enrollment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/today/brief": {
+      "get": {
+        "summary": "Get Today",
+        "operationId": "get_today_api_v1_today_brief_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/study-sessions": {
+      "post": {
+        "summary": "Start Session",
+        "operationId": "start_session_api_v1_study_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/study-sessions/{session_id}": {
+      "get": {
+        "summary": "Get Session",
+        "operationId": "get_session_api_v1_study_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/study-sessions/{session_id}/stages/{stage_key}/start": {
+      "post": {
+        "summary": "Save Session",
+        "operationId": "save_session_api_v1_study_sessions__session_id__stages__stage_key__start_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "stage_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Stage Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/study-sessions/{session_id}/complete": {
+      "post": {
+        "summary": "Complete Session",
+        "operationId": "complete_session_api_v1_study_sessions__session_id__complete_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCompleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/quick-notes": {
+      "get": {
+        "summary": "List Notes",
+        "operationId": "list_notes_api_v1_quick_notes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create Note",
+        "operationId": "create_note_api_v1_quick_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reviews/today": {
+      "get": {
+        "summary": "List Reviews",
+        "operationId": "list_reviews_api_v1_reviews_today_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reviews/{review_id}/complete": {
+      "post": {
+        "summary": "Complete Review",
+        "operationId": "complete_review_api_v1_reviews__review_id__complete_post",
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCompleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -717,6 +1564,53 @@
         ],
         "title": "CredentialLeaseRequest"
       },
+      "EnrollmentCreateRequest": {
+        "properties": {
+          "package_record_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Package Record Id"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^(primary|exploration)$",
+            "title": "Role"
+          },
+          "idempotency_key_context": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "package_record_id",
+          "role"
+        ],
+        "title": "EnrollmentCreateRequest"
+      },
+      "EnrollmentUpdateRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "EnrollmentUpdateRequest"
+      },
       "FileHandleRequest": {
         "properties": {
           "category": {
@@ -790,6 +1684,119 @@
         },
         "type": "object",
         "title": "JobRequest"
+      },
+      "ProfileUpdateRequest": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 2,
+            "title": "Locale",
+            "default": "zh-CN"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timezone"
+        ],
+        "title": "ProfileUpdateRequest"
+      },
+      "QuickNoteRequest": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "QuickNoteRequest"
+      },
+      "ReviewCompleteRequest": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "ReviewCompleteRequest"
+      },
+      "SessionCompleteRequest": {
+        "properties": {
+          "reflection": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Reflection"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reflection"
+        ],
+        "title": "SessionCompleteRequest"
+      },
+      "SessionSaveRequest": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "pattern": "^(teaching|practice|reflection)$",
+            "title": "Stage"
+          },
+          "resume": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Resume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "title": "SessionSaveRequest"
+      },
+      "SessionStartRequest": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Task Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id"
+        ],
+        "title": "SessionStartRequest"
       },
       "TransferConsumeRequest": {
         "properties": {

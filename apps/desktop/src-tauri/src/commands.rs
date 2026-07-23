@@ -295,11 +295,46 @@ fn vs_code_candidates(
 }
 
 #[tauri::command]
-pub fn show_notification(notification_intent_id: String) -> Result<(), String> {
+pub fn show_notification(
+    app: tauri::AppHandle,
+    notification_intent_id: String,
+) -> Result<(), String> {
+    use tauri_plugin_notification::NotificationExt;
+
     if notification_intent_id.is_empty() || notification_intent_id.len() > 128 {
         return Err("invalid notification intent".to_string());
     }
-    Ok(())
+    let (title, body) = match notification_intent_id.as_str() {
+        "today-brief" => ("今日学习已准备好", "打开应用查看下一项主线任务与复习安排。"),
+        "resume-session" => ("继续未完成学习", "系统会恢复到上次保存的阶段。"),
+        _ => return Err("notification intent is not registered".to_string()),
+    };
+    app.notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show()
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn get_autostart(app: tauri::AppHandle) -> Result<bool, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    app.autolaunch()
+        .is_enabled()
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn set_autostart(app: tauri::AppHandle, enabled: bool) -> Result<bool, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let manager = app.autolaunch();
+    if enabled {
+        manager.enable().map_err(|error| error.to_string())?;
+    } else {
+        manager.disable().map_err(|error| error.to_string())?;
+    }
+    manager.is_enabled().map_err(|error| error.to_string())
 }
 
 #[tauri::command]

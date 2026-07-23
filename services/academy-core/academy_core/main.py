@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -22,6 +23,7 @@ from .config import Settings
 from .database import DatabaseInfo, initialize_database
 from .errors import error_response
 from .jobs import TERMINAL_STATUSES, DemoJobService, event_frame
+from .learning import LearningConflict, LearningNotFound, LearningService
 from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore, utc_now
 from .transfers import TransferPreviewManager
 
@@ -58,11 +60,49 @@ class TransferConsumeRequest(BaseModel):
     manifest_hash: str = Field(min_length=64, max_length=64)
 
 
+class ProfileUpdateRequest(BaseModel):
+    timezone: str = Field(min_length=1, max_length=64)
+    locale: str = Field(default="zh-CN", min_length=2, max_length=32)
+
+
+class EnrollmentCreateRequest(BaseModel):
+    package_record_id: str = Field(min_length=1, max_length=64)
+    role: str = Field(pattern="^(primary|exploration)$")
+    idempotency_key_context: str | None = Field(default=None, max_length=128)
+
+
+class EnrollmentUpdateRequest(BaseModel):
+    expected_version: int = Field(ge=1)
+
+
+class SessionStartRequest(BaseModel):
+    task_id: str = Field(min_length=1, max_length=64)
+
+
+class SessionSaveRequest(BaseModel):
+    stage: str = Field(pattern="^(teaching|practice|reflection)$")
+    resume: dict[str, Any] = Field(default_factory=dict)
+
+
+class SessionCompleteRequest(BaseModel):
+    reflection: str = Field(min_length=3, max_length=4000)
+
+
+class QuickNoteRequest(BaseModel):
+    body: str = Field(min_length=1, max_length=4000)
+    session_id: str | None = Field(default=None, max_length=36)
+
+
+class ReviewCompleteRequest(BaseModel):
+    answer: str = Field(min_length=3, max_length=4000)
+
+
 class Runtime:
     def __init__(self, settings: Settings):
         self.settings = settings
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         self.engine, self.db_info = initialize_database(settings.data_dir / "academy.db")
+        self.learning = LearningService(self.engine)
         self.store = RuntimeStore(settings.data_dir / "m0-runtime.json")
         self.interrupted_jobs = self.store.reconcile_jobs()
         self.jobs = DemoJobService(self.store)
@@ -208,7 +248,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             title=app.title,
             version=app.version,
             routes=app.routes,
-            description="M0 contract; high-privilege actions remain Tauri Command only.",
+            description="V1 本地 API 契约；高权限操作只通过窄化的 Tauri Command 暴露。",
         )
         document.setdefault("components", {}).setdefault("securitySchemes", {})
         document["components"]["securitySchemes"].update(
@@ -275,6 +315,159 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "docker": {"status": "dependency_check_deferred"},
             "interrupted_jobs": runtime_value.interrupted_jobs,
         }
+
+    @app.get("/api/v1/settings")
+    async def get_profile(request: Request):
+        return require_runtime(request).learning.profile()
+
+    @app.patch("/api/v1/settings")
+    async def update_profile(request: Request, payload: ProfileUpdateRequest):
+        try:
+            ZoneInfo(payload.timezone)
+        except ZoneInfoNotFoundError:
+            return error_response(request, "TIMEZONE_INVALID", "时区名称无效。", status_code=400)
+        return require_runtime(request).learning.update_profile(payload.timezone, payload.locale)
+
+    @app.get("/api/v1/course-packages")
+    async def list_courses(request: Request):
+        return {"items": require_runtime(request).learning.courses()}
+
+    @app.post("/api/v1/enrollment-trials")
+    async def create_enrollment(request: Request, payload: EnrollmentCreateRequest):
+        try:
+            return require_runtime(request).learning.enroll(payload.package_record_id, payload.role)
+        except LearningNotFound:
+            return error_response(request, "COURSE_NOT_FOUND", "课程不存在。", status_code=404)
+        except LearningConflict as exc:
+            return error_response(request, "ENROLLMENT_CONFLICT", str(exc), status_code=409)
+
+    @app.get("/api/v1/enrollments")
+    async def list_enrollments(request: Request):
+        items = [
+            item
+            for item in require_runtime(request).learning.courses()
+            if item.get("enrollment_id")
+        ]
+        return {"items": items}
+
+    @app.get("/api/v1/enrollments/{enrollment_id}")
+    async def get_enrollment(request: Request, enrollment_id: str):
+        try:
+            return require_runtime(request).learning.enrollment(enrollment_id)
+        except LearningNotFound:
+            return error_response(request, "ENROLLMENT_NOT_FOUND", "选课记录不存在。", status_code=404)
+
+    async def transition_enrollment(
+        request: Request,
+        enrollment_id: str,
+        payload: EnrollmentUpdateRequest,
+        action: str,
+    ):
+        try:
+            return require_runtime(request).learning.update_enrollment(
+                enrollment_id,
+                action,
+                payload.expected_version,
+            )
+        except LearningNotFound:
+            return error_response(request, "ENROLLMENT_NOT_FOUND", "选课记录不存在。", status_code=404)
+        except LearningConflict as exc:
+            return error_response(request, "ENROLLMENT_CONFLICT", str(exc), status_code=409)
+
+    @app.post("/api/v1/enrollments/{enrollment_id}/activate")
+    async def activate_enrollment(request: Request, enrollment_id: str, payload: EnrollmentUpdateRequest):
+        return await transition_enrollment(request, enrollment_id, payload, "activate")
+
+    @app.post("/api/v1/enrollments/{enrollment_id}/abandon-trial")
+    async def abandon_trial(request: Request, enrollment_id: str, payload: EnrollmentUpdateRequest):
+        return await transition_enrollment(request, enrollment_id, payload, "abandon_trial")
+
+    @app.post("/api/v1/enrollments/{enrollment_id}/pause")
+    async def pause_enrollment(request: Request, enrollment_id: str, payload: EnrollmentUpdateRequest):
+        return await transition_enrollment(request, enrollment_id, payload, "pause")
+
+    @app.post("/api/v1/enrollments/{enrollment_id}/resume")
+    async def resume_enrollment(request: Request, enrollment_id: str, payload: EnrollmentUpdateRequest):
+        return await transition_enrollment(request, enrollment_id, payload, "resume")
+
+    @app.post("/api/v1/enrollments/{enrollment_id}/withdraw")
+    async def withdraw_enrollment(request: Request, enrollment_id: str, payload: EnrollmentUpdateRequest):
+        return await transition_enrollment(request, enrollment_id, payload, "withdraw")
+
+    @app.post("/api/v1/enrollments/{enrollment_id}/complete")
+    async def complete_enrollment(request: Request, enrollment_id: str, payload: EnrollmentUpdateRequest):
+        return await transition_enrollment(request, enrollment_id, payload, "complete")
+
+    @app.get("/api/v1/today/brief")
+    async def get_today(request: Request):
+        return require_runtime(request).learning.today()
+
+    @app.post("/api/v1/study-sessions")
+    async def start_session(request: Request, payload: SessionStartRequest):
+        try:
+            learning = require_runtime(request).learning
+            session, resumed = learning.start_or_resume_session(payload.task_id)
+            return {"session": learning.session(session["id"]), "resumed": resumed}
+        except LearningConflict as exc:
+            return error_response(request, "SESSION_CONFLICT", str(exc), status_code=409)
+
+    @app.get("/api/v1/study-sessions/{session_id}")
+    async def get_session(request: Request, session_id: str):
+        try:
+            return require_runtime(request).learning.session(session_id)
+        except LearningNotFound:
+            return error_response(request, "SESSION_NOT_FOUND", "学习会话不存在。", status_code=404)
+
+    @app.post("/api/v1/study-sessions/{session_id}/stages/{stage_key}/start")
+    async def save_session(
+        request: Request,
+        session_id: str,
+        stage_key: str,
+        payload: SessionSaveRequest,
+    ):
+        if stage_key != payload.stage:
+            return error_response(request, "SESSION_STAGE_MISMATCH", "学习阶段不一致。", status_code=409)
+        try:
+            return require_runtime(request).learning.save_session(
+                session_id,
+                payload.stage,
+                payload.resume,
+            )
+        except LearningConflict as exc:
+            return error_response(request, "SESSION_CONFLICT", str(exc), status_code=409)
+
+    @app.post("/api/v1/study-sessions/{session_id}/complete")
+    async def complete_session(request: Request, session_id: str, payload: SessionCompleteRequest):
+        try:
+            return require_runtime(request).learning.complete_session(session_id, payload.reflection)
+        except LearningNotFound:
+            return error_response(request, "SESSION_NOT_FOUND", "学习会话不存在。", status_code=404)
+        except LearningConflict as exc:
+            return error_response(request, "SESSION_CONFLICT", str(exc), status_code=409)
+
+    @app.get("/api/v1/quick-notes")
+    async def list_notes(request: Request):
+        return {"items": require_runtime(request).learning.notes()}
+
+    @app.post("/api/v1/quick-notes")
+    async def create_note(request: Request, payload: QuickNoteRequest):
+        try:
+            return require_runtime(request).learning.add_note(payload.body, payload.session_id)
+        except LearningConflict as exc:
+            return error_response(request, "NOTE_INVALID", str(exc), status_code=400)
+
+    @app.get("/api/v1/reviews/today")
+    async def list_reviews(request: Request):
+        return {"items": require_runtime(request).learning.reviews()}
+
+    @app.post("/api/v1/reviews/{review_id}/complete")
+    async def complete_review(request: Request, review_id: str, payload: ReviewCompleteRequest):
+        try:
+            return require_runtime(request).learning.complete_review(review_id, payload.answer)
+        except LearningNotFound:
+            return error_response(request, "REVIEW_NOT_FOUND", "复习任务不存在。", status_code=404)
+        except LearningConflict as exc:
+            return error_response(request, "REVIEW_INVALID", str(exc), status_code=400)
 
     @app.get("/api/v1/runtime/test-tokens")
     async def test_tokens(request: Request):

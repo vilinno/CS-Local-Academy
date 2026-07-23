@@ -476,3 +476,41 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 ### 下一步
 
 进入 M1，先实现托盘/单实例/开机启动/通知、React shell、settings/profile 和日志，再按纵向学习闭环逐步推进。
+
+## 17. 2026-07-24 M1—M3 可行纵向切片
+
+### 已完成并验证
+
+- 新增 `0002_learning_loop` migration，建立课程索引、Enrollment、今日任务、学习会话、quick note、review task 和最小 mastery evidence；保持既有本地开发数据库迁移血缘。
+- 新增教学核心业务服务，接口与 API-001 对齐：`/course-packages`、`/enrollment-trials`、Enrollment activate/pause/resume、`/today/brief`、`/study-sessions`、`/quick-notes`、`/reviews/today` 和 `/settings`。
+- 主线使用数据库部分唯一索引占位；Trial、Active、Paused 均占主线名额，暂停后第二主线 Trial 返回冲突；状态写入使用 expected version。
+- 学习会话支持开始、保存阶段和草稿、重启恢复、幂等完成、追加自我复盘证据、生成与完成复测。
+- React shell 已替换 M0 首页，提供今日、课程、复习、记录、设置和诊断六个入口；诊断页保留 M0 原生能力与安全探针。
+- Tauri 新增托盘菜单、单实例、开机启动和固定通知 intent；开机启动通过窄化的布尔 Tauri Command 管理。
+- Windows release 实机完成：Trial → Activate → 今日任务 → 保存草稿 → 退出重启 → 恢复同一草稿 → 完成 → 生成复测 → 提交复测。第二次启动同一 exe 仍只有一个窗口。
+- 自动化结果：56 个 Python 测试、37 条 OpenAPI 路径、15 个 Schema、前端 typecheck/build、Rust check 和 3 个测试均通过；`scripts/windows_m0.ps1` 回归通过。
+- 详细证据：`reviews/2026-07-24-可行版本验收记录.md`。
+
+### 新依赖说明
+
+- `tauri-plugin-single-instance`：保证 Windows 单实例并聚焦现有窗口；替代方案是自写命名互斥体和进程间唤醒，维护与错误恢复成本更高；移除成本为删除插件注册。
+- `tauri-plugin-autostart`：管理 Windows 登录启动项；只暴露布尔开关，不向 WebView 暴露任意注册表能力；移除成本为删除插件、两个窄化 Command 和设置项。
+- `tauri-plugin-notification`：只发送已登记的 `today-brief`/`resume-session` intent，页面不能提供任意标题或正文；移除成本为删除插件和通知按钮。
+- Tauri `tray-icon` feature：实现固定托盘菜单；不增加 Shell 或文件系统权限。
+
+### 已完成但未通过完整里程碑
+
+- 当前是 M1—M3 的真实纵向切片，不是三个里程碑的全部范围；
+- M0 的 Runner、transfer preview 和容器安全仍是技术探针，尚未接入正式实验和 AI 产品流；
+- 本地试学只含自有元数据和任务文案，不重新分发大学课程材料。
+
+### 待完成
+
+- M1 剩余：通知点击精确路由、结构化日志与诊断包、安装态开机启动验收；
+- M2—M3 剩余：真实课程包产品流、探索课程、延期/恢复诊断、教材索引和完整学习笔记；
+- M4—M8 全部正式退出条件；
+- Candidate Gate 的四周真实使用、12 次会话、实验、复测、恢复和安装升级证据。
+
+### 当前发布口径
+
+可以称为“可行的本地学习闭环开发版”；不得称为 `V1 Candidate` 或 `V1 Validated`。

@@ -8,6 +8,16 @@ export interface CredentialLeaseRequest {
   expires_in_seconds?: number;
 }
 
+export interface EnrollmentCreateRequest {
+  package_record_id: string;
+  role: string;
+  idempotency_key_context?: string | null;
+}
+
+export interface EnrollmentUpdateRequest {
+  expected_version: number;
+}
+
 export interface FileHandleRequest {
   category: string;
   display_name: string;
@@ -22,6 +32,33 @@ export interface HTTPValidationError {
 export interface JobRequest {
   job_type?: string;
   steps?: number;
+}
+
+export interface ProfileUpdateRequest {
+  timezone: string;
+  locale?: string;
+}
+
+export interface QuickNoteRequest {
+  body: string;
+  session_id?: string | null;
+}
+
+export interface ReviewCompleteRequest {
+  answer: string;
+}
+
+export interface SessionCompleteRequest {
+  reflection: string;
+}
+
+export interface SessionSaveRequest {
+  stage: string;
+  resume?: Record<string, unknown>;
+}
+
+export interface SessionStartRequest {
+  task_id: string;
 }
 
 export interface TransferConsumeRequest {
@@ -46,13 +83,32 @@ export interface ValidationError {
 }
 
 export type ApiPath =
+  | "/api/v1/course-packages"
+  | "/api/v1/enrollment-trials"
+  | "/api/v1/enrollments"
+  | "/api/v1/enrollments/{enrollment_id}"
+  | "/api/v1/enrollments/{enrollment_id}/abandon-trial"
+  | "/api/v1/enrollments/{enrollment_id}/activate"
+  | "/api/v1/enrollments/{enrollment_id}/complete"
+  | "/api/v1/enrollments/{enrollment_id}/pause"
+  | "/api/v1/enrollments/{enrollment_id}/resume"
+  | "/api/v1/enrollments/{enrollment_id}/withdraw"
   | "/api/v1/jobs"
   | "/api/v1/jobs/{job_id}"
   | "/api/v1/jobs/{job_id}/cancel"
   | "/api/v1/jobs/{job_id}/events"
   | "/api/v1/jobs/{job_id}/retry"
+  | "/api/v1/quick-notes"
+  | "/api/v1/reviews/today"
+  | "/api/v1/reviews/{review_id}/complete"
   | "/api/v1/runtime/test-tokens"
+  | "/api/v1/settings"
+  | "/api/v1/study-sessions"
+  | "/api/v1/study-sessions/{session_id}"
+  | "/api/v1/study-sessions/{session_id}/complete"
+  | "/api/v1/study-sessions/{session_id}/stages/{stage_key}/start"
   | "/api/v1/system/status"
+  | "/api/v1/today/brief"
   | "/api/v1/transfer-previews"
   | "/api/v1/transfer-previews/{preview_id}"
   | "/api/v1/transfer-previews/{preview_id}/approve"
