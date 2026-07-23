@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { cancelJob, createProbeJob, getHealth, getJob, getSystemStatus, type Health, type Job, type SystemStatus } from "./api";
+import {
+  cancelJob,
+  createProbeJob,
+  getHealth,
+  getJob,
+  getSystemStatus,
+  pickCoursePackage,
+  pickUserDocument,
+  type Health,
+  type Job,
+  type OpaqueFileHandle,
+  type SystemStatus,
+} from "./api";
 import "./styles.css";
 
 function StatusDot({ state }: { state: string }) {
@@ -10,6 +22,7 @@ export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [job, setJob] = useState<Job | null>(null);
+  const [selectedHandle, setSelectedHandle] = useState<OpaqueFileHandle | null>(null);
   const [message, setMessage] = useState("正在连接教学核心…");
 
   const refresh = useCallback(async () => {
@@ -65,6 +78,17 @@ export default function App() {
     }
   }
 
+  async function pickFile(kind: "course" | "document") {
+    try {
+      const handle = kind === "course" ? await pickCoursePackage() : await pickUserDocument();
+      setSelectedHandle(handle);
+      setMessage("文件已登记为一次性句柄，界面未接收绝对路径");
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("cancelled")) return;
+      setMessage(error instanceof Error ? error.message : "文件选择失败");
+    }
+  }
+
   const coreState = health?.status ?? "unknown";
   const dockerState = system?.docker.status === "ready" ? "ready" : "blocked";
 
@@ -106,6 +130,24 @@ export default function App() {
           <div className="card-value"><StatusDot state={dockerState} />{system?.docker.status ?? "未检查"}</div>
           <div className="card-meta">M0 默认断网 · 非特权</div>
         </article>
+      </section>
+
+      <section className="probe-panel">
+        <div>
+          <div className="card-label">NATIVE FILE HANDLE</div>
+          <h2>选择一个本地输入</h2>
+          <p>文件选择在 Windows 原生对话框中完成；WebView 只拿到一次性句柄，不接收绝对路径。</p>
+        </div>
+        <div className="probe-actions">
+          <button className="button secondary" onClick={() => void pickFile("course")}>选择课程包</button>
+          <button className="button secondary" onClick={() => void pickFile("document")}>选择教材</button>
+        </div>
+        {selectedHandle && (
+          <div className="job-row" role="status">
+            <span>句柄已生成</span>
+            <span>{selectedHandle.expires_in_seconds} 秒内一次性可用</span>
+          </div>
+        )}
       </section>
 
       <section className="probe-panel">

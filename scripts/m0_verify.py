@@ -43,6 +43,9 @@ def main() -> int:
         evidence["checks"].append(
             run("docker-security-harness", [sys.executable, "scripts/docker_m0_harness.py"])
         )
+        evidence["checks"].append(
+            run("docker-job-harness", [sys.executable, "scripts/docker_job_m0_harness.py"])
+        )
     print(json.dumps(evidence, ensure_ascii=False, indent=2))
     failed = [check for check in evidence["checks"] if check["returncode"] != 0]
     if failed:

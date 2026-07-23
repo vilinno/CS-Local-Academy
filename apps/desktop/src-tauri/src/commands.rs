@@ -1,9 +1,13 @@
-use crate::{credential::CredentialStore, sidecar::SidecarState};
+use crate::{
+    credential::CredentialStore,
+    sidecar::{resolve_data_dir, SidecarState},
+};
 use serde::Serialize;
 #[cfg(windows)]
 use std::process::Command;
 use std::{collections::HashMap, env, path::PathBuf, sync::Mutex};
 use tauri::State;
+use tauri_plugin_dialog::DialogExt;
 
 #[derive(Serialize, Clone)]
 pub struct OpaqueFileHandle {
@@ -13,23 +17,31 @@ pub struct OpaqueFileHandle {
     pub expires_in_seconds: u32,
 }
 
+#[derive(Serialize, Clone)]
+pub struct RuntimeConfig {
+    #[serde(rename = "apiBaseUrl")]
+    pub api_base_url: String,
+    #[serde(rename = "uiToken")]
+    pub ui_token: String,
+}
+
 pub struct DesktopState {
     pub credentials: CredentialStore,
     pub sidecar: SidecarState,
     pub workspace_roots: Mutex<HashMap<String, PathBuf>>,
 }
 
+#[tauri::command]
+pub fn get_runtime_config(state: State<'_, DesktopState>) -> Result<RuntimeConfig, String> {
+    let ready = state.ready_message()?;
+    Ok(RuntimeConfig {
+        api_base_url: format!("http://127.0.0.1:{}", ready.port),
+        ui_token: state.sidecar.ui_token.clone(),
+    })
+}
+
 pub fn fixed_workspace_roots() -> Result<HashMap<String, PathBuf>, String> {
-    let configured = env::var("ACADEMY_DATA_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from(".academy-data"));
-    let data_dir = if configured.is_absolute() {
-        configured
-    } else {
-        env::current_dir()
-            .map_err(|_| "unable to resolve application data directory".to_string())?
-            .join(configured)
-    };
+    let data_dir = resolve_data_dir()?;
     let workspace = data_dir.join("workspaces").join("m0-fixed");
     std::fs::create_dir_all(&workspace)
         .map_err(|_| "unable to create fixed workspace".to_string())?;
@@ -47,7 +59,11 @@ fn register_file_handle(
     state: &DesktopState,
     category: &str,
     display_name: &str,
+    source_path: &PathBuf,
 ) -> Result<OpaqueFileHandle, String> {
+    if !source_path.is_absolute() || !source_path.is_file() {
+        return Err("selected file is unavailable".to_string());
+    }
     let ready = state.ready_message()?;
     let url = format!("http://127.0.0.1:{}/bridge/v1/file-handles", ready.port);
     let response = reqwest::blocking::Client::new()
@@ -56,6 +72,7 @@ fn register_file_handle(
         .json(&serde_json::json!({
             "category": category,
             "display_name": display_name,
+            "source_path": source_path,
             "expires_in_seconds": 300
         }))
         .send()
@@ -83,13 +100,37 @@ fn register_file_handle(
 }
 
 #[tauri::command]
-pub fn pick_course_package(state: State<'_, DesktopState>) -> Result<OpaqueFileHandle, String> {
-    register_file_handle(&state, "course_package", "用户选择的课程包")
+pub fn pick_course_package(
+    app: tauri::AppHandle,
+    state: State<'_, DesktopState>,
+) -> Result<OpaqueFileHandle, String> {
+    let selected = app
+        .dialog()
+        .file()
+        .set_title("选择课程包")
+        .add_filter("课程包", &["zip"])
+        .blocking_pick_file()
+        .ok_or_else(|| "file selection cancelled".to_string())?
+        .into_path()
+        .map_err(|_| "selected file path is unsupported".to_string())?;
+    register_file_handle(&state, "course_package", "用户选择的课程包", &selected)
 }
 
 #[tauri::command]
-pub fn pick_user_document(state: State<'_, DesktopState>) -> Result<OpaqueFileHandle, String> {
-    register_file_handle(&state, "user_document", "用户选择的教材")
+pub fn pick_user_document(
+    app: tauri::AppHandle,
+    state: State<'_, DesktopState>,
+) -> Result<OpaqueFileHandle, String> {
+    let selected = app
+        .dialog()
+        .file()
+        .set_title("选择教材")
+        .add_filter("教材", &["pdf", "md", "txt", "html"])
+        .blocking_pick_file()
+        .ok_or_else(|| "file selection cancelled".to_string())?
+        .into_path()
+        .map_err(|_| "selected file path is unsupported".to_string())?;
+    register_file_handle(&state, "user_document", "用户选择的教材", &selected)
 }
 
 #[tauri::command]
@@ -230,12 +271,21 @@ pub fn quit_application(app: tauri::AppHandle) {
 
 impl DesktopState {
     fn ready_message(&self) -> Result<crate::sidecar::ReadyMessage, String> {
-        self.sidecar
-            .ready
-            .lock()
-            .map_err(|_| "ready lock poisoned")?
-            .clone()
-            .ok_or_else(|| "sidecar is not ready".to_string())
+        for _ in 0..50 {
+            if let Some(message) = self
+                .sidecar
+                .ready
+                .lock()
+                .map_err(|_| "ready lock poisoned")?
+                .clone()
+            {
+                if message.port != 0 {
+                    return Ok(message);
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        Err("sidecar is not ready".to_string())
     }
 }
 
@@ -272,7 +322,9 @@ mod tests {
             std::thread::sleep(Duration::from_millis(100));
         }
 
-        let handle = register_file_handle(&state, "course_package", "fixture.zip")
+        let fixture = data_dir.join("fixture.zip");
+        std::fs::write(&fixture, b"fixture").expect("fixture file");
+        let handle = register_file_handle(&state, "course_package", "fixture.zip", &fixture)
             .expect("file handle registration should succeed");
         assert!(!handle.file_handle_id.is_empty());
         let ready = state.ready_message().expect("ready message");

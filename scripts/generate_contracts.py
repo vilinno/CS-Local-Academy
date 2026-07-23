@@ -18,7 +18,8 @@ def ts_type(schema: dict[str, Any] | None) -> str:
     if "$ref" in schema:
         return schema["$ref"].split("/")[-1]
     if "anyOf" in schema:
-        return " | ".join(ts_type(item) for item in schema["anyOf"])
+        types = list(dict.fromkeys(ts_type(item) for item in schema["anyOf"]))
+        return " | ".join(types)
     if "oneOf" in schema:
         return " | ".join(ts_type(item) for item in schema["oneOf"])
     if "enum" in schema:
@@ -30,6 +31,8 @@ def ts_type(schema: dict[str, Any] | None) -> str:
         return "number"
     if kind == "boolean":
         return "boolean"
+    if kind == "null":
+        return "null"
     if kind == "array":
         return f"Array<{ts_type(schema.get('items'))}>"
     if kind == "object" or "properties" in schema:

@@ -21,6 +21,7 @@ class Settings:
     test_mode: bool = False
     allowed_origins: tuple[str, ...] = (
         "tauri://localhost",
+        "http://tauri.localhost",
         "http://localhost:1420",
         "http://127.0.0.1:1420",
     )

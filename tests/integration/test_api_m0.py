@@ -43,6 +43,17 @@ def test_authenticated_api_allows_cors_preflight_without_a_token(client):
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "http://localhost:1420"
 
+    tauri_response = client.options(
+        "/api/v1/system/status",
+        headers={
+            "Origin": "http://tauri.localhost",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization",
+        },
+    )
+    assert tauri_response.status_code == 200
+    assert tauri_response.headers["access-control-allow-origin"] == "http://tauri.localhost"
+
 
 def test_openapi_exposes_separate_ui_and_core_security_schemes(client):
     document = client.app.openapi()
@@ -213,6 +224,42 @@ def test_file_handle_is_opaque_single_use_and_expiring(client, tokens):
         f"/bridge/v1/file-handles/{expiring['file_handle_id']}/consume",
         headers=headers,
     ).status_code == 409
+
+
+def test_file_handle_validates_selected_source_without_returning_absolute_path(client, tokens):
+    _, core_token = tokens
+    headers = auth(core_token)
+    source = client.app.state.settings.data_dir / "selected-notes.md"
+    source.write_text("local fixture", encoding="utf-8")
+
+    created = client.post(
+        "/bridge/v1/file-handles",
+        headers=headers,
+        json={
+            "category": "user_document",
+            "display_name": "selected-notes.md",
+            "source_path": str(source),
+        },
+    )
+    assert created.status_code == 200
+    assert str(source) not in created.text
+    handle_id = created.json()["file_handle_id"]
+
+    consumed = client.post(f"/bridge/v1/file-handles/{handle_id}/consume", headers=headers)
+    assert consumed.status_code == 200
+    assert str(source) not in consumed.text
+
+    invalid = client.post(
+        "/bridge/v1/file-handles",
+        headers=headers,
+        json={
+            "category": "user_document",
+            "display_name": "missing.md",
+            "source_path": str(source.with_name("missing.md")),
+        },
+    )
+    assert invalid.status_code == 400
+    assert invalid.json()["error"]["code"] == "FILE_HANDLE_INVALID"
 
 
 def test_transfer_preview_approval_and_consume_are_hash_bound(client, tokens):

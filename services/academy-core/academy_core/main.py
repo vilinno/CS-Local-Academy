@@ -41,6 +41,7 @@ class CredentialLeaseRequest(BaseModel):
 class FileHandleRequest(BaseModel):
     category: str = Field(min_length=1, max_length=64)
     display_name: str = Field(min_length=1, max_length=255)
+    source_path: str | None = Field(default=None, min_length=1)
     expires_in_seconds: int = Field(default=300, ge=1, le=3600)
 
 
@@ -317,10 +318,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/bridge/v1/file-handles")
     async def create_file_handle(request: Request, payload: FileHandleRequest):
         runtime_value = require_runtime(request)
+        source_path = payload.source_path
+        if source_path:
+            selected_path = Path(source_path)
+            if not selected_path.is_absolute() or not selected_path.is_file():
+                return error_response(request, "FILE_HANDLE_INVALID", "选择的文件不可用。", status_code=400)
         handle_id = secrets.token_hex(16)
         runtime_value.file_handles[handle_id] = {
             "category": payload.category,
             "display_name": payload.display_name,
+            "source_path": source_path,
             "expires_at": datetime.now(timezone.utc) + timedelta(seconds=payload.expires_in_seconds),
             "consumed": False,
         }

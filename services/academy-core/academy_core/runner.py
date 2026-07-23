@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shutil
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +25,9 @@ class DockerPolicy:
     non_root_user: str = "1000:1000"
     drop_all_capabilities: bool = True
     docker_socket: bool = False
+
+
+_SAFE_JOB_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 
 
 def docker_available() -> bool:
@@ -84,4 +88,39 @@ def build_run_command(
         image,
         command,
         *args,
+    ]
+
+
+def job_container_name(job_id: str) -> str:
+    if not _SAFE_JOB_ID.fullmatch(job_id):
+        raise ValueError("job id cannot be used as a Docker name")
+    return f"academy-job-{job_id}"
+
+
+def build_detached_run_command(
+    *,
+    image: str,
+    workspace: Path,
+    command: str,
+    args: list[str],
+    job_id: str,
+    limits: RunnerLimits = RunnerLimits(),
+    policy: DockerPolicy = DockerPolicy(),
+) -> list[str]:
+    """Build the M0 worker command with a restart-reconcilable job label."""
+    base = build_run_command(
+        image=image,
+        workspace=workspace,
+        command=command,
+        args=args,
+        limits=limits,
+        policy=policy,
+    )
+    name = job_container_name(job_id)
+    return [
+        *base[:2],
+        "--detach",
+        f"--name={name}",
+        f"--label=academy.job_id={job_id}",
+        *base[2:],
     ]

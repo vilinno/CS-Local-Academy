@@ -11,6 +11,7 @@ export interface CredentialLeaseRequest {
 export interface FileHandleRequest {
   category: string;
   display_name: string;
+  source_path?: string | null;
   expires_in_seconds?: number;
 }
 

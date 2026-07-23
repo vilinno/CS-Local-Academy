@@ -1,3 +1,5 @@
+import { invoke } from "@tauri-apps/api/core";
+
 export type Health = {
   status: "starting" | "ready" | "unhealthy";
   api_version: string;
@@ -29,34 +31,46 @@ export type Job = {
   retry_available: boolean;
 };
 
+export type OpaqueFileHandle = {
+  file_handle_id: string;
+  expires_in_seconds: number;
+};
+
+type AcademyRuntime = {
+  apiBaseUrl: string;
+  uiToken: string;
+};
+
 declare global {
   interface Window {
-    __ACADEMY_RUNTIME__?: {
-      apiBaseUrl: string;
-      uiToken: string;
-    };
+    __ACADEMY_RUNTIME__?: AcademyRuntime;
   }
 }
 
-function runtimeConfig() {
-  return (
-    window.__ACADEMY_RUNTIME__ ?? {
-      apiBaseUrl: import.meta.env.VITE_ACADEMY_API_URL ?? "http://127.0.0.1:0",
-      uiToken: import.meta.env.VITE_ACADEMY_UI_TOKEN ?? "",
-    }
-  );
+function fallbackRuntime(): AcademyRuntime {
+  return {
+    apiBaseUrl: import.meta.env.VITE_ACADEMY_API_URL ?? "http://127.0.0.1:0",
+    uiToken: import.meta.env.VITE_ACADEMY_UI_TOKEN ?? "",
+  };
 }
 
-function apiBaseUrl() {
-  return runtimeConfig().apiBaseUrl;
+async function runtimeConfig(): Promise<AcademyRuntime> {
+  if (window.__ACADEMY_RUNTIME__) return window.__ACADEMY_RUNTIME__;
+  try {
+    const runtime = await invoke<AcademyRuntime>("get_runtime_config");
+    window.__ACADEMY_RUNTIME__ = runtime;
+    return runtime;
+  } catch {
+    return fallbackRuntime();
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
-  const runtime = runtimeConfig();
+  const runtime = await runtimeConfig();
   if (runtime.uiToken) headers.set("Authorization", `Bearer ${runtime.uiToken}`);
-  const response = await fetch(`${apiBaseUrl()}${path}`, { ...init, headers });
+  const response = await fetch(`${runtime.apiBaseUrl}${path}`, { ...init, headers });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined);
     throw new Error(body?.error?.message ?? `请求失败（${response.status}）`);
@@ -64,11 +78,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getHealth(): Promise<Health> {
-  return fetch(`${apiBaseUrl().replace(/\/$/, "")}/healthz`).then(async (response) => {
+export async function getHealth(): Promise<Health> {
+  const runtime = await runtimeConfig();
+  try {
+    const response = await fetch(`${runtime.apiBaseUrl.replace(/\/$/, "")}/healthz`);
     if (!response.ok) throw new Error(`健康检查失败（${response.status}）`);
     return response.json() as Promise<Health>;
-  });
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("健康检查失败")) throw error;
+    throw new Error(`教学核心连接失败：${runtime.apiBaseUrl}`);
+  }
 }
 
 export function getSystemStatus(): Promise<SystemStatus> {
@@ -89,4 +108,12 @@ export function getJob(id: string): Promise<Job> {
 
 export function cancelJob(id: string): Promise<Job> {
   return request<Job>(`/api/v1/jobs/${id}/cancel`, { method: "POST" });
+}
+
+export function pickCoursePackage(): Promise<OpaqueFileHandle> {
+  return invoke<OpaqueFileHandle>("pick_course_package");
+}
+
+export function pickUserDocument(): Promise<OpaqueFileHandle> {
+  return invoke<OpaqueFileHandle>("pick_user_document");
 }

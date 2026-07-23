@@ -21,6 +21,30 @@ pub struct SidecarState {
     pub core_token: String,
 }
 
+pub fn default_data_dir() -> PathBuf {
+    let base = env::var("LOCALAPPDATA")
+        .or_else(|_| env::var("USERPROFILE").map(|path| format!("{path}\\AppData\\Local")))
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| env::temp_dir());
+    base.join("CS Academy Local").join("data")
+}
+
+pub fn resolve_data_dir() -> Result<PathBuf, String> {
+    if let Ok(configured_data_dir) = env::var("ACADEMY_DATA_DIR") {
+        let configured_path = PathBuf::from(configured_data_dir);
+        if configured_path.is_absolute() {
+            return Ok(configured_path);
+        }
+        if configured_path == PathBuf::from(".academy-data") {
+            return Ok(default_data_dir());
+        }
+        return env::current_dir()
+            .map(|current| current.join(configured_path))
+            .map_err(|_| "unable to resolve application data directory".to_string());
+    }
+    Ok(default_data_dir())
+}
+
 impl SidecarState {
     pub fn new(ui_token: String, core_token: String) -> Self {
         Self {
@@ -44,16 +68,7 @@ impl SidecarState {
                     .canonicalize()
                     .unwrap_or_else(|_| PathBuf::from("services/academy-core"))
             });
-        let configured_data_dir = env::var("ACADEMY_DATA_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from(".academy-data"));
-        let data_dir = if configured_data_dir.is_absolute() {
-            configured_data_dir
-        } else {
-            env::current_dir()
-                .map_err(|_| "unable to resolve application data directory".to_string())?
-                .join(configured_data_dir)
-        };
+        let data_dir = resolve_data_dir()?;
         let mut command = Command::new(python);
         command
             .args(["-m", "academy_core.main"])

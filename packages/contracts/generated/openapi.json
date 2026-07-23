@@ -710,6 +710,18 @@
             "minLength": 1,
             "title": "Display Name"
           },
+          "source_path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Path"
+          },
           "expires_in_seconds": {
             "type": "integer",
             "maximum": 3600.0,

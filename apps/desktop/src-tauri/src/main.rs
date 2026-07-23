@@ -29,8 +29,10 @@ fn main() {
     };
     let _ = desktop_state.sidecar.start();
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(desktop_state)
         .invoke_handler(tauri::generate_handler![
+            commands::get_runtime_config,
             commands::pick_course_package,
             commands::pick_user_document,
             commands::store_provider_secret,
@@ -40,6 +42,26 @@ fn main() {
             commands::show_notification,
             quit_application,
         ])
+        .on_page_load(|webview, payload| {
+            if !matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+                return;
+            }
+            let state = webview.app_handle().state::<DesktopState>();
+            let message = state
+                .sidecar
+                .ready
+                .lock()
+                .ok()
+                .and_then(|ready| ready.clone());
+            if let Some(message) = message {
+                let config = serde_json::json!({
+                    "apiBaseUrl": format!("http://127.0.0.1:{}", message.port),
+                    "uiToken": state.sidecar.ui_token,
+                });
+                let script = format!("window.__ACADEMY_RUNTIME__ = {};", config);
+                let _ = webview.eval(&script);
+            }
+        })
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
                 let state = app.state::<DesktopState>();
@@ -56,8 +78,12 @@ fn main() {
                                 "uiToken": ui_token,
                             });
                             let script = format!("window.__ACADEMY_RUNTIME__ = {};", config);
-                            let _ = window.eval(&script);
-                            break;
+                            let eval_window = window.clone();
+                            let _ = window.run_on_main_thread(move || {
+                                let _ = eval_window.eval(&script);
+                            });
+                            std::thread::sleep(std::time::Duration::from_millis(250));
+                            continue;
                         }
                         std::thread::sleep(std::time::Duration::from_millis(100));
                     }
