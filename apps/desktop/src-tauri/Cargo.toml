@@ -10,7 +10,6 @@ build = "build.rs"
 tauri-build = { version = "2.0", features = [] }
 
 [dependencies]
-base64 = "0.22"
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }

@@ -155,3 +155,31 @@ mod windows_store {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::CredentialStore;
+
+    #[test]
+    fn credential_store_round_trip_and_delete() {
+        let provider_id = format!(
+            "m0-test-{}-{:016x}",
+            std::process::id(),
+            rand::random::<u64>()
+        );
+        let secret = "m0-credential-probe";
+        let store = CredentialStore::new();
+        let result = (|| -> Result<(), String> {
+            store.write(&provider_id, secret)?;
+            if store.read(&provider_id)? != secret {
+                return Err("credential round trip mismatch".to_string());
+            }
+            Ok(())
+        })();
+        let cleanup = store.delete(&provider_id);
+
+        result.expect("credential round trip failed");
+        cleanup.expect("credential cleanup failed");
+        assert!(store.read(&provider_id).is_err());
+    }
+}

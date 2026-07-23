@@ -37,8 +37,12 @@ def main() -> int:
     }
     evidence["checks"].append(run("python-tests", [sys.executable, "-m", "pytest", "-q"]))
     evidence["checks"].append(run("contract-generation", [sys.executable, "scripts/generate_contracts.py"]))
-    docker_check = run("docker-daemon", ["docker", "info", "--format", "{{.Server.Version}}"])
+    docker_check = run("docker-daemon", ["docker", "info", "--format", "{{.ServerVersion}}"])
     evidence["checks"].append(docker_check)
+    if docker_check["returncode"] == 0:
+        evidence["checks"].append(
+            run("docker-security-harness", [sys.executable, "scripts/docker_m0_harness.py"])
+        )
     print(json.dumps(evidence, ensure_ascii=False, indent=2))
     failed = [check for check in evidence["checks"] if check["returncode"] != 0]
     if failed:

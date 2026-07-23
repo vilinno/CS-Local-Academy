@@ -7,7 +7,7 @@ import subprocess
 def test_m0_environment_records_docker_as_dependency_state():
     available = importlib.util.find_spec("docker")
     result = subprocess.run(
-        ["docker", "info", "--format", "{{.Server.Version}}"],
+        ["docker", "info", "--format", "{{.ServerVersion}}"],
         capture_output=True,
         text=True,
         check=False,

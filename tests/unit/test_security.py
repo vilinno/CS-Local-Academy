@@ -72,6 +72,40 @@ def test_zip_path_traversal_and_casefold_collision_are_rejected(tmp_path: Path):
         inspect_zip(str(collision))
 
 
+def test_zip_unicode_collision_size_and_compression_limits_are_rejected(tmp_path: Path):
+    unicode_collision = tmp_path / "unicode-collision.zip"
+    with zipfile.ZipFile(unicode_collision, "w") as archive:
+        archive.writestr("café.txt", "x")
+        archive.writestr("cafe\u0301.txt", "y")
+    with pytest.raises(ValueError):
+        inspect_zip(str(unicode_collision))
+
+    oversized = tmp_path / "oversized.zip"
+    with zipfile.ZipFile(oversized, "w") as archive:
+        archive.writestr("data.bin", b"123456")
+    with pytest.raises(ValueError):
+        inspect_zip(str(oversized), max_bytes=5)
+
+    compressed_bomb = tmp_path / "compressed-bomb.zip"
+    with zipfile.ZipFile(compressed_bomb, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("repeated.txt", b"A" * 100_000)
+    with pytest.raises(ValueError):
+        inspect_zip(str(compressed_bomb))
+
+
+def test_tauri_configuration_keeps_strict_csp_and_minimal_capability():
+    root = Path(__file__).resolve().parents[2]
+    config = json.loads((root / "apps/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+    capability = json.loads(
+        (root / "apps/desktop/src-tauri/capabilities/default.json").read_text(encoding="utf-8")
+    )
+    csp = config["app"]["security"]["csp"]
+    assert "script-src 'self'" in csp
+    assert "unsafe-eval" not in csp
+    assert "http:" not in csp.split("script-src", 1)[1]
+    assert capability["permissions"] == ["core:default"]
+
+
 def test_docker_command_is_argument_list_and_requires_digest(tmp_path: Path):
     workspace = tmp_path / "workspace"
     workspace.mkdir()
@@ -82,6 +116,11 @@ def test_docker_command_is_argument_list_and_requires_digest(tmp_path: Path):
         args=["-m", "pytest"],
     )
     assert "--network=none" in command
+    assert "--read-only" in command
+    assert "--cap-drop=ALL" in command
+    assert "--security-opt=no-new-privileges:true" in command
+    assert "--tmpfs=/tmp:rw,noexec,nosuid,size=64m" in command
+    assert any(item.startswith("--mount=type=bind,") and not item.endswith(",rw") for item in command)
     assert "--privileged" not in command
     with pytest.raises(ValueError):
         build_run_command(image="python:3.12", workspace=workspace, command="python", args=[])
@@ -117,3 +156,30 @@ def test_transfer_preview_is_single_use_and_hash_bound(tmp_path: Path):
             model="test-model",
             current_manifest_hash=preview["manifest_hash"],
         )
+
+
+@pytest.mark.parametrize("mutation", ["change", "delete"])
+def test_transfer_preview_rejects_changed_or_missing_staging_bytes(tmp_path: Path, mutation):
+    manager = TransferPreviewManager(tmp_path / "staging")
+    preview = manager.create(
+        purpose="tutor_hint",
+        provider="test-provider",
+        model="test-model",
+        items=[("main.py", "L1_confirmed_send", b"print(1)")],
+    )
+    manager.approve(preview["id"])
+    internal = manager.previews[preview["id"]]
+    staging_path = Path(internal["manifest"]["items"][0]["staging_path"])
+    if mutation == "change":
+        staging_path.write_bytes(b"print(2)")
+    else:
+        staging_path.unlink()
+
+    with pytest.raises(ValueError, match="staging"):
+        manager.consume(
+            preview["id"],
+            provider="test-provider",
+            model="test-model",
+            current_manifest_hash=preview["manifest_hash"],
+        )
+    assert internal["status"] == "invalidated"

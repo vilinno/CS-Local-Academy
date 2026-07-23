@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import datetime, timedelta, timezone
 
 
 def auth(token: str) -> dict[str, str]:
@@ -19,6 +20,15 @@ def test_health_is_anonymous_and_business_api_requires_ui_token(client, tokens):
         headers=auth(core_token),
         json={"category": "course_package", "display_name": "fixture.zip"},
     ).status_code == 200
+
+
+def test_runtime_tokens_are_not_persisted(client, tokens):
+    ui_token, core_token = tokens
+    assert client.get("/api/v1/system/status", headers=auth(ui_token)).status_code == 200
+    data_dir = client.app.state.settings.data_dir
+    persisted = b"\n".join(path.read_bytes() for path in data_dir.rglob("*") if path.is_file())
+    assert ui_token.encode("utf-8") not in persisted
+    assert core_token.encode("utf-8") not in persisted
 
 
 def test_authenticated_api_allows_cors_preflight_without_a_token(client):
@@ -72,6 +82,46 @@ def test_job_progress_cancel_and_sse(client, tokens):
     assert final["status"] == "completed"
 
 
+def test_job_cancel_reaches_terminal_state(client, tokens):
+    ui_token, _ = tokens
+    headers = auth(ui_token)
+    created = client.post("/api/v1/jobs", headers=headers, json={"steps": 20})
+    job_id = created.json()["job_id"]
+    cancelled = client.post(f"/api/v1/jobs/{job_id}/cancel", headers=headers)
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "cancelling"
+
+    with client.stream("GET", f"/api/v1/jobs/{job_id}/events", headers=headers) as response:
+        body = "".join(response.iter_text())
+    assert "event: cancelling" in body
+    assert "event: cancelled" in body
+    final = client.get(f"/api/v1/jobs/{job_id}", headers=headers).json()
+    assert final["status"] == "cancelled"
+
+
+def test_sse_reconnect_only_returns_events_after_last_event_id(client, tokens):
+    ui_token, _ = tokens
+    headers = auth(ui_token)
+    created = client.post("/api/v1/jobs", headers=headers, json={"steps": 4})
+    job_id = created.json()["job_id"]
+
+    with client.stream("GET", f"/api/v1/jobs/{job_id}/events", headers=headers) as response:
+        first_body = "".join(response.iter_text())
+    first_ids = [int(line.removeprefix("id: ")) for line in first_body.splitlines() if line.startswith("id: ")]
+    assert first_ids == sorted(set(first_ids))
+    assert len(first_ids) >= 4
+
+    cursor = first_ids[1]
+    with client.stream(
+        "GET",
+        f"/api/v1/jobs/{job_id}/events",
+        headers={**headers, "Last-Event-ID": str(cursor)},
+    ) as response:
+        resumed_body = "".join(response.iter_text())
+    resumed_ids = [int(line.removeprefix("id: ")) for line in resumed_body.splitlines() if line.startswith("id: ")]
+    assert resumed_ids == [event_id for event_id in first_ids if event_id > cursor]
+
+
 def test_job_idempotency_key_rejects_different_request_payload(client, tokens):
     ui_token, _ = tokens
     headers = {**auth(ui_token), "Idempotency-Key": "m0-job-conflict"}
@@ -102,6 +152,67 @@ def test_credential_lease_is_targeted_and_single_use(client, tokens):
     assert consumed.status_code == 200
     assert "secret" not in consumed.text
     assert client.post(f"/bridge/v1/credential-leases/{lease_id}/consume", headers=auth(core_token)).status_code == 409
+
+
+def test_credential_lease_expires_when_target_job_finishes(client, tokens):
+    ui_token, core_token = tokens
+    created = client.post("/api/v1/jobs", headers=auth(ui_token), json={"steps": 20})
+    job_id = created.json()["job_id"]
+    lease = client.post(
+        "/bridge/v1/credential-leases",
+        headers=auth(core_token),
+        json={"provider_id": "test-provider", "job_id": job_id, "secret": "do-not-log"},
+    ).json()
+
+    with client.stream("GET", f"/api/v1/jobs/{job_id}/events", headers=auth(ui_token)) as response:
+        assert "event: completed" in "".join(response.iter_text())
+
+    consumed = client.post(
+        f"/bridge/v1/credential-leases/{lease['lease_id']}/consume",
+        headers=auth(core_token),
+    )
+    assert consumed.status_code == 409
+    assert "do-not-log" not in consumed.text
+    rejected = client.post(
+        "/bridge/v1/credential-leases",
+        headers=auth(core_token),
+        json={"provider_id": "test-provider", "job_id": job_id, "secret": "do-not-log"},
+    )
+    assert rejected.status_code == 409
+    assert "do-not-log" not in rejected.text
+
+
+def test_file_handle_is_opaque_single_use_and_expiring(client, tokens):
+    _, core_token = tokens
+    headers = auth(core_token)
+    created = client.post(
+        "/bridge/v1/file-handles",
+        headers=headers,
+        json={"category": "course_package", "display_name": "fixture.zip"},
+    )
+    handle = created.json()
+    assert "path" not in created.text.lower()
+
+    consumed = client.post(f"/bridge/v1/file-handles/{handle['file_handle_id']}/consume", headers=headers)
+    assert consumed.status_code == 200
+    assert "path" not in consumed.text.lower()
+    assert client.post(
+        f"/bridge/v1/file-handles/{handle['file_handle_id']}/consume",
+        headers=headers,
+    ).status_code == 409
+
+    expiring = client.post(
+        "/bridge/v1/file-handles",
+        headers=headers,
+        json={"category": "user_document", "display_name": "notes.pdf"},
+    ).json()
+    client.app.state.runtime.file_handles[expiring["file_handle_id"]]["expires_at"] = (
+        datetime.now(timezone.utc) - timedelta(seconds=1)
+    )
+    assert client.post(
+        f"/bridge/v1/file-handles/{expiring['file_handle_id']}/consume",
+        headers=headers,
+    ).status_code == 409
 
 
 def test_transfer_preview_approval_and_consume_are_hash_bound(client, tokens):

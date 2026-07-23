@@ -59,6 +59,7 @@ export type ApiPath =
   | "/bridge/v1/credential-leases"
   | "/bridge/v1/credential-leases/{lease_id}/consume"
   | "/bridge/v1/file-handles"
+  | "/bridge/v1/file-handles/{handle_id}/consume"
   | "/bridge/v1/workspaces/{workspace_id}/editor-intent"
   | "/healthz"
 ;

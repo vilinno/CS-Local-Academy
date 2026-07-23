@@ -103,9 +103,19 @@ class TransferPreviewManager:
         if preview["manifest_hash"] != current_manifest_hash:
             preview["status"] = "invalidated"
             raise ValueError("transfer preview content changed")
+        contents: list[bytes] = []
+        for item in preview["manifest"]["items"]:
+            try:
+                content = Path(item["staging_path"]).read_bytes()
+            except OSError as exc:
+                preview["status"] = "invalidated"
+                raise ValueError("transfer preview staging missing") from exc
+            if len(content) != item["size_bytes"] or hashlib.sha256(content).hexdigest() != item["content_hash"]:
+                preview["status"] = "invalidated"
+                raise ValueError("transfer preview staging changed")
+            contents.append(content)
         preview["status"] = "consumed"
         preview["consumed_at"] = _now().isoformat()
-        contents = [Path(item["staging_path"]).read_bytes() for item in preview["manifest"]["items"]]
         return contents
 
     @staticmethod

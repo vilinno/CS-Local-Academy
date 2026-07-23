@@ -12,6 +12,7 @@ class RunnerLimits:
     memory_mb: int = 512
     cpu_count: float = 1.0
     pids_limit: int = 128
+    tmpfs_mb: int = 64
     output_bytes: int = 1_048_576
 
 
@@ -78,7 +79,8 @@ def build_run_command(
         f"--memory={limits.memory_mb}m",
         f"--cpus={limits.cpu_count}",
         f"--pids-limit={limits.pids_limit}",
-        f"--mount=type=bind,src={workspace},dst=/workspace,rw",
+        f"--tmpfs=/tmp:rw,noexec,nosuid,size={limits.tmpfs_mb}m",
+        f"--mount=type=bind,src={workspace},dst=/workspace",
         image,
         command,
         *args,

@@ -281,6 +281,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         job = runtime_value.jobs.get(payload.job_id)
         if not job:
             return error_response(request, "JOB_NOT_FOUND", "任务不存在。", status_code=404)
+        if job["status"] in {"completed", "failed", "cancelled", "cancelled_with_force", "interrupted"}:
+            return error_response(request, "JOB_NOT_ACTIVE", "任务已结束，不能创建凭据租约。", status_code=409)
         lease_id = secrets.token_hex(16)
         runtime_value.leases[lease_id] = {
             "job_id": payload.job_id,
@@ -295,8 +297,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def consume_credential_lease(request: Request, lease_id: str):
         runtime_value = require_runtime(request)
         lease = runtime_value.leases.get(lease_id)
-        if not lease or lease["consumed"] or lease["expires_at"] <= datetime.now(timezone.utc):
+        if not lease:
             return error_response(request, "CREDENTIAL_LEASE_INVALID", "凭据租约无效或已消费。", status_code=409)
+        if lease["consumed"] or lease["expires_at"] <= datetime.now(timezone.utc):
+            lease["consumed"] = True
+            lease["secret"] = None
+            return error_response(request, "CREDENTIAL_LEASE_INVALID", "凭据租约无效或已消费。", status_code=409)
+        job = runtime_value.jobs.get(lease["job_id"])
+        if not job or job["status"] in {"completed", "failed", "cancelled", "cancelled_with_force", "interrupted"}:
+            lease["consumed"] = True
+            lease["secret"] = None
+            return error_response(request, "CREDENTIAL_LEASE_INVALID", "任务已结束，凭据租约已失效。", status_code=409)
         lease["consumed"] = True
         secret = lease["secret"]
         lease["secret"] = None
@@ -314,6 +325,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "consumed": False,
         }
         return {"file_handle_id": handle_id, "expires_in_seconds": payload.expires_in_seconds}
+
+    @app.post("/bridge/v1/file-handles/{handle_id}/consume")
+    async def consume_file_handle(request: Request, handle_id: str):
+        runtime_value = require_runtime(request)
+        handle = runtime_value.file_handles.get(handle_id)
+        if not handle or handle["consumed"] or handle["expires_at"] <= datetime.now(timezone.utc):
+            return error_response(request, "FILE_HANDLE_INVALID", "文件句柄无效、已过期或已消费。", status_code=409)
+        handle["consumed"] = True
+        return {
+            "file_handle_id": handle_id,
+            "category": handle["category"],
+            "display_name": handle["display_name"],
+            "consumed": True,
+        }
 
     @app.get("/bridge/v1/workspaces/{workspace_id}/editor-intent")
     async def editor_intent(request: Request, workspace_id: str):

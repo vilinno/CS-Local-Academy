@@ -1,5 +1,4 @@
 use crate::{credential::CredentialStore, sidecar::SidecarState};
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use serde::Serialize;
 #[cfg(windows)]
 use std::process::Command;
@@ -15,7 +14,6 @@ pub struct OpaqueFileHandle {
 }
 
 pub struct DesktopState {
-    pub handles: Mutex<Vec<OpaqueFileHandle>>,
     pub credentials: CredentialStore,
     pub sidecar: SidecarState,
     pub workspace_roots: Mutex<HashMap<String, PathBuf>>,
@@ -45,41 +43,53 @@ pub fn fixed_workspace_roots() -> Result<HashMap<String, PathBuf>, String> {
     Ok(roots)
 }
 
-fn opaque_id() -> String {
-    let bytes: [u8; 24] = rand::random();
-    URL_SAFE_NO_PAD.encode(bytes)
+fn register_file_handle(
+    state: &DesktopState,
+    category: &str,
+    display_name: &str,
+) -> Result<OpaqueFileHandle, String> {
+    let ready = state.ready_message()?;
+    let url = format!("http://127.0.0.1:{}/bridge/v1/file-handles", ready.port);
+    let response = reqwest::blocking::Client::new()
+        .post(url)
+        .bearer_auth(&state.sidecar.core_token)
+        .json(&serde_json::json!({
+            "category": category,
+            "display_name": display_name,
+            "expires_in_seconds": 300
+        }))
+        .send()
+        .map_err(|error| format!("file handle request failed: {error}"))?;
+    if !response.status().is_success() {
+        return Err("file handle request rejected".to_string());
+    }
+    let body: serde_json::Value = response
+        .json()
+        .map_err(|error| format!("invalid file handle response: {error}"))?;
+    Ok(OpaqueFileHandle {
+        file_handle_id: body
+            .get("file_handle_id")
+            .and_then(|value| value.as_str())
+            .map(ToString::to_string)
+            .ok_or_else(|| "file handle id missing".to_string())?,
+        category: category.to_string(),
+        display_name: display_name.to_string(),
+        expires_in_seconds: body
+            .get("expires_in_seconds")
+            .and_then(|value| value.as_u64())
+            .and_then(|value| u32::try_from(value).ok())
+            .ok_or_else(|| "file handle expiry missing".to_string())?,
+    })
 }
 
 #[tauri::command]
 pub fn pick_course_package(state: State<'_, DesktopState>) -> Result<OpaqueFileHandle, String> {
-    let value = OpaqueFileHandle {
-        file_handle_id: opaque_id(),
-        category: "course_package".to_string(),
-        display_name: "用户选择的课程包".to_string(),
-        expires_in_seconds: 300,
-    };
-    state
-        .handles
-        .lock()
-        .map_err(|_| "handle lock poisoned")?
-        .push(value.clone());
-    Ok(value)
+    register_file_handle(&state, "course_package", "用户选择的课程包")
 }
 
 #[tauri::command]
 pub fn pick_user_document(state: State<'_, DesktopState>) -> Result<OpaqueFileHandle, String> {
-    let value = OpaqueFileHandle {
-        file_handle_id: opaque_id(),
-        category: "user_document".to_string(),
-        display_name: "用户选择的教材".to_string(),
-        expires_in_seconds: 300,
-    };
-    state
-        .handles
-        .lock()
-        .map_err(|_| "handle lock poisoned")?
-        .push(value.clone());
-    Ok(value)
+    register_file_handle(&state, "user_document", "用户选择的教材")
 }
 
 #[tauri::command]
@@ -226,5 +236,75 @@ impl DesktopState {
             .map_err(|_| "ready lock poisoned")?
             .clone()
             .ok_or_else(|| "sidecar is not ready".to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{register_file_handle, DesktopState};
+    use crate::{credential::CredentialStore, sidecar::SidecarState};
+    use std::collections::HashMap;
+    use std::env;
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn tauri_core_registers_single_use_opaque_file_handle() {
+        let data_dir = env::temp_dir().join(format!(
+            "academy-m0-handle-{}-{:016x}",
+            std::process::id(),
+            rand::random::<u64>()
+        ));
+        let previous_data_dir = env::var_os("ACADEMY_DATA_DIR");
+        let previous_disable = env::var_os("ACADEMY_DISABLE_SIDECAR");
+        env::set_var("ACADEMY_DATA_DIR", &data_dir);
+        env::remove_var("ACADEMY_DISABLE_SIDECAR");
+
+        let state = DesktopState {
+            credentials: CredentialStore::new(),
+            sidecar: SidecarState::new("m0-ui-token".to_string(), "m0-core-token".to_string()),
+            workspace_roots: Mutex::new(HashMap::new()),
+        };
+        state.sidecar.start().expect("sidecar should start");
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while state.sidecar.ready.lock().expect("ready lock").is_none() {
+            assert!(Instant::now() < deadline, "sidecar did not become ready");
+            std::thread::sleep(Duration::from_millis(100));
+        }
+
+        let handle = register_file_handle(&state, "course_package", "fixture.zip")
+            .expect("file handle registration should succeed");
+        assert!(!handle.file_handle_id.is_empty());
+        let ready = state.ready_message().expect("ready message");
+        let consume_url = format!(
+            "http://127.0.0.1:{}/bridge/v1/file-handles/{}/consume",
+            ready.port, handle.file_handle_id
+        );
+        let client = reqwest::blocking::Client::new();
+        let consumed = client
+            .post(&consume_url)
+            .bearer_auth(&state.sidecar.core_token)
+            .send()
+            .expect("file handle consume request");
+        assert!(consumed.status().is_success());
+        let body = consumed.text().expect("file handle response");
+        assert!(!body.to_ascii_lowercase().contains("path"));
+        let replay = client
+            .post(&consume_url)
+            .bearer_auth(&state.sidecar.core_token)
+            .send()
+            .expect("file handle replay request");
+        assert_eq!(replay.status().as_u16(), 409);
+
+        state.sidecar.stop();
+        let _ = std::fs::remove_dir_all(&data_dir);
+        match previous_data_dir {
+            Some(value) => env::set_var("ACADEMY_DATA_DIR", value),
+            None => env::remove_var("ACADEMY_DATA_DIR"),
+        }
+        match previous_disable {
+            Some(value) => env::set_var("ACADEMY_DISABLE_SIDECAR", value),
+            None => env::remove_var("ACADEMY_DISABLE_SIDECAR"),
+        }
     }
 }

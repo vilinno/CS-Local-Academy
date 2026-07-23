@@ -8,7 +8,8 @@ npm run build --workspace apps/desktop
 Push-Location apps\desktop\src-tauri
 try {
     cargo fmt -- --check
-    cargo check --message-format=short
+    cargo check --locked --message-format=short
+    cargo test --locked
 } finally {
     Pop-Location
 }

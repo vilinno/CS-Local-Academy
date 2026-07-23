@@ -23,7 +23,6 @@ fn main() {
     let sidecar = SidecarState::new(token(), token());
     let workspace_roots = fixed_workspace_roots().unwrap_or_default();
     let desktop_state = DesktopState {
-        handles: std::sync::Mutex::new(Vec::new()),
         credentials: credential::CredentialStore::new(),
         sidecar,
         workspace_roots: std::sync::Mutex::new(workspace_roots),

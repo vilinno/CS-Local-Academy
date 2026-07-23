@@ -397,6 +397,48 @@
         ]
       }
     },
+    "/bridge/v1/file-handles/{handle_id}/consume": {
+      "post": {
+        "summary": "Consume File Handle",
+        "operationId": "consume_file_handle_bridge_v1_file_handles__handle_id__consume_post",
+        "parameters": [
+          {
+            "name": "handle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Handle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "CoreBearer": []
+          }
+        ]
+      }
+    },
     "/bridge/v1/workspaces/{workspace_id}/editor-intent": {
       "get": {
         "summary": "Editor Intent",
