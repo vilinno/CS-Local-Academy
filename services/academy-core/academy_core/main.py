@@ -22,7 +22,7 @@ from .config import Settings
 from .database import DatabaseInfo, initialize_database
 from .errors import error_response
 from .jobs import DemoJobService, event_frame
-from .storage.runtime import RuntimeStore, utc_now
+from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore, utc_now
 from .transfers import TransferPreviewManager
 
 
@@ -211,7 +211,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def create_job(request: Request, payload: JobRequest):
         runtime_value = require_runtime(request)
         key = request.headers.get("idempotency-key")
-        job = runtime_value.jobs.create(payload.model_dump(), idempotency_key=key)
+        try:
+            job = runtime_value.jobs.create(payload.model_dump(), idempotency_key=key)
+        except IdempotencyKeyReusedError:
+            return error_response(
+                request,
+                "IDEMPOTENCY_KEY_REUSED",
+                "幂等键已用于不同的请求内容。",
+                status_code=409,
+            )
         return {"job_id": job["id"], "status": job["status"], "events_path": f"/api/v1/jobs/{job['id']}/events"}
 
     @app.get("/api/v1/jobs/{job_id}")

@@ -72,6 +72,21 @@ def test_job_progress_cancel_and_sse(client, tokens):
     assert final["status"] == "completed"
 
 
+def test_job_idempotency_key_rejects_different_request_payload(client, tokens):
+    ui_token, _ = tokens
+    headers = {**auth(ui_token), "Idempotency-Key": "m0-job-conflict"}
+    created = client.post("/api/v1/jobs", headers=headers, json={"steps": 2})
+    assert created.status_code == 200
+
+    duplicate = client.post("/api/v1/jobs", headers=headers, json={"steps": 2})
+    assert duplicate.status_code == 200
+    assert duplicate.json()["job_id"] == created.json()["job_id"]
+
+    conflict = client.post("/api/v1/jobs", headers=headers, json={"steps": 3})
+    assert conflict.status_code == 409
+    assert conflict.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
+
+
 def test_credential_lease_is_targeted_and_single_use(client, tokens):
     ui_token, core_token = tokens
     created = client.post("/api/v1/jobs", headers=auth(ui_token), json={"steps": 10})

@@ -14,6 +14,10 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+class IdempotencyKeyReusedError(ValueError):
+    """同一幂等键被用于不同的请求内容。"""
+
+
 class RuntimeStore:
     """M0 的核心-owned 运行时账本。
 
@@ -63,7 +67,10 @@ class RuntimeStore:
             if idempotency_key:
                 existing_id = self._state["idempotency"].get(idempotency_key)
                 if existing_id:
-                    return self._state["jobs"][existing_id]
+                    existing_job = self._state["jobs"][existing_id]
+                    if existing_job["request_hash"] != request_hash:
+                        raise IdempotencyKeyReusedError(idempotency_key)
+                    return existing_job
             job_id = str(uuid.uuid7()) if hasattr(uuid, "uuid7") else str(uuid.uuid4())
             job = {
                 "id": job_id,

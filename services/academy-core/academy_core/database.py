@@ -6,7 +6,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 
 
@@ -48,10 +48,18 @@ def initialize_database(database_path: Path) -> tuple[Engine, DatabaseInfo]:
         connect_args={"check_same_thread": False},
         future=True,
     )
+
+    @event.listens_for(engine, "connect")
+    def configure_sqlite_connection(dbapi_connection, _connection_record) -> None:
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("PRAGMA foreign_keys = ON")
+            cursor.execute("PRAGMA busy_timeout = 5000")
+            cursor.execute("PRAGMA synchronous = FULL")
+        finally:
+            cursor.close()
+
     with engine.begin() as connection:
-        connection.execute(text("PRAGMA foreign_keys = ON"))
-        connection.execute(text("PRAGMA busy_timeout = 5000"))
-        connection.execute(text("PRAGMA synchronous = FULL"))
         if wal_supported():
             connection.execute(text("PRAGMA journal_mode = WAL"))
         else:
