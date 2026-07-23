@@ -6,10 +6,16 @@ from contextlib import closing
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy import create_engine
 
 from academy_core import database
 from academy_core.config import Settings
-from academy_core.database import initialize_database, sqlite_version_tuple, wal_supported
+from academy_core.database import (
+    configure_sqlite_engine,
+    initialize_database,
+    sqlite_version_tuple,
+    wal_supported,
+)
 from academy_core.main import create_app
 
 
@@ -34,6 +40,22 @@ def test_every_database_connection_receives_required_pragmas(tmp_path):
                 assert connection.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
                 assert connection.execute(text("PRAGMA busy_timeout")).scalar_one() == 5000
                 assert connection.execute(text("PRAGMA synchronous")).scalar_one() == 2
+    finally:
+        engine.dispose()
+
+
+def test_migration_engine_factory_receives_required_pragmas(tmp_path):
+    engine = configure_sqlite_engine(
+        create_engine(
+            f"sqlite:///{(tmp_path / 'migration.db').as_posix()}",
+            future=True,
+        )
+    )
+    try:
+        with engine.connect() as connection:
+            assert connection.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
+            assert connection.execute(text("PRAGMA busy_timeout")).scalar_one() == 5000
+            assert connection.execute(text("PRAGMA synchronous")).scalar_one() == 2
     finally:
         engine.dispose()
 
@@ -90,3 +112,16 @@ def test_runtime_initialization_failure_never_emits_ready(tmp_path, monkeypatch,
         assert client.get("/healthz").json() == {"status": "unhealthy", "api_version": "v1"}
 
     assert '"event":"ready"' not in capsys.readouterr().out
+
+
+def test_app_lifespan_disposes_database_before_data_file_removal(tmp_path):
+    settings = Settings.from_env(data_dir=tmp_path / "restartable", test_mode=True)
+    app = create_app(settings)
+    database_path = settings.data_dir / "academy.db"
+
+    with TestClient(app) as client:
+        assert client.get("/healthz").json()["status"] == "ready"
+
+    assert app.state.runtime.ready is False
+    database_path.unlink()
+    assert not database_path.exists()

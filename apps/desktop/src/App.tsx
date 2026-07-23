@@ -2,17 +2,30 @@ import { useCallback, useEffect, useState } from "react";
 import {
   cancelJob,
   createProbeJob,
+  deleteProviderSecret,
   getHealth,
   getJob,
   getSystemStatus,
+  openWorkspaceEditor,
   pickCoursePackage,
   pickUserDocument,
+  prepareProviderLease,
+  storeProviderSecret,
   type Health,
   type Job,
   type OpaqueFileHandle,
   type SystemStatus,
 } from "./api";
 import "./styles.css";
+
+const TERMINAL_JOB_STATUSES = [
+  "completed",
+  "cancelled",
+  "cancelled_with_force",
+  "failed",
+  "interrupted",
+  "cleanup_required",
+];
 
 function StatusDot({ state }: { state: string }) {
   return <span className={`status-dot status-${state}`} aria-hidden="true" />;
@@ -23,6 +36,7 @@ export default function App() {
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [job, setJob] = useState<Job | null>(null);
   const [selectedHandle, setSelectedHandle] = useState<OpaqueFileHandle | null>(null);
+  const [credentialProbe, setCredentialProbe] = useState("");
   const [message, setMessage] = useState("正在连接教学核心…");
 
   const refresh = useCallback(async () => {
@@ -47,7 +61,7 @@ export default function App() {
   }, [refresh]);
 
   useEffect(() => {
-    if (!job || ["completed", "cancelled", "failed", "interrupted"].includes(job.status)) return;
+    if (!job || TERMINAL_JOB_STATUSES.includes(job.status)) return;
     const timer = window.setInterval(async () => {
       try {
         setJob(await getJob(job.id));
@@ -86,6 +100,36 @@ export default function App() {
     } catch (error) {
       if (error instanceof Error && error.message.includes("cancelled")) return;
       setMessage(error instanceof Error ? error.message : "文件选择失败");
+    }
+  }
+
+  async function verifyCredentialLease() {
+    const providerId = "m0.release-probe";
+    if (!credentialProbe) {
+      setMessage("请输入仅用于本次验证的临时测试值");
+      return;
+    }
+    try {
+      await storeProviderSecret(providerId, credentialProbe);
+      const created = await createProbeJob();
+      await prepareProviderLease(providerId, created.job_id);
+      await deleteProviderSecret(providerId);
+      setCredentialProbe("");
+      setJob(await getJob(created.job_id));
+      setMessage("Credential Manager 写入、读取、单任务租约和删除已完成");
+    } catch (error) {
+      await deleteProviderSecret(providerId).catch(() => undefined);
+      setCredentialProbe("");
+      setMessage(error instanceof Error ? error.message : "凭据租约验证失败");
+    }
+  }
+
+  async function openM0Workspace() {
+    try {
+      await openWorkspaceEditor("m0-fixed");
+      setMessage("已通过固定 allowlist 打开登记工作区");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "VS Code 打开失败");
     }
   }
 
@@ -152,13 +196,34 @@ export default function App() {
 
       <section className="probe-panel">
         <div>
+          <div className="card-label">PRIVILEGED COMMAND PROBE</div>
+          <h2>验证凭据与受控编辑器</h2>
+          <p>临时测试值只进入 Windows Credential Manager，并通过单任务租约读取后立即删除；编辑器只能打开登记的 M0 工作区。</p>
+        </div>
+        <div className="probe-actions probe-actions-stacked">
+          <input
+            aria-label="临时凭据测试值"
+            className="secret-input"
+            type="password"
+            autoComplete="off"
+            value={credentialProbe}
+            onChange={(event) => setCredentialProbe(event.target.value)}
+            placeholder="临时测试值"
+          />
+          <button className="button secondary" onClick={() => void verifyCredentialLease()}>验证凭据租约</button>
+          <button className="button secondary" onClick={() => void openM0Workspace()}>打开登记工作区</button>
+        </div>
+      </section>
+
+      <section className="probe-panel">
+        <div>
           <div className="card-label">SAFE PROBE</div>
           <h2>运行一个无副作用的 Sidecar 任务</h2>
           <p>验证任务状态、进度、取消与恢复链路，不执行课程代码，也不启动 Docker。</p>
         </div>
         <div className="probe-actions">
           <button className="button secondary" onClick={() => void refresh()}>刷新状态</button>
-          {job && !["completed", "cancelled", "failed", "interrupted"].includes(job.status) ? (
+          {job && !TERMINAL_JOB_STATUSES.includes(job.status) ? (
             <button className="button danger" onClick={() => void stopProbe()}>取消任务</button>
           ) : (
             <button className="button primary" onClick={() => void startProbe()}>开始验证</button>

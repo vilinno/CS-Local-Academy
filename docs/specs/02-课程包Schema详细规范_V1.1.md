@@ -3,13 +3,13 @@
 > document_id：SCHEMA-001  
 > schema_version：1.0-draft.2  
 > document_version：1.1.0  
-> status：conditionally_approved  
+> status：approved
 > owner：项目所有者  
 > reviewers：开发前一致性自审（2026-07-17）  
-> approved_at：待项目所有者确认  
+> approved_at：2026-07-24
 > upstream_versions：PRD-001 v1.1.0；ADR-0006、0008、0009  
 > supersedes：`docs/02-课程包Schema详细规范.md` v0.2.0  
-> last_reviewed_at：2026-07-17
+> last_reviewed_at：2026-07-24
 
 ## 1. 契约地位与范围
 

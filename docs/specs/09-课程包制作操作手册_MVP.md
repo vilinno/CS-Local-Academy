@@ -2,12 +2,12 @@
 
 > document_id：AUTHORING-001  
 > version：0.1.0  
-> status：conditionally_approved  
+> status：approved
 > owner：项目所有者  
 > reviewers：开发前一致性自审（2026-07-17）  
-> approved_at：待项目所有者确认  
+> approved_at：2026-07-24
 > upstream_versions：SCHEMA-001 v1.1.0；COURSE-ADAPT-001 v1.0.0  
-> last_reviewed_at：2026-07-17
+> last_reviewed_at：2026-07-24
 
 ## 1. 适用范围
 

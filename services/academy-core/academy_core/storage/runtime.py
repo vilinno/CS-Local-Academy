@@ -140,6 +140,13 @@ class RuntimeStore:
             value = self._state["transfer_previews"].get(preview_id)
             return json.loads(json.dumps(value)) if value else None
 
+    def list_transfer_previews(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [
+                json.loads(json.dumps(value))
+                for value in self._state["transfer_previews"].values()
+            ]
+
     def update_transfer_preview(self, preview_id: str, **updates: Any) -> dict[str, Any]:
         with self._lock:
             value = self._state["transfer_previews"][preview_id]

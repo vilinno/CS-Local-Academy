@@ -32,6 +32,9 @@ h1 { max-width: 700px; margin: 0; color: #182533; font-size: clamp(42px, 7vw, 78
 h2 { margin: 0; font-size: 22px; letter-spacing: -0.035em; }
 .probe-panel p { max-width: 650px; margin: 10px 0 0; color: #64705f; font-size: 14px; line-height: 1.5; }
 .probe-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.probe-actions-stacked { align-items: stretch; flex-direction: column; min-width: 220px; }
+.secret-input { min-height: 42px; border: 1px solid #cdd7c5; padding: 10px 12px; background: #fff; color: #182533; font: inherit; }
+.secret-input:focus-visible { outline: 3px solid #8dab4c; outline-offset: 2px; }
 .button { border: 0; padding: 12px 16px; cursor: pointer; font-size: 13px; font-weight: 700; }
 .button.primary { background: #182533; color: #d8f66d; }
 .button.secondary { background: #fff; color: #182533; border: 1px solid #cdd7c5; }

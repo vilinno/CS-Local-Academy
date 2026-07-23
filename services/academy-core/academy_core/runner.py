@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import shutil
+import math
 import re
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -71,10 +72,24 @@ def build_run_command(
         raise ValueError("runner images must use a digest")
     if not workspace.is_absolute():
         raise ValueError("workspace must be resolved by the core")
+    if (
+        limits.timeout_seconds <= 0
+        or limits.memory_mb <= 0
+        or limits.cpu_count <= 0
+        or limits.pids_limit <= 0
+        or limits.tmpfs_mb <= 0
+        or limits.output_bytes <= 0
+    ):
+        raise ValueError("runner limits must be positive")
+    log_size_kib = max(1, math.ceil(limits.output_bytes / 1024))
     return [
         "docker",
         "run",
         "--rm",
+        "--log-driver=local",
+        f"--log-opt=max-size={log_size_kib}k",
+        "--log-opt=max-file=1",
+        "--log-opt=compress=false",
         "--network=none",
         "--read-only",
         "--cap-drop=ALL",
@@ -122,5 +137,7 @@ def build_detached_run_command(
         "--detach",
         f"--name={name}",
         f"--label=academy.job_id={job_id}",
+        f"--label=academy.timeout_seconds={limits.timeout_seconds}",
+        f"--label=academy.output_bytes={limits.output_bytes}",
         *base[2:],
     ]

@@ -44,6 +44,22 @@ def _alembic_config(database_path: Path) -> Config:
     return config
 
 
+def configure_sqlite_connection(dbapi_connection, _connection_record) -> None:
+    """Apply the required SQLite safety settings to every application or migration connection."""
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA foreign_keys = ON")
+        cursor.execute("PRAGMA busy_timeout = 5000")
+        cursor.execute("PRAGMA synchronous = FULL")
+    finally:
+        cursor.close()
+
+
+def configure_sqlite_engine(engine: Engine) -> Engine:
+    event.listen(engine, "connect", configure_sqlite_connection)
+    return engine
+
+
 def _sqlite_backup(source_path: Path, backup_path: Path) -> None:
     with closing(sqlite3.connect(source_path)) as source, closing(sqlite3.connect(backup_path)) as destination:
         source.backup(destination)
@@ -98,21 +114,13 @@ def initialize_database(database_path: Path) -> tuple[Engine, DatabaseInfo]:
         migration_backup = Path(backup_name)
         _sqlite_backup(database_path, migration_backup)
 
-    engine = create_engine(
-        f"sqlite:///{database_path.as_posix()}",
-        connect_args={"check_same_thread": False},
-        future=True,
+    engine = configure_sqlite_engine(
+        create_engine(
+            f"sqlite:///{database_path.as_posix()}",
+            connect_args={"check_same_thread": False},
+            future=True,
+        )
     )
-
-    @event.listens_for(engine, "connect")
-    def configure_sqlite_connection(dbapi_connection, _connection_record) -> None:
-        cursor = dbapi_connection.cursor()
-        try:
-            cursor.execute("PRAGMA foreign_keys = ON")
-            cursor.execute("PRAGMA busy_timeout = 5000")
-            cursor.execute("PRAGMA synchronous = FULL")
-        finally:
-            cursor.close()
 
     with engine.begin() as connection:
         if wal_supported():

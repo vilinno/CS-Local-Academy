@@ -21,7 +21,7 @@ from .auth import bearer_token, request_origin_allowed, token_matches
 from .config import Settings
 from .database import DatabaseInfo, initialize_database
 from .errors import error_response
-from .jobs import DemoJobService, event_frame
+from .jobs import TERMINAL_STATUSES, DemoJobService, event_frame
 from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore, utc_now
 from .transfers import TransferPreviewManager
 
@@ -67,6 +67,10 @@ class Runtime:
         self.interrupted_jobs = self.store.reconcile_jobs()
         self.jobs = DemoJobService(self.store)
         self.transfer_manager = TransferPreviewManager(settings.data_dir / "transfer-staging")
+        for update in self.transfer_manager.reconcile(self.store.list_transfer_previews()):
+            preview_id = update.pop("id")
+            self.store.update_transfer_preview(preview_id, **update)
+        self.transfer_manager.finalize_all_terminal()
         self.leases: dict[str, dict[str, Any]] = {}
         self.file_handles: dict[str, dict[str, Any]] = {}
         fixed_workspace_id = "m0-fixed"
@@ -76,6 +80,58 @@ class Runtime:
             fixed_workspace_id: {"path": str(fixed_workspace_path)}
         }
         self.ready = True
+
+    def sweep_credential_leases(self) -> int:
+        cleared = 0
+        now = datetime.now(timezone.utc)
+        for lease in self.leases.values():
+            if lease.get("secret") is None:
+                continue
+            job = self.jobs.get(lease["job_id"])
+            if lease["expires_at"] <= now or not job or job["status"] in TERMINAL_STATUSES:
+                lease["secret"] = None
+                lease["consumed"] = True
+                lease["revoked_at"] = now.isoformat()
+                cleared += 1
+        return cleared
+
+    def sweep_transfer_previews(self) -> int:
+        expired = self.transfer_manager.expire_due()
+        for preview in expired:
+            preview_id = preview.pop("id")
+            self.store.update_transfer_preview(preview_id, **preview)
+            self.transfer_manager.finalize(preview_id)
+        return len(expired)
+
+    async def shutdown(self) -> None:
+        self.ready = False
+        await self.jobs.shutdown()
+        self.store.reconcile_jobs()
+        for lease in self.leases.values():
+            lease["secret"] = None
+            lease["consumed"] = True
+        self.engine.dispose()
+
+
+_FILE_HANDLE_EXTENSIONS = {
+    "course_package": {".zip"},
+    "user_document": {".pdf", ".md", ".txt"},
+}
+
+
+def _validate_file_handle(category: str, display_name: str, source_path: str | None) -> tuple[int, int] | None:
+    extensions = _FILE_HANDLE_EXTENSIONS.get(category)
+    if extensions is None:
+        raise ValueError("unsupported file handle category")
+    candidate = Path(source_path) if source_path else Path(display_name)
+    if candidate.suffix.lower() not in extensions:
+        raise ValueError("file type is not allowed for the selected category")
+    if source_path is None:
+        return None
+    if not candidate.is_absolute() or candidate.is_symlink() or not candidate.is_file():
+        raise ValueError("selected file is unavailable")
+    metadata = candidate.stat()
+    return metadata.st_size, metadata.st_mtime_ns
 
 
 def _free_port(host: str) -> int:
@@ -99,26 +155,44 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        if runtime and configured.emit_ready:
-            print(
-                json.dumps(
-                    {
-                        "event": "ready",
-                        "port": configured.port,
-                        "pid": __import__("os").getpid(),
-                        "api_version": configured.api_version,
-                        "app_version": configured.app_version,
-                    },
-                    separators=(",", ":"),
-                ),
-                flush=True,
-            )
-        yield
+        maintenance_task: asyncio.Task[None] | None = None
+        if runtime:
+            async def maintain_runtime() -> None:
+                interval = 0.05 if configured.test_mode else 1.0
+                while True:
+                    runtime.sweep_credential_leases()
+                    runtime.sweep_transfer_previews()
+                    await asyncio.sleep(interval)
+
+            maintenance_task = asyncio.create_task(maintain_runtime())
+            if configured.emit_ready:
+                print(
+                    json.dumps(
+                        {
+                            "event": "ready",
+                            "port": configured.port,
+                            "pid": __import__("os").getpid(),
+                            "api_version": configured.api_version,
+                            "app_version": configured.app_version,
+                        },
+                        separators=(",", ":"),
+                    ),
+                    flush=True,
+                )
+        try:
+            yield
+        finally:
+            if maintenance_task:
+                maintenance_task.cancel()
+                await asyncio.gather(maintenance_task, return_exceptions=True)
+            if runtime:
+                await runtime.shutdown()
 
     app = FastAPI(title="CS Academy Local Core", version=configured.api_version, docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.runtime = runtime
     app.state.settings = configured
     app.state.initialization_error = initialization_error
+    app.state.shutdown_callback = None
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(configured.allowed_origins),
@@ -270,7 +344,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 else:
                     idle_rounds += 1
                     job = runtime_value.jobs.get(job_id)
-                    if job and job["status"] in {"completed", "failed", "cancelled", "cancelled_with_force", "interrupted"}:
+                    if job and job["status"] in TERMINAL_STATUSES:
                         break
                     await asyncio.sleep(0.01)
 
@@ -279,10 +353,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/bridge/v1/credential-leases")
     async def create_credential_lease(request: Request, payload: CredentialLeaseRequest):
         runtime_value = require_runtime(request)
+        runtime_value.sweep_credential_leases()
         job = runtime_value.jobs.get(payload.job_id)
         if not job:
             return error_response(request, "JOB_NOT_FOUND", "任务不存在。", status_code=404)
-        if job["status"] in {"completed", "failed", "cancelled", "cancelled_with_force", "interrupted"}:
+        if job["status"] in TERMINAL_STATUSES:
             return error_response(request, "JOB_NOT_ACTIVE", "任务已结束，不能创建凭据租约。", status_code=409)
         lease_id = secrets.token_hex(16)
         runtime_value.leases[lease_id] = {
@@ -297,6 +372,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/bridge/v1/credential-leases/{lease_id}/consume")
     async def consume_credential_lease(request: Request, lease_id: str):
         runtime_value = require_runtime(request)
+        runtime_value.sweep_credential_leases()
         lease = runtime_value.leases.get(lease_id)
         if not lease:
             return error_response(request, "CREDENTIAL_LEASE_INVALID", "凭据租约无效或已消费。", status_code=409)
@@ -305,7 +381,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             lease["secret"] = None
             return error_response(request, "CREDENTIAL_LEASE_INVALID", "凭据租约无效或已消费。", status_code=409)
         job = runtime_value.jobs.get(lease["job_id"])
-        if not job or job["status"] in {"completed", "failed", "cancelled", "cancelled_with_force", "interrupted"}:
+        if not job or job["status"] in TERMINAL_STATUSES:
             lease["consumed"] = True
             lease["secret"] = None
             return error_response(request, "CREDENTIAL_LEASE_INVALID", "任务已结束，凭据租约已失效。", status_code=409)
@@ -319,15 +395,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def create_file_handle(request: Request, payload: FileHandleRequest):
         runtime_value = require_runtime(request)
         source_path = payload.source_path
-        if source_path:
-            selected_path = Path(source_path)
-            if not selected_path.is_absolute() or not selected_path.is_file():
-                return error_response(request, "FILE_HANDLE_INVALID", "选择的文件不可用。", status_code=400)
+        try:
+            source_signature = _validate_file_handle(
+                payload.category,
+                payload.display_name,
+                source_path,
+            )
+        except (OSError, ValueError):
+            return error_response(request, "FILE_HANDLE_INVALID", "选择的文件类型或路径不可用。", status_code=400)
         handle_id = secrets.token_hex(16)
         runtime_value.file_handles[handle_id] = {
             "category": payload.category,
             "display_name": payload.display_name,
             "source_path": source_path,
+            "source_signature": source_signature,
             "expires_at": datetime.now(timezone.utc) + timedelta(seconds=payload.expires_in_seconds),
             "consumed": False,
         }
@@ -339,6 +420,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         handle = runtime_value.file_handles.get(handle_id)
         if not handle or handle["consumed"] or handle["expires_at"] <= datetime.now(timezone.utc):
             return error_response(request, "FILE_HANDLE_INVALID", "文件句柄无效、已过期或已消费。", status_code=409)
+        try:
+            current_signature = _validate_file_handle(
+                handle["category"],
+                handle["display_name"],
+                handle["source_path"],
+            )
+        except (OSError, ValueError):
+            current_signature = object()
+        if current_signature != handle["source_signature"]:
+            handle["consumed"] = True
+            return error_response(request, "FILE_HANDLE_INVALID", "所选文件已变化，请重新选择。", status_code=409)
         handle["consumed"] = True
         return {
             "file_handle_id": handle_id,
@@ -389,6 +481,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             preview = runtime_value.transfer_manager.approve(preview_id)
         except (KeyError, ValueError):
+            current = runtime_value.transfer_manager.get_public(preview_id)
+            if current:
+                current_id = current.pop("id")
+                runtime_value.store.update_transfer_preview(current_id, **current)
+                if current.get("status") in {"expired", "invalidated", "consumed"}:
+                    runtime_value.transfer_manager.finalize(preview_id)
             return error_response(request, "TRANSFER_PREVIEW_INVALIDATED", "发送预览无法批准。", status_code=409)
         return runtime_value.store.update_transfer_preview(preview_id, **preview)
 
@@ -405,14 +503,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 current_manifest_hash=payload.manifest_hash,
             )
         except (KeyError, ValueError):
+            current = runtime_value.transfer_manager.get_public(preview_id)
+            if current:
+                current_id = current.pop("id")
+                runtime_value.store.update_transfer_preview(current_id, **current)
+                if current.get("status") in {"expired", "invalidated", "consumed"}:
+                    runtime_value.transfer_manager.finalize(preview_id)
             return error_response(request, "TRANSFER_PREVIEW_CONSUMED", "发送预览已失效或已消费。", status_code=409)
         runtime_value.store.update_transfer_preview(preview_id, status="consumed", consumed_at=utc_now())
+        runtime_value.transfer_manager.finalize(preview_id)
         return {"preview_id": preview_id, "status": "consumed", "item_count": len(contents)}
+
+    @app.post("/bridge/v1/system/shutdown")
+    async def request_shutdown(request: Request):
+        callback = request.app.state.shutdown_callback
+        if callback is not None:
+            asyncio.get_running_loop().call_later(0.05, callback)
+        return {"status": "stopping"}
 
     return app
 
 
-app = create_app()
+app = create_app() if __name__ != "__main__" else None
 
 
 def run() -> None:
@@ -420,7 +532,17 @@ def run() -> None:
     if settings.port == 0:
         settings = Settings(**{**settings.__dict__, "port": _free_port(settings.host)})
     application = create_app(settings)
-    uvicorn.run(application, host=settings.host, port=settings.port, log_level="warning", access_log=False)
+    server = uvicorn.Server(
+        uvicorn.Config(
+            application,
+            host=settings.host,
+            port=settings.port,
+            log_level="warning",
+            access_log=False,
+        )
+    )
+    application.state.shutdown_callback = lambda: setattr(server, "should_exit", True)
+    server.run()
 
 
 if __name__ == "__main__":

@@ -2,11 +2,11 @@
 
 > document_id：TRACE-001  
 > version：0.1.0  
-> status：conditionally_approved  
+> status：approved
 > owner：项目所有者  
 > reviewers：开发前一致性自审（2026-07-17）  
-> approved_at：待项目所有者确认  
-> last_reviewed_at：2026-07-17
+> approved_at：2026-07-24
+> last_reviewed_at：2026-07-24
 
 ## 1. 核心追踪
 

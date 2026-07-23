@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -25,6 +26,21 @@ from docker_m0_harness import (  # noqa: E402
     wait_until_removed,
     wait_for_probe,
 )
+
+
+def wait_for_job_status(
+    store: RuntimeStore,
+    job_id: str,
+    expected: set[str],
+    timeout_seconds: float = 15,
+) -> dict:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        job = store.get_job(job_id)
+        if job and job["status"] in expected:
+            return job
+        time.sleep(0.05)
+    raise RuntimeError(f"Job {job_id} did not reach one of {sorted(expected)}")
 
 
 def verify(image: str) -> dict[str, object]:
@@ -76,12 +92,66 @@ def verify(image: str) -> dict[str, object]:
             raise RuntimeError("Restart reconciliation did not record worker evidence")
         wait_until_removed(residual_name)
 
+        timeout_job = store.create_job(
+            job_type="m0_timeout_probe", request_hash="c" * 64, idempotency_key=None
+        )
+        timeout_spec = DockerJobSpec(
+            image=digest,
+            workspace=workspace,
+            command="python",
+            args=["-c", "import time; time.sleep(300)"],
+            limits=RunnerLimits(
+                timeout_seconds=1,
+                output_bytes=1_048_576,
+                memory_mb=128,
+                cpu_count=0.5,
+                pids_limit=32,
+                tmpfs_mb=16,
+            ),
+        )
+        worker.start(timeout_job["id"], timeout_spec)
+        timed_out = wait_for_job_status(store, timeout_job["id"], {"failed", "cleanup_required"})
+        if timed_out["status"] != "failed" or timed_out["error_code"] != "RUNNER_TIMEOUT":
+            raise RuntimeError(f"Unexpected timeout result: {timed_out}")
+        wait_until_removed(f"academy-job-{timeout_job['id']}")
+
+        output_job = store.create_job(
+            job_type="m0_output_probe", request_hash="d" * 64, idempotency_key=None
+        )
+        output_spec = DockerJobSpec(
+            image=digest,
+            workspace=workspace,
+            command="python",
+            args=[
+                "-c",
+                "import time\nwhile True:\n print('x' * 1024, flush=True)\n time.sleep(0.02)",
+            ],
+            limits=RunnerLimits(
+                timeout_seconds=15,
+                output_bytes=2_048,
+                memory_mb=128,
+                cpu_count=0.5,
+                pids_limit=32,
+                tmpfs_mb=16,
+            ),
+        )
+        worker.start(output_job["id"], output_spec)
+        output_limited = wait_for_job_status(store, output_job["id"], {"failed", "cleanup_required"})
+        if (
+            output_limited["status"] != "failed"
+            or output_limited["error_code"] != "RUNNER_OUTPUT_LIMIT"
+        ):
+            raise RuntimeError(f"Unexpected output-limit result: {output_limited}")
+        wait_until_removed(f"academy-job-{output_job['id']}")
+
         return {
             "image": digest,
             "job_to_container_label": "passed",
             "graceful_cancel": cancelled["status"],
             "restart_reconciliation": "passed",
             "residual_cleanup": reconciled["events"][-1]["data"]["containers_removed"],
+            "timeout_enforcement": timed_out["error_code"],
+            "output_enforcement": output_limited["error_code"],
         }
 
 

@@ -61,7 +61,21 @@ fn register_file_handle(
     display_name: &str,
     source_path: &PathBuf,
 ) -> Result<OpaqueFileHandle, String> {
-    if !source_path.is_absolute() || !source_path.is_file() {
+    let extension = source_path
+        .extension()
+        .and_then(|value| value.to_str())
+        .map(|value| value.to_ascii_lowercase())
+        .ok_or_else(|| "selected file type is unsupported".to_string())?;
+    let allowed = match category {
+        "course_package" => matches!(extension.as_str(), "zip"),
+        "user_document" => matches!(extension.as_str(), "pdf" | "md" | "txt"),
+        _ => false,
+    };
+    let is_symlink = source_path
+        .symlink_metadata()
+        .map(|metadata| metadata.file_type().is_symlink())
+        .unwrap_or(true);
+    if !allowed || !source_path.is_absolute() || is_symlink || !source_path.is_file() {
         return Err("selected file is unavailable".to_string());
     }
     let ready = state.ready_message()?;
@@ -113,7 +127,11 @@ pub fn pick_course_package(
         .ok_or_else(|| "file selection cancelled".to_string())?
         .into_path()
         .map_err(|_| "selected file path is unsupported".to_string())?;
-    register_file_handle(&state, "course_package", "用户选择的课程包", &selected)
+    let display_name = selected
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or("用户选择的课程包");
+    register_file_handle(&state, "course_package", display_name, &selected)
 }
 
 #[tauri::command]
@@ -125,12 +143,16 @@ pub fn pick_user_document(
         .dialog()
         .file()
         .set_title("选择教材")
-        .add_filter("教材", &["pdf", "md", "txt", "html"])
+        .add_filter("教材", &["pdf", "md", "txt"])
         .blocking_pick_file()
         .ok_or_else(|| "file selection cancelled".to_string())?
         .into_path()
         .map_err(|_| "selected file path is unsupported".to_string())?;
-    register_file_handle(&state, "user_document", "用户选择的教材", &selected)
+    let display_name = selected
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or("用户选择的教材");
+    register_file_handle(&state, "user_document", display_name, &selected)
 }
 
 #[tauri::command]
@@ -240,20 +262,36 @@ pub fn open_workspace_editor(
 
 #[cfg(windows)]
 fn find_vs_code_executable() -> Result<PathBuf, String> {
-    let mut candidates = Vec::new();
-    for variable in ["LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"] {
-        if let Some(root) = env::var_os(variable) {
-            candidates.push(
-                PathBuf::from(root)
-                    .join("Microsoft VS Code")
-                    .join("Code.exe"),
-            );
-        }
-    }
+    let candidates = vs_code_candidates(
+        env::var_os("LOCALAPPDATA").map(PathBuf::from),
+        env::var_os("PROGRAMFILES").map(PathBuf::from),
+        env::var_os("PROGRAMFILES(X86)").map(PathBuf::from),
+    );
     candidates
         .into_iter()
         .find(|candidate| candidate.is_file())
         .ok_or_else(|| "VS Code is not installed in an approved location".to_string())
+}
+
+#[cfg(windows)]
+fn vs_code_candidates(
+    local_app_data: Option<PathBuf>,
+    program_files: Option<PathBuf>,
+    program_files_x86: Option<PathBuf>,
+) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Some(root) = local_app_data {
+        candidates.push(
+            root.join("Programs")
+                .join("Microsoft VS Code")
+                .join("Code.exe"),
+        );
+        candidates.push(root.join("Microsoft VS Code").join("Code.exe"));
+    }
+    for root in [program_files, program_files_x86].into_iter().flatten() {
+        candidates.push(root.join("Microsoft VS Code").join("Code.exe"));
+    }
+    candidates
 }
 
 #[tauri::command]
@@ -297,6 +335,20 @@ mod tests {
     use std::env;
     use std::sync::Mutex;
     use std::time::{Duration, Instant};
+
+    #[cfg(windows)]
+    #[test]
+    fn vs_code_candidates_include_the_standard_per_user_location() {
+        let local = std::path::PathBuf::from(r"C:\Users\student\AppData\Local");
+        let candidates = super::vs_code_candidates(Some(local.clone()), None, None);
+        assert_eq!(
+            candidates[0],
+            local
+                .join("Programs")
+                .join("Microsoft VS Code")
+                .join("Code.exe")
+        );
+    }
 
     #[test]
     fn tauri_core_registers_single_use_opaque_file_handle() {

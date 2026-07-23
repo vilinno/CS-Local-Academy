@@ -657,6 +657,27 @@
           }
         ]
       }
+    },
+    "/bridge/v1/system/shutdown": {
+      "post": {
+        "summary": "Request Shutdown",
+        "operationId": "request_shutdown_bridge_v1_system_shutdown_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "CoreBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {

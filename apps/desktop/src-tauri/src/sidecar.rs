@@ -4,6 +4,7 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct ReadyMessage {
@@ -114,13 +115,57 @@ impl SidecarState {
     }
 
     pub fn stop(&self) {
-        if let Ok(mut slot) = self.child.lock() {
-            if let Some(child) = slot.as_mut() {
-                let _ = child.kill();
+        let ready = self.ready.lock().ok().and_then(|message| message.clone());
+        if let Some(message) = ready {
+            let url = format!(
+                "http://127.0.0.1:{}/bridge/v1/system/shutdown",
+                message.port
+            );
+            if let Ok(client) = reqwest::blocking::Client::builder()
+                .timeout(Duration::from_secs(2))
+                .build()
+            {
+                let _ = client.post(url).bearer_auth(&self.core_token).send();
             }
-            *slot = None;
+        }
+
+        let mut child = self.child.lock().ok().and_then(|mut slot| slot.take());
+        if let Some(process) = child.as_mut() {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            let mut exited = false;
+            while Instant::now() < deadline {
+                match process.try_wait() {
+                    Ok(Some(_)) => {
+                        exited = true;
+                        break;
+                    }
+                    Ok(None) => std::thread::sleep(Duration::from_millis(100)),
+                    Err(_) => break,
+                }
+            }
+            if !exited {
+                force_terminate_process_tree(process);
+            }
+            let _ = process.wait();
+        }
+        if let Ok(mut ready_slot) = self.ready.lock() {
+            *ready_slot = None;
         }
     }
+}
+
+#[cfg(windows)]
+fn force_terminate_process_tree(child: &mut Child) {
+    let pid = child.id().to_string();
+    let _ = Command::new("taskkill")
+        .args(["/PID", &pid, "/T", "/F"])
+        .status();
+    let _ = child.kill();
+}
+
+#[cfg(not(windows))]
+fn force_terminate_process_tree(child: &mut Child) {
+    let _ = child.kill();
 }
 
 impl Drop for SidecarState {

@@ -256,3 +256,223 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 ### 明确不做
 
 本批次未实现完整首页、课程状态机、完整数据库、CS106A 完整课程、AI Provider、完整 Notebook 产品能力或 M1—M8 功能；文档状态仍为 `conditionally_approved`，本批次不代表 V1 Candidate 或 V1 Validated。
+
+## 11. 2026-07-19 M0 代码人工复审批次
+
+### 已完成并验证
+
+- 建立中文代码知识图谱：95 个扫描文件、215 个节点、316 条边、7 个架构层和 8 步阅读导览；最终结构校验无错误；
+- 新增 `reviews/2026-07-19-M0代码人工复审导航.md`，区分已实现能力、M0 harness、尚未实现范围、执行链和建议阅读顺序；
+- 复跑 `python -m pytest -q`：24 个测试通过；
+- 复跑前端 `typecheck` 与 production build：通过；
+- 复跑 `cargo fmt -- --check` 与 `cargo check`：通过；
+- 复查 Docker daemon：仍无法连接 `dockerDesktopLinuxEngine`。
+
+### 已完成但未验证
+
+- 本批次未重新执行 Tauri release/WebView2、Credential Manager、文件选择、VS Code 和完整进程树实机交互；
+- 未执行真实 Docker 断网、非特权、资源限制、取消和残留清理；
+- 知识图谱含工具自身配置/空 stderr 文件和二进制图标误分类等 4 个扫描污染节点，已记录为导航质量警告，不影响业务代码结论。
+
+### 阻塞项
+
+- Docker Desktop daemon 未运行，M0-11 仍不能通过；
+- 复审发现 3 个 P1 契约缺口：不同请求复用同一幂等键未返回 409、SQLite 外键 PRAGMA 未覆盖新连接、陈旧 `package.lock` 仍可打包；在修复并补回归测试前，不得声明 M0 通过或进入 M1。
+
+### 下一步最小任务
+
+1. 修复并测试复审项 R-001—R-003；
+2. 启动 Docker Desktop 并执行严格 M0 脚本；
+3. 完成 release WebView2 与 Tauri 高权限命令实机验证；
+4. 按 M0-01—M0-12 汇总代码、自动化和实机证据后，再评审是否进入 M1。
+
+### 明确不做
+
+本批次只做代码分析、验证和复审文档，没有修改产品代码、API、Schema、migration 或安全制度，也没有实现 M1—M8 功能。
+
+## 12. 2026-07-23 M0 人工复审问题修复批次
+
+### 已完成并验证
+
+- 修复 R-001：Job 创建现在校验幂等键绑定的请求哈希；同键同内容返回原任务，同键不同内容返回 `409 IDEMPOTENCY_KEY_REUSED`；
+- 修复 R-002：通过 SQLAlchemy `connect` 事件为每个 SQLite 连接设置 `foreign_keys=ON`、`busy_timeout=5000` 和 `synchronous=FULL`，并用两个并发连接完成回归验证；
+- 修复 R-003：课程包严格校验与打包现在重新计算内容哈希、逐文件哈希/大小和 `lock_hash`；内容修改、文件新增、文件删除和锁哈希篡改均会被拒绝；
+- `python -m pytest -q`：31 个测试通过；
+- `python scripts/generate_contracts.py`：生成 16 个 API 路径和 7 个 Schema，生成结果无契约漂移；
+- React/TypeScript `typecheck`、Vite production build、Tauri `cargo fmt -- --check` 和 `cargo check --locked` 均通过；
+- Windows release 生命周期烟测通过：Tauri 启动 Python Sidecar，主进程退出后 Sidecar 无残留；
+- `git diff --check` 通过；本批次没有新增依赖、migration、权限或产品范围。
+
+### 已完成但未验证
+
+- release WebView2 内前端交互、Credential Manager、文件选择和 VS Code 实际命令仍未完成独立人工交互验证；
+- Docker harness 代码和静态参数已有测试覆盖，但真实 daemon 上的断网、非特权、资源限制、取消和残留清理仍未执行；
+- 备份恢复仍未完成断电或进程中断实机演练。
+
+### 阻塞项
+
+- Docker Desktop daemon 仍未运行，`docker info` 无法连接 `dockerDesktopLinuxEngine`；
+- 因 M0-11 仍缺少真实 Docker 证据，M0 不得标记为通过，也不得进入 M1；
+- 当前文档状态仍为 `conditionally_approved`。
+
+### 下一步最小任务
+
+1. 启动 Docker Desktop daemon；
+2. 执行 `scripts/windows_m0.ps1` 并记录 Docker 与 Windows 实机证据；
+3. 完成 release WebView2 和 Tauri 高权限命令人工交互验证；
+4. 按 M0-01—M0-12 汇总可重复证据，再由项目所有者决定是否通过 M0。
+
+### 明确不做
+
+本批次未修改产品制度、安全边界或 V1 范围，未实现完整课程 UI、完整业务数据库、AI Provider 或任何 M1—M8 功能。
+
+## 13. 2026-07-23 M0 严格验证与证据收口批次
+
+### 已完成并验证
+
+- 人工复审项 R-001—R-003 已在提交 `c0afb9d fix: close M0 review contract gaps` 中关闭；
+- 新增真实 Docker M0 harness，并接入 `scripts/m0_verify.py --strict` 与 `scripts/windows_m0.ps1`；
+- Docker 29.4.2 实机验证通过，探针镜像固定为 `python@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf`；
+- 实机确认容器 `network=none`、非 root、非特权、只读根文件系统、`cap-drop=ALL`、`no-new-privileges`、无 Docker socket，并应用 CPU、内存、PID 和 tmpfs 限制；
+- 容器优雅停止后自动删除，按 `academy.job_id` 枚举并强制清理残留容器通过，验证结束后无 `academy-m0-*` 容器残留；
+- 修复 Runner 的无效 `--mount ... ,rw` 参数，工作区现在以 Docker 支持的读写 bind mount 语法挂载；
+- Tauri Core 文件句柄命令改为通过 Core Token 向 Sidecar 注册，不再维护与 Sidecar 脱节的本地句柄；句柄不返回路径、会过期且只能消费一次；
+- Windows Rust 实机测试通过：Credential Manager 写入、读取、删除和删除后不可读；Tauri Core → Sidecar 文件句柄注册与重复消费拒绝；
+- 凭据租约在目标 Job 结束后失效并清除内存中的 secret，终态 Job 不能新建租约；
+- SSE `Last-Event-ID` 续传、Job 取消终态和重启后 `interrupted` 对账已有自动回归；
+- SQLite 实际 WAL/rollback 门、每连接 PRAGMA、迁移失败前快照、失败恢复、完整性检查和失败不输出 ready 已自动验证；
+- transfer preview 消费前重新校验 staging 的逐项大小和哈希，staging 内容变化或缺失均使批准失效；
+- 课程包严格校验覆盖内容修改、文件增删和 `lock_hash` 篡改；Zip Unicode 冲突、成员大小和高压缩比限制已有回归；
+- Tauri 配置的严格 CSP 与最小 `core:default` capability 已加入契约测试；
+- `python -m pytest -q`：45 个测试通过；
+- `python scripts/generate_contracts.py`：生成 17 个 API 路径和 7 个 Schema；
+- `scripts/windows_m0.ps1` 完整通过：严格 Python/Docker 验证、前端 typecheck/build、`cargo fmt`、`cargo check --locked`、`cargo test --locked`、release Tauri/Sidecar 生命周期烟测全部成功。
+
+### 已完成但未验证
+
+- `pick_course_package` 与 `pick_user_document` 已验证句柄边界，但当前仍是 M0 受控句柄探针，尚未接入真实 Windows 文件选择对话框；
+- 固定登记工作区和 VS Code allowlist 已有代码与接口测试，尚未在本批次实际拉起 VS Code；
+- release WebView2 的 ready 注入和前端按钮未在本批次执行人工点击；此前只完成开发服务器浏览器交互与 release 生命周期烟测；
+- Job API 的取消/重启对账和 Docker 容器取消/清理分别通过，但独立 Worker → 容器 → Job 状态的完整联动尚未形成一个端到端探针；
+- M0 仅验证迁移前 SQLite 安全快照；包含不可重建学习文件和 manifest 的完整备份恢复仍属于后续数据库实现，不得把本批次描述为完整备份功能。
+
+### 待决定与阻塞项
+
+- 当前正式文档仍为 `conditionally_approved`，`approved_at` 仍待项目所有者确认；
+- 在真实 Windows 文件选择、release WebView2/Tauri Command 人工交互、VS Code 实际启动和 Worker/容器/Job 联动证据补齐前，不声明 M0-01—M0-12 全部通过，也不进入 M1；
+- Docker Desktop 本次由验证操作者启动；产品代码仍遵守 RUNNER-001，不自动安装、启动或修改 Docker。
+
+### 下一步最小任务
+
+1. 由项目所有者确认文档包是否正式批准；
+2. 接入并人工验证 Windows 文件选择对话框，确认 WebView 始终只得到一次性句柄；
+3. 在 release WebView2 中执行文件句柄、Credential Manager、受控 VS Code 和任务取消交互；
+4. 建立一个独立 Worker 启动受限容器、取消、强制终止、状态回写和重启对账的端到端 M0 探针；
+5. 按 M0-01—M0-12 更新最终证据矩阵，再决定是否通过 M0。
+
+### 明确不做
+
+本批次仍未建设完整首页、完整课程导入产品流、完整业务数据库、课程内容、评分系统、AI Provider 或 M1—M8 功能。
+
+## 14. 2026-07-23 M0 运行时补齐与最新实机证据
+
+### 已完成并验证
+
+- 接入 `tauri-plugin-dialog` 的 Windows 原生文件选择器。课程包使用 ZIP 过滤器，教材使用受限的文档过滤器；Tauri Command 在本地校验绝对路径和文件存在性后，只通过 Core Token 向 Sidecar 登记；WebView 只收到 opaque handle、类别、显示名和过期时间，不收到绝对路径。
+- 最新 release 实机启动后显示教学核心 `ready`、SQLite `3.45.3` 和 `journal: delete`；通过界面打开“选择课程包”，在 Windows 原生对话框中选择 `minimal.zip`，返回应用后显示“句柄已生成 / 300 秒内一次性可用”，页面文本未出现绝对路径。
+- `get_runtime_config` 返回实际 Sidecar 端口和 camelCase UI Token；`http://tauri.localhost` 已加入固定 CORS 白名单；Sidecar、Tauri 文件句柄和固定工作区统一使用 `%LOCALAPPDATA%\CS Academy Local\data` 默认数据根，避免 release 当前目录变化造成路径分叉。
+- 新增 Worker→Docker→Job M0 探针：容器使用确定性 `academy.job_id` 标签，支持启动、优雅取消、强制清理和重启对账；真实 Docker harness 输出 `job_to_container_label=passed`、`graceful_cancel=cancelled`、`restart_reconciliation=passed`，结束后按标签检查无残留容器。
+- `python -m pytest -q`：47 个测试通过；`python scripts/generate_contracts.py`：生成 17 个 API 路径和 7 个 Schema；前端 typecheck/build、Tauri `cargo fmt`、`cargo check --locked`、`cargo test --locked`（2 个 Rust 测试）和最新 release 构建均通过。
+- `scripts/windows_m0.ps1` 严格执行成功，包含 Python、真实 Docker 安全 harness、Worker harness、前端构建、Rust 检查和 release 生命周期烟测；脚本退出码为 0。脚本生命周期检查曾输出瞬时 Python 进程提示，随后独立 Windows 进程检查未发现残留 `python.exe`；`academy.job_id` 标签检查为空。
+
+### 已完成但未验证
+
+- 课程包原生选择已完成最新 release 人工验证；教材选择按钮、Credential Manager 的 release UI 调用和受控 VS Code 实际启动仍未分别完成人工验证。Credential Manager 的 Rust 往返测试已通过。
+- Worker、容器和 Job 的联动已有真实 harness 与单元覆盖，但还不是完整课程实验产品流；完整备份恢复、包含学习文件和 manifest 的恢复演练尚未实现。
+
+### 待决定与阻塞项
+
+- 正式文档状态仍为 `conditionally_approved`，`approved_at` 仍待项目所有者确认；本批次不改变批准状态。
+- M0 自动化和已覆盖的实机风险已收口，但 M0-01—M0-12 的完整证据矩阵仍缺少上述人工交互及后续数据恢复证据，因此不声明 M0 全部通过，也不进入 M1。
+- Docker Desktop 由验证操作者启动；产品代码不自动安装、启动或修改 Docker，继续遵守 RUNNER-001。
+
+### 新依赖说明
+
+- `tauri-plugin-dialog` 的用途仅是提供 Windows 原生文件选择对话框。替代方案是直接编写 Win32 picker，但会增加 Windows 专用代码和维护面；当前依赖保持 Tauri 官方插件边界。它不向 WebView 授予文件系统 capability，选择结果仍经过窄化 Command 和 Core/Sidecar 句柄边界，绝对路径不返回页面。移除成本为删除 Cargo 依赖、插件初始化和两个 picker Command 调用，并恢复等价的原生选择实现。
+
+### 下一步最小任务
+
+1. 完成教材选择、Credential Manager、受控 VS Code 和任务取消的 release 人工交互记录；
+2. 补齐 M0-01—M0-12 证据矩阵及备份恢复范围说明；
+3. 由项目所有者确认正式批准，并单独决定是否通过 M0；
+4. 在 M0 通过前继续不建设 M1—M8。
+
+### 明确不做
+
+本批次未建设完整首页、课程内容、评分系统、AI Provider、完整备份产品或任何 M1—M8 功能，未修改产品制度、安全边界和 V1 范围。
+
+## 15. 2026-07-24 M0 代码人工复审续审
+
+### 已完成并验证
+
+- 复审基线为 `2eef69e feat: complete M0 native handles and worker probe`；上次 R-001（幂等键冲突）、R-002（应用 SQLAlchemy 连接的 SQLite PRAGMA）和 R-003（陈旧 `package.lock`）已由当前实现和回归测试关闭。
+- `python -m pytest -q` 通过，47 个测试通过；契约生成通过并生成 17 个 API 路径、7 个 Schema；前端 typecheck/build、`cargo fmt -- --check`、`cargo check --locked` 和 `cargo test --locked`（2 个 Rust 测试）通过。
+- Docker daemon 当前可用（29.4.2）；`python scripts/m0_verify.py --strict` 通过，真实 Docker 安全 harness 和 Worker harness 均通过；探针镜像为 `python@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf`。
+- `scripts/windows_m0.ps1` 本批次严格执行通过，包含 Python/Docker、前端、Rust 和 release 生命周期烟测；该烟测证明简单 Python Sidecar 退出后无残留进程，不等于进程树/Worker/容器退出协议已经完整。
+- 新增续审报告：`reviews/2026-07-24-M0代码人工复审续审.md`。
+
+### 本次复审确认的未闭合问题与新增发现
+
+- R-006：`sidecar.rs::stop` 仍直接 `Child::kill()`，没有协作退出、等待和进程树回收；M0 生命周期和 Worker 清理证据仍不完整。
+- R-007：`main.py` 未在 lifespan dispose Runtime engine，且模块级 `app = create_app()` 与 `run()` 再次 `create_app()` 造成 Sidecar 重复初始化。Windows 临时目录诊断在退出删除 `academy.db` 时复现 `WinError 32`。
+- R-008：过期凭据租约只有在后续消费请求到达时才清零 secret；未消费到期的密钥仍留在 Sidecar 内存。
+- R-009：transfer staging 在成功消费、过期或失效后未清理；持久化 public preview 与内存 staging manager 在重启后分叉，异常状态也未同步回 runtime ledger。
+- R-010：`RunnerLimits.timeout_seconds` 和 `output_bytes` 未进入 Docker/Worker 执行控制；当前 harness 未证明超时和输出截断。
+- R-011：文件类型约束只在 dialog filter 层表达，Core bridge 可用 `user_document` 注册 `.exe`；教材过滤器还包含规范未列出的 HTML。
+- R-012：Alembic migration 的独立 `engine_from_config` 未复用应用 SQLite connect listener。
+- R-013：VS Code allowlist 漏掉常见 `%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe` 路径。
+- R-014：React 轮询和按钮终态列表漏掉 `cancelled_with_force`。
+
+### 当前阻断与未验证项
+
+- R-006—R-010 属于 P1 或架构级生命周期/安全问题，修复并回归前不得声明 M0 全部通过，也不得进入 M1。
+- 教材选择、Credential Manager release UI、受控 VS Code 实际启动、强制取消界面和完整备份恢复仍缺独立 Windows 实机证据。
+- Worker→Docker→Job 已有真实 harness 和单元测试，但尚未接入正式课程实验 API；当前 `/api/v1/jobs` 仍是 DemoJobService 探针，不能把 harness 描述为正式课程实验 Worker。
+- 文档状态继续保持 `conditionally_approved`；本批次不改变产品制度、安全边界、V1 范围或 M1—M8 计划。
+
+### 下一步最小任务
+
+1. 先处理 R-007 的单一 Runtime/engine 释放和 Windows 重启锁回归；
+2. 处理 R-008—R-010 的 secret、staging、超时/输出和清理状态机；
+3. 处理 R-006 及 Worker/容器进程树退出协议；
+4. 补 R-011—R-014 回归测试和 release 人工记录；
+5. 按 M0-01—M0-12 更新证据矩阵，由项目所有者单独决定是否通过 M0。
+
+## 16. 2026-07-24 文档批准与 M0 Gate
+
+### 已完成并验证
+
+- 项目所有者通过“先将 M0 通过，然后完成后续任务”的实施指示批准 0.4.0 文档包；正式文档状态已更新为 `approved`，`approved_at` 为 2026-07-24。
+- R-006—R-014 已关闭：Sidecar 使用 Core 认证的协作退出并保留进程树强制回收兜底；Runtime 单次初始化且在 lifespan 退出时释放 engine；凭据 secret 主动清除；transfer staging 可恢复并在终态清理；Runner 实际执行超时与输出限制；文件类型、Alembic PRAGMA、VS Code 每用户路径和前端终态均已修复。
+- `python -m pytest -q`：54 个测试通过；契约生成得到 18 条 API 路径和 7 个 Schema。
+- `scripts/windows_m0.ps1` 完整通过：真实 Docker 安全与 Job harness、前端 typecheck/build、Rust 检查与 3 个原生能力测试、release 生命周期 smoke 均成功。
+- Docker Job harness 已实际得到 `RUNNER_TIMEOUT` 与 `RUNNER_OUTPUT_LIMIT`，结束后无 `academy.job_id` 容器残留。
+- release 实机已验证教材原生过滤器、一次性文件 handle、Credential Manager 单任务租约、固定工作区 VS Code 启动，以及任务 `running → cancelling → cancelled`。
+- 应用退出后使用 Windows 进程明细复查，`cs-academy-local.exe`、`python.exe` 和 `pythonw.exe` 均无残留。
+- M0-01—M0-12 的证据矩阵已记录于 `reviews/2026-07-24-M0最终验收记录.md`。
+
+### 当前状态
+
+- M0 Gate：**通过**；
+- 允许进入 M1；
+- M0 通过只代表技术风险门关闭，不代表 M1—M8、`V1 Candidate` 或 `V1 Validated` 已完成。
+
+### 待完成
+
+- M1—M8 产品能力仍需按 PLAN-001 逐阶段实现和验收；
+- Candidate Gate 仍需安装/升级/卸载证据、四周真实使用证据及完整 E2E/P0 验证；
+- M6 的完整学习证据、关联文件与 manifest 备份恢复不同于 M0 的迁移前 SQLite 快照，仍需单独实现。
+
+### 下一步
+
+进入 M1，先实现托盘/单实例/开机启动/通知、React shell、settings/profile 和日志，再按纵向学习闭环逐步推进。

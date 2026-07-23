@@ -4,6 +4,10 @@ import json
 import time
 from datetime import datetime, timedelta, timezone
 
+from fastapi.testclient import TestClient
+
+from academy_core.config import Settings
+from academy_core.main import create_app
 
 def auth(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
@@ -193,6 +197,30 @@ def test_credential_lease_expires_when_target_job_finishes(client, tokens):
     assert "do-not-log" not in rejected.text
 
 
+def test_expired_credential_lease_secret_is_actively_cleared(client, tokens):
+    ui_token, core_token = tokens
+    created = client.post("/api/v1/jobs", headers=auth(ui_token), json={"steps": 20})
+    job_id = created.json()["job_id"]
+    lease = client.post(
+        "/bridge/v1/credential-leases",
+        headers=auth(core_token),
+        json={
+            "provider_id": "test-provider",
+            "job_id": job_id,
+            "secret": "clear-without-consume",
+            "expires_in_seconds": 300,
+        },
+    ).json()
+    lease_state = client.app.state.runtime.leases[lease["lease_id"]]
+    lease_state["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
+
+    deadline = time.monotonic() + 2
+    while lease_state["secret"] is not None and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert lease_state["secret"] is None
+    assert lease_state["consumed"] is True
+
+
 def test_file_handle_is_opaque_single_use_and_expiring(client, tokens):
     _, core_token = tokens
     headers = auth(core_token)
@@ -262,6 +290,42 @@ def test_file_handle_validates_selected_source_without_returning_absolute_path(c
     assert invalid.json()["error"]["code"] == "FILE_HANDLE_INVALID"
 
 
+def test_file_handle_enforces_category_type_and_detects_source_changes(client, tokens):
+    _, core_token = tokens
+    headers = auth(core_token)
+    executable = client.app.state.settings.data_dir / "unexpected.exe"
+    executable.write_bytes(b"MZ")
+    rejected = client.post(
+        "/bridge/v1/file-handles",
+        headers=headers,
+        json={
+            "category": "user_document",
+            "display_name": executable.name,
+            "source_path": str(executable),
+        },
+    )
+    assert rejected.status_code == 400
+    assert rejected.json()["error"]["code"] == "FILE_HANDLE_INVALID"
+
+    document = client.app.state.settings.data_dir / "notes.md"
+    document.write_text("before", encoding="utf-8")
+    created = client.post(
+        "/bridge/v1/file-handles",
+        headers=headers,
+        json={
+            "category": "user_document",
+            "display_name": document.name,
+            "source_path": str(document),
+        },
+    )
+    document.write_text("after source changed", encoding="utf-8")
+    consumed = client.post(
+        f"/bridge/v1/file-handles/{created.json()['file_handle_id']}/consume",
+        headers=headers,
+    )
+    assert consumed.status_code == 409
+
+
 def test_transfer_preview_approval_and_consume_are_hash_bound(client, tokens):
     ui_token, _ = tokens
     headers = auth(ui_token)
@@ -290,3 +354,65 @@ def test_transfer_preview_approval_and_consume_are_hash_bound(client, tokens):
         headers=headers,
         json={"provider": "test-provider", "model": "test-model", "manifest_hash": preview["manifest_hash"]},
     ).status_code == 409
+
+
+def test_transfer_preview_survives_restart_and_cleans_private_staging(tmp_path):
+    settings = Settings.from_env(data_dir=tmp_path / "transfer-restart", test_mode=True)
+    headers = auth(settings.ui_token)
+    first_app = create_app(settings)
+    with TestClient(first_app) as first:
+        preview = first.post(
+            "/api/v1/transfer-previews",
+            headers=headers,
+            json={
+                "purpose": "tutor_hint",
+                "provider": "test-provider",
+                "model": "test-model",
+                "items": [
+                    {
+                        "name": "main.py",
+                        "category": "L1_confirmed_send",
+                        "content": "print('restart-safe')",
+                    }
+                ],
+            },
+        ).json()
+        assert first.post(
+            f"/api/v1/transfer-previews/{preview['id']}/approve",
+            headers=headers,
+        ).status_code == 200
+
+    second_app = create_app(settings)
+    with TestClient(second_app) as second:
+        consumed = second.post(
+            f"/api/v1/transfer-previews/{preview['id']}/consume",
+            headers=headers,
+            json={
+                "provider": "test-provider",
+                "model": "test-model",
+                "manifest_hash": preview["manifest_hash"],
+            },
+        )
+        assert consumed.status_code == 200
+        assert second.get(
+            f"/api/v1/transfer-previews/{preview['id']}",
+            headers=headers,
+        ).json()["status"] == "consumed"
+
+    staging_dir = settings.data_dir / "transfer-staging"
+    assert not list(staging_dir.glob("*.bin"))
+    assert not list(staging_dir.glob("*.preview.json"))
+
+
+def test_core_shutdown_intent_is_core_authenticated(client, tokens):
+    ui_token, core_token = tokens
+    assert client.post(
+        "/bridge/v1/system/shutdown",
+        headers=auth(ui_token),
+    ).status_code == 403
+    accepted = client.post(
+        "/bridge/v1/system/shutdown",
+        headers=auth(core_token),
+    )
+    assert accepted.status_code == 200
+    assert accepted.json() == {"status": "stopping"}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import secrets
 import tempfile
@@ -20,7 +21,7 @@ class TransferItem:
     category: str
     content_hash: str
     size_bytes: int
-    staging_path: Path
+    staging_name: str
 
 
 class TransferPreviewManager:
@@ -30,6 +31,54 @@ class TransferPreviewManager:
         self.staging_dir = staging_dir
         self.staging_dir.mkdir(parents=True, exist_ok=True)
         self.previews: dict[str, dict] = {}
+        self._load()
+        self._remove_unreferenced_files()
+
+    def _metadata_path(self, preview_id: str) -> Path:
+        return self.staging_dir / f"{preview_id}.preview.json"
+
+    def _load(self) -> None:
+        for metadata_path in self.staging_dir.glob("*.preview.json"):
+            try:
+                preview = json.loads(metadata_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if (
+                isinstance(preview, dict)
+                and preview.get("id") == metadata_path.name.removesuffix(".preview.json")
+                and isinstance(preview.get("manifest"), dict)
+            ):
+                self.previews[preview["id"]] = preview
+
+    def _persist(self, preview: dict) -> None:
+        metadata_path = self._metadata_path(preview["id"])
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=f".{preview['id']}.",
+            suffix=".tmp",
+            dir=self.staging_dir,
+        )
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+                json.dump(preview, handle, ensure_ascii=False, sort_keys=True, indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary_name, metadata_path)
+        finally:
+            Path(temporary_name).unlink(missing_ok=True)
+
+    def _remove_unreferenced_files(self) -> None:
+        referenced = {
+            item.get("staging_name")
+            for preview in self.previews.values()
+            for item in preview.get("manifest", {}).get("items", [])
+        }
+        metadata_files = {self._metadata_path(preview_id).name for preview_id in self.previews}
+        for candidate in self.staging_dir.iterdir():
+            if not candidate.is_file():
+                continue
+            if candidate.name in referenced or candidate.name in metadata_files:
+                continue
+            candidate.unlink(missing_ok=True)
 
     def create(
         self,
@@ -44,7 +93,8 @@ class TransferPreviewManager:
         item_records = []
         for name, category, content in items:
             item_id = secrets.token_hex(16)
-            path = self.staging_dir / item_id
+            staging_name = f"{preview_id}-{item_id}.bin"
+            path = self.staging_dir / staging_name
             with tempfile.NamedTemporaryFile(
                 dir=self.staging_dir,
                 prefix=f".{item_id}.",
@@ -62,7 +112,7 @@ class TransferPreviewManager:
                     "category": category,
                     "content_hash": digest,
                     "size_bytes": len(content),
-                    "staging_path": str(path),
+                    "staging_name": staging_name,
                 }
             )
         manifest = {"purpose": purpose, "provider": provider, "model": model, "items": item_records}
@@ -82,6 +132,7 @@ class TransferPreviewManager:
             "nonce": secrets.token_hex(16),
         }
         self.previews[preview_id] = preview
+        self._persist(preview)
         return self.public_view(preview)
 
     def approve(self, preview_id: str) -> dict:
@@ -91,6 +142,7 @@ class TransferPreviewManager:
             raise ValueError("preview is not draft")
         preview["status"] = "approved"
         preview["approved_at"] = _now().isoformat()
+        self._persist(preview)
         return self.public_view(preview)
 
     def consume(self, preview_id: str, *, provider: str, model: str, current_manifest_hash: str) -> list[bytes]:
@@ -99,24 +151,88 @@ class TransferPreviewManager:
         if preview["status"] != "approved":
             raise ValueError("preview is not approved")
         if preview["provider"] != provider or preview["model"] != model:
+            self._invalidate(preview)
             raise ValueError("provider or model changed")
         if preview["manifest_hash"] != current_manifest_hash:
-            preview["status"] = "invalidated"
+            self._invalidate(preview)
             raise ValueError("transfer preview content changed")
         contents: list[bytes] = []
         for item in preview["manifest"]["items"]:
             try:
-                content = Path(item["staging_path"]).read_bytes()
+                content = (self.staging_dir / item["staging_name"]).read_bytes()
             except OSError as exc:
-                preview["status"] = "invalidated"
+                self._invalidate(preview)
                 raise ValueError("transfer preview staging missing") from exc
             if len(content) != item["size_bytes"] or hashlib.sha256(content).hexdigest() != item["content_hash"]:
-                preview["status"] = "invalidated"
+                self._invalidate(preview)
                 raise ValueError("transfer preview staging changed")
             contents.append(content)
         preview["status"] = "consumed"
         preview["consumed_at"] = _now().isoformat()
+        self._persist(preview)
         return contents
+
+    def get_public(self, preview_id: str) -> dict | None:
+        preview = self.previews.get(preview_id)
+        return self.public_view(preview) if preview else None
+
+    def expire_due(self) -> list[dict]:
+        expired: list[dict] = []
+        for preview in list(self.previews.values()):
+            if preview["status"] not in {"draft", "approved"}:
+                continue
+            if datetime.fromisoformat(preview["expires_at"]) <= _now():
+                preview["status"] = "expired"
+                preview["expired_at"] = _now().isoformat()
+                self._persist(preview)
+                expired.append(self.public_view(preview))
+        return expired
+
+    def reconcile(self, durable_previews: list[dict]) -> list[dict]:
+        """Reconcile private staging metadata with the public durable ledger after restart."""
+        updates: list[dict] = []
+        durable_ids = {preview["id"] for preview in durable_previews}
+        for public in durable_previews:
+            preview_id = public["id"]
+            private = self.previews.get(preview_id)
+            if public.get("status") in {"draft", "approved"}:
+                if private is None:
+                    updates.append(
+                        {
+                            "id": preview_id,
+                            "status": "invalidated",
+                            "invalidated_at": _now().isoformat(),
+                        }
+                    )
+                elif private.get("status") != public.get("status"):
+                    update = self.public_view(private)
+                    updates.append(update)
+                    if private.get("status") in {"consumed", "expired", "invalidated"}:
+                        self.finalize(preview_id)
+            elif private is not None:
+                self.finalize(preview_id)
+        for preview_id in set(self.previews) - durable_ids:
+            self.finalize(preview_id)
+        return updates
+
+    def finalize(self, preview_id: str) -> None:
+        preview = self.previews.pop(preview_id, None)
+        if preview:
+            for item in preview.get("manifest", {}).get("items", []):
+                staging_name = item.get("staging_name")
+                if isinstance(staging_name, str):
+                    (self.staging_dir / staging_name).unlink(missing_ok=True)
+        self._metadata_path(preview_id).unlink(missing_ok=True)
+
+    def finalize_all_terminal(self) -> None:
+        for preview_id, preview in list(self.previews.items()):
+            if preview.get("status") in {"consumed", "expired", "invalidated"}:
+                self.finalize(preview_id)
+
+    def _invalidate(self, preview: dict) -> None:
+        preview["status"] = "invalidated"
+        preview["invalidated_at"] = _now().isoformat()
+        self._persist(preview)
 
     @staticmethod
     def public_view(preview: dict) -> dict:
@@ -132,8 +248,9 @@ class TransferPreviewManager:
         }
         return value
 
-    @staticmethod
-    def _ensure_live(preview: dict) -> None:
+    def _ensure_live(self, preview: dict) -> None:
         if datetime.fromisoformat(preview["expires_at"]) <= _now():
             preview["status"] = "expired"
+            preview["expired_at"] = _now().isoformat()
+            self._persist(preview)
             raise ValueError("transfer preview expired")

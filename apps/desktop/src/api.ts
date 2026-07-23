@@ -98,7 +98,7 @@ export function createProbeJob(): Promise<{ job_id: string; status: string; even
   return request("/api/v1/jobs", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-    body: JSON.stringify({ job_type: "m0_probe", steps: 5 }),
+    body: JSON.stringify({ job_type: "m0_ui_cancel_probe", steps: 20 }),
   });
 }
 
@@ -116,4 +116,20 @@ export function pickCoursePackage(): Promise<OpaqueFileHandle> {
 
 export function pickUserDocument(): Promise<OpaqueFileHandle> {
   return invoke<OpaqueFileHandle>("pick_user_document");
+}
+
+export function storeProviderSecret(providerId: string, secret: string): Promise<string> {
+  return invoke<string>("store_provider_secret", { providerId, secret });
+}
+
+export function deleteProviderSecret(providerId: string): Promise<void> {
+  return invoke<void>("delete_provider_secret", { providerId });
+}
+
+export function prepareProviderLease(providerId: string, jobId: string): Promise<string> {
+  return invoke<string>("prepare_provider_lease", { providerId, jobId });
+}
+
+export function openWorkspaceEditor(workspaceId: string): Promise<string> {
+  return invoke<string>("open_workspace_editor", { workspaceId });
 }

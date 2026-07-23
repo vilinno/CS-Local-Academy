@@ -14,6 +14,7 @@ TERMINAL_STATUSES = {
     "completed",
     "failed",
     "interrupted",
+    "cleanup_required",
 }
 
 
@@ -42,8 +43,9 @@ class DemoJobService:
         self.store.update_job(job_id, status="running", started_at=utc_now())
         self.store.append_event(job_id, "running", {"status": "running"})
         steps = max(1, min(int(payload.get("steps", 5)), 20))
+        step_delay = 3.0 if payload.get("job_type") == "m0_ui_cancel_probe" else 0.02
         for index in range(steps):
-            await asyncio.sleep(0.02)
+            await asyncio.sleep(step_delay)
             current = self.store.get_job(job_id)
             if not current:
                 return
@@ -82,6 +84,14 @@ class DemoJobService:
         if not job or not job.get("retry_available"):
             raise ValueError("job is not retryable")
         return self.create(payload or {"job_type": job["job_type"], "steps": 5})
+
+    async def shutdown(self) -> None:
+        tasks = [task for task in self._tasks.values() if not task.done()]
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        self._tasks.clear()
 
     @staticmethod
     def public_job(job: dict[str, Any] | None) -> dict[str, Any] | None:

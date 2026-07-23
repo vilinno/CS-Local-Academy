@@ -120,6 +120,10 @@ def test_docker_command_is_argument_list_and_requires_digest(tmp_path: Path):
     assert "--cap-drop=ALL" in command
     assert "--security-opt=no-new-privileges:true" in command
     assert "--tmpfs=/tmp:rw,noexec,nosuid,size=64m" in command
+    assert "--log-driver=local" in command
+    assert "--log-opt=max-size=1024k" in command
+    assert "--log-opt=max-file=1" in command
+    assert "--log-opt=compress=false" in command
     assert any(item.startswith("--mount=type=bind,") and not item.endswith(",rw") for item in command)
     assert "--privileged" not in command
     with pytest.raises(ValueError):
@@ -156,6 +160,8 @@ def test_transfer_preview_is_single_use_and_hash_bound(tmp_path: Path):
             model="test-model",
             current_manifest_hash=preview["manifest_hash"],
         )
+    manager.finalize(preview["id"])
+    assert not list((tmp_path / "staging").glob("*.bin"))
 
 
 @pytest.mark.parametrize("mutation", ["change", "delete"])
@@ -169,7 +175,7 @@ def test_transfer_preview_rejects_changed_or_missing_staging_bytes(tmp_path: Pat
     )
     manager.approve(preview["id"])
     internal = manager.previews[preview["id"]]
-    staging_path = Path(internal["manifest"]["items"][0]["staging_path"])
+    staging_path = manager.staging_dir / internal["manifest"]["items"][0]["staging_name"]
     if mutation == "change":
         staging_path.write_bytes(b"print(2)")
     else:
