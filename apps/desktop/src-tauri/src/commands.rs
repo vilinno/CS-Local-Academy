@@ -216,13 +216,6 @@ pub fn open_workspace_editor(
     {
         return Err("invalid workspace id".to_string());
     }
-    let workspace_path = state
-        .workspace_roots
-        .lock()
-        .map_err(|_| "workspace lock poisoned".to_string())?
-        .get(&workspace_id)
-        .cloned()
-        .ok_or_else(|| "workspace is not registered".to_string())?;
     let ready = state.ready_message()?;
     let intent_url = format!(
         "http://127.0.0.1:{}/bridge/v1/workspaces/{}/editor-intent",
@@ -242,6 +235,29 @@ pub fn open_workspace_editor(
     if intent.get("program").and_then(|value| value.as_str()) != Some("code") {
         return Err("unsupported workspace editor".to_string());
     }
+    let workspace_path = intent
+        .get("workspace_path")
+        .and_then(|value| value.as_str())
+        .map(PathBuf::from)
+        .ok_or_else(|| "workspace path missing from core intent".to_string())?
+        .canonicalize()
+        .map_err(|_| "workspace path is unavailable".to_string())?;
+    let approved_root = resolve_data_dir()?
+        .join("workspaces")
+        .canonicalize()
+        .map_err(|_| "workspace root is unavailable".to_string())?;
+    if workspace_path.parent() != Some(approved_root.as_path())
+        || workspace_path.file_name().and_then(|value| value.to_str())
+            != Some(workspace_id.as_str())
+        || !workspace_path.is_dir()
+    {
+        return Err("workspace path is outside the approved root".to_string());
+    }
+    state
+        .workspace_roots
+        .lock()
+        .map_err(|_| "workspace lock poisoned".to_string())?
+        .insert(workspace_id.clone(), workspace_path.clone());
 
     #[cfg(windows)]
     {

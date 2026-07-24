@@ -72,11 +72,11 @@ def test_editor_intent_is_limited_to_the_fixed_registered_workspace(client, toke
     headers = auth(core_token)
     registered = client.get("/bridge/v1/workspaces/m0-fixed/editor-intent", headers=headers)
     assert registered.status_code == 200
-    assert registered.json() == {
-        "workspace_id": "m0-fixed",
-        "program": "code",
-        "intent": "open_registered_workspace",
-    }
+    payload = registered.json()
+    assert payload["workspace_id"] == "m0-fixed"
+    assert payload["program"] == "code"
+    assert payload["intent"] == "open_registered_workspace"
+    assert payload["workspace_path"].endswith(r"workspaces\m0-fixed")
     assert client.get("/bridge/v1/workspaces/unknown/editor-intent", headers=headers).status_code == 404
 
 

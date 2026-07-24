@@ -52,4 +52,8 @@
 
 当前可行版本增加自动化与 Windows 实机证据 `E2E-LOCAL-01`，覆盖 Trial/Activate、暂停不释放主线名额、今日任务、会话草稿恢复、幂等完成、quick note 和复测证据。它是 M1—M3 的纵向切片，不替代包含真实课程包、实验、AI 和恢复演练的 E2E-01—04。
 
+M4 可行切片增加 `E2E-LOCAL-02`，覆盖核心托管工作区、Tauri Core 路径校验、不可变 snapshot、PythonProjectRunner、visible/hidden case 脱敏、取消与评分证据。实现对应 `0003_labs_jobs_idempotency`、API 12、RUNNER 8/11/12 和真实 Docker harness；尚不覆盖 Notebook、正式 CS106A 包、protected bundle lease 或完整 rubric。
+
+M5—M6 可行切片增加 `E2E-LOCAL-03`：M5 对应 ADR-0007、TUTOR 4—7/12、API 13 和 `0004_tutor_privacy`，覆盖四项独立分析、不可变 preview、批准、一次消费、源变化失效和本地泄漏检查；M6 对应 DB 10、API 15，覆盖核心备份 manifest、SQLite/外键/文件哈希/snapshot 引用及隔离恢复演练。真实云 Provider、Notebook 和当前数据目录原子切换仍未覆盖。
+
 任何新增 P0 需求必须先增加追踪行；没有设计、契约和测试三者之一，不得进入开发。

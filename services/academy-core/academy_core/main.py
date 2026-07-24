@@ -4,6 +4,7 @@ import asyncio
 import json
 import secrets
 import socket
+import sqlite3
 import sys
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -17,15 +18,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import text
 
 from .auth import bearer_token, request_origin_allowed, token_matches
+from .backups import BackupRejected, BackupService
 from .config import Settings
 from .database import DatabaseInfo, initialize_database
 from .errors import error_response
 from .jobs import TERMINAL_STATUSES, DemoJobService, event_frame
+from .labs import (
+    LabConflict,
+    LabNotFound,
+    LabService,
+    RunnerUnavailable,
+)
 from .learning import LearningConflict, LearningNotFound, LearningService
 from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore, utc_now
 from .transfers import TransferPreviewManager
+from .tutor import TutorRejected, TutorService
 
 
 class JobRequest(BaseModel):
@@ -97,6 +107,32 @@ class ReviewCompleteRequest(BaseModel):
     answer: str = Field(min_length=3, max_length=4000)
 
 
+class LabRunRequest(BaseModel):
+    snapshot_id: str = Field(min_length=36, max_length=36)
+    reflection: str | None = Field(default=None, max_length=4000)
+
+
+class TutorPreviewRequest(BaseModel):
+    test_run_id: str = Field(min_length=36, max_length=36)
+    expected: str = Field(min_length=3, max_length=2000)
+    actual: str = Field(min_length=3, max_length=2000)
+    attempted: str = Field(min_length=3, max_length=4000)
+    error_hypothesis: str = Field(min_length=3, max_length=2000)
+
+
+class TutorRequestJobRequest(BaseModel):
+    preview_id: str = Field(min_length=36, max_length=36)
+    manifest_hash: str = Field(min_length=64, max_length=64)
+    hint_level: str = Field(
+        default="diagnostic_questions",
+        pattern="^(knowledge_recall|diagnostic_questions|structured_decomposition)$",
+    )
+
+
+class RestoreValidationRequest(BaseModel):
+    backup_id: str = Field(min_length=36, max_length=36)
+
+
 class Runtime:
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -106,11 +142,24 @@ class Runtime:
         self.store = RuntimeStore(settings.data_dir / "m0-runtime.json")
         self.interrupted_jobs = self.store.reconcile_jobs()
         self.jobs = DemoJobService(self.store)
+        self.labs = LabService(self.engine, settings.data_dir, self.store)
+        self.labs.reconcile(self.interrupted_jobs)
         self.transfer_manager = TransferPreviewManager(settings.data_dir / "transfer-staging")
         for update in self.transfer_manager.reconcile(self.store.list_transfer_previews()):
             preview_id = update.pop("id")
             self.store.update_transfer_preview(preview_id, **update)
         self.transfer_manager.finalize_all_terminal()
+        self.tutor = TutorService(
+            self.engine,
+            self.labs,
+            self.transfer_manager,
+            self.store,
+        )
+        self.backups = BackupService(
+            self.engine,
+            settings.data_dir,
+            app_version=settings.app_version,
+        )
         self.leases: dict[str, dict[str, Any]] = {}
         self.file_handles: dict[str, dict[str, Any]] = {}
         fixed_workspace_id = "m0-fixed"
@@ -145,6 +194,7 @@ class Runtime:
 
     async def shutdown(self) -> None:
         self.ready = False
+        self.labs.shutdown()
         await self.jobs.shutdown()
         self.store.reconcile_jobs()
         for lease in self.leases.values():
@@ -502,6 +552,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def cancel_job(request: Request, job_id: str):
         runtime_value = require_runtime(request)
         try:
+            if runtime_value.labs.owns_job(job_id):
+                return runtime_value.labs.cancel_job(job_id)
             return runtime_value.jobs.cancel(job_id)
         except KeyError:
             return error_response(request, "JOB_NOT_FOUND", "任务不存在。", status_code=404)
@@ -635,9 +687,194 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/bridge/v1/workspaces/{workspace_id}/editor-intent")
     async def editor_intent(request: Request, workspace_id: str):
         runtime_value = require_runtime(request)
-        if workspace_id not in runtime_value.workspace_registry:
-            return error_response(request, "WORKSPACE_NOT_REGISTERED", "工作区未登记。", status_code=404)
-        return {"workspace_id": workspace_id, "program": "code", "intent": "open_registered_workspace"}
+        if workspace_id in runtime_value.workspace_registry:
+            workspace_path = Path(runtime_value.workspace_registry[workspace_id]["path"])
+        else:
+            try:
+                workspace_path = runtime_value.labs.resolve_workspace_path(workspace_id)
+            except (LabNotFound, LabConflict):
+                return error_response(request, "WORKSPACE_NOT_REGISTERED", "工作区未登记。", status_code=404)
+        return {
+            "workspace_id": workspace_id,
+            "program": "code",
+            "intent": "open_registered_workspace",
+            "workspace_path": str(workspace_path),
+        }
+
+    @app.get("/api/v1/lab-definitions")
+    async def list_lab_definitions(request: Request):
+        return {"items": require_runtime(request).labs.definitions()}
+
+    @app.post("/api/v1/lab-definitions/{lab_definition_id}/workspaces")
+    async def create_lab_workspace(request: Request, lab_definition_id: str):
+        try:
+            return require_runtime(request).labs.create_workspace(lab_definition_id)
+        except LabNotFound:
+            return error_response(request, "LAB_NOT_FOUND", "实验定义不存在。", status_code=404)
+
+    @app.get("/api/v1/lab-workspaces/{workspace_id}")
+    async def get_lab_workspace(request: Request, workspace_id: str):
+        try:
+            return require_runtime(request).labs.workspace(workspace_id)
+        except LabNotFound:
+            return error_response(request, "WORKSPACE_NOT_FOUND", "实验工作区不存在。", status_code=404)
+
+    @app.post("/api/v1/lab-workspaces/{workspace_id}/snapshots")
+    async def create_workspace_snapshot(request: Request, workspace_id: str):
+        try:
+            return require_runtime(request).labs.create_snapshot(workspace_id)
+        except LabNotFound:
+            return error_response(request, "WORKSPACE_NOT_FOUND", "实验工作区不存在。", status_code=404)
+        except LabConflict as exc:
+            return error_response(request, "SNAPSHOT_REJECTED", str(exc), status_code=409)
+
+    @app.get("/api/v1/lab-workspaces/{workspace_id}/snapshots")
+    async def list_workspace_snapshots(request: Request, workspace_id: str):
+        try:
+            return {"items": require_runtime(request).labs.snapshots(workspace_id)}
+        except LabNotFound:
+            return error_response(request, "WORKSPACE_NOT_FOUND", "实验工作区不存在。", status_code=404)
+
+    async def start_lab_run(
+        request: Request,
+        workspace_id: str,
+        payload: LabRunRequest,
+        kind: str,
+    ):
+        try:
+            return require_runtime(request).labs.start_run(
+                workspace_id,
+                payload.snapshot_id,
+                kind=kind,
+                reflection=payload.reflection,
+                idempotency_key=request.headers.get("idempotency-key"),
+            )
+        except LabNotFound:
+            return error_response(request, "LAB_RESOURCE_NOT_FOUND", "实验工作区或快照不存在。", status_code=404)
+        except LabConflict as exc:
+            return error_response(request, "LAB_RUN_REJECTED", str(exc), status_code=409)
+        except RunnerUnavailable as exc:
+            return error_response(request, "RUNNER_UNAVAILABLE", str(exc), status_code=503)
+        except IdempotencyKeyReusedError:
+            return error_response(
+                request,
+                "IDEMPOTENCY_KEY_REUSED",
+                "幂等键已用于不同的实验请求。",
+                status_code=409,
+            )
+        except RuntimeError:
+            return error_response(request, "RUNNER_START_FAILED", "实验运行器启动失败。", status_code=503)
+
+    @app.post("/api/v1/lab-workspaces/{workspace_id}/run-jobs")
+    async def create_lab_run_job(request: Request, workspace_id: str, payload: LabRunRequest):
+        return await start_lab_run(request, workspace_id, payload, "run")
+
+    @app.post("/api/v1/lab-workspaces/{workspace_id}/test-run-jobs")
+    async def create_lab_test_job(request: Request, workspace_id: str, payload: LabRunRequest):
+        return await start_lab_run(request, workspace_id, payload, "test")
+
+    @app.get("/api/v1/test-runs/{test_run_id}")
+    async def get_test_run(request: Request, test_run_id: str):
+        try:
+            return require_runtime(request).labs.test_run(test_run_id)
+        except LabNotFound:
+            return error_response(request, "TEST_RUN_NOT_FOUND", "测试运行不存在。", status_code=404)
+
+    @app.get("/api/v1/test-runs/{test_run_id}/cases")
+    async def get_test_run_cases(request: Request, test_run_id: str):
+        try:
+            return {"items": require_runtime(request).labs.test_cases(test_run_id)}
+        except LabNotFound:
+            return error_response(request, "TEST_RUN_NOT_FOUND", "测试运行不存在。", status_code=404)
+
+    @app.get("/api/v1/settings/ai-providers")
+    async def get_ai_provider_settings(request: Request):
+        return require_runtime(request).tutor.provider_settings()
+
+    @app.post("/api/v1/lab-workspaces/{workspace_id}/tutor-previews")
+    async def create_tutor_preview(
+        request: Request,
+        workspace_id: str,
+        payload: TutorPreviewRequest,
+    ):
+        try:
+            return require_runtime(request).tutor.create_preview(
+                workspace_id=workspace_id,
+                test_run_id=payload.test_run_id,
+                expected=payload.expected,
+                actual=payload.actual,
+                attempted=payload.attempted,
+                error_hypothesis=payload.error_hypothesis,
+            )
+        except (TutorRejected, LabNotFound, LabConflict) as exc:
+            return error_response(request, "TUTOR_CONTEXT_REJECTED", str(exc), status_code=409)
+
+    @app.post("/api/v1/tutor-request-jobs")
+    async def create_tutor_request_job(request: Request, payload: TutorRequestJobRequest):
+        try:
+            return require_runtime(request).tutor.request_hint(
+                preview_id=payload.preview_id,
+                manifest_hash=payload.manifest_hash,
+                hint_level=payload.hint_level,
+            )
+        except TutorRejected as exc:
+            return error_response(request, "TUTOR_REQUEST_REJECTED", str(exc), status_code=409)
+
+    @app.get("/api/v1/tutor-requests/{request_id}")
+    async def get_tutor_request(request: Request, request_id: str):
+        try:
+            return require_runtime(request).tutor.get_request(request_id)
+        except TutorRejected:
+            return error_response(request, "TUTOR_REQUEST_NOT_FOUND", "私教请求不存在。", status_code=404)
+
+    @app.post("/api/v1/backup-jobs")
+    async def create_backup_job(request: Request):
+        try:
+            return require_runtime(request).backups.create()
+        except (BackupRejected, OSError, sqlite3.Error):
+            return error_response(request, "BACKUP_FAILED", "核心备份创建失败。", status_code=500)
+
+    @app.get("/api/v1/backups")
+    async def list_backups(request: Request):
+        return {"items": require_runtime(request).backups.list()}
+
+    @app.post("/api/v1/restore-validation-jobs")
+    async def validate_restore(request: Request, payload: RestoreValidationRequest):
+        try:
+            return require_runtime(request).backups.validate(payload.backup_id)
+        except BackupRejected as exc:
+            return error_response(request, "RESTORE_VALIDATION_FAILED", str(exc), status_code=409)
+
+    @app.get("/api/v1/privacy/data-inventory")
+    async def privacy_data_inventory(request: Request):
+        runtime_value = require_runtime(request)
+        with runtime_value.engine.connect() as connection:
+            counts = {
+                "learning_sessions": int(
+                    connection.execute(text("SELECT COUNT(*) FROM learning_sessions")).scalar_one()
+                ),
+                "quick_notes": int(
+                    connection.execute(text("SELECT COUNT(*) FROM quick_notes")).scalar_one()
+                ),
+                "mastery_evidence": int(
+                    connection.execute(text("SELECT COUNT(*) FROM mastery_evidence")).scalar_one()
+                ),
+                "workspace_snapshots": int(
+                    connection.execute(text("SELECT COUNT(*) FROM workspace_snapshots")).scalar_one()
+                ),
+                "test_runs": int(
+                    connection.execute(text("SELECT COUNT(*) FROM test_runs")).scalar_one()
+                ),
+                "tutor_requests": int(
+                    connection.execute(text("SELECT COUNT(*) FROM tutor_requests")).scalar_one()
+                ),
+            }
+        return {
+            "storage": "local_only",
+            "counts": counts,
+            "backup_count": len(runtime_value.backups.list()),
+            "external_not_backed_up": ["workspaces", "course-packages"],
+        }
 
     @app.post("/api/v1/transfer-previews")
     async def create_transfer_preview(request: Request, payload: TransferPreviewRequest):
@@ -669,7 +906,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/v1/transfer-previews/{preview_id}/approve")
     async def approve_transfer_preview(request: Request, preview_id: str):
         runtime_value = require_runtime(request)
-        if not configured.test_mode or not runtime_value.store.get_transfer_preview(preview_id):
+        if not runtime_value.store.get_transfer_preview(preview_id):
             return error_response(request, "TRANSFER_PREVIEW_NOT_FOUND", "发送预览不存在。", status_code=404)
         try:
             preview = runtime_value.transfer_manager.approve(preview_id)

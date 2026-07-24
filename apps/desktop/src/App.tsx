@@ -1,43 +1,67 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   cancelJob,
+  approveTransferPreview,
   completeReview,
   completeSession,
+  createBackup,
+  createLabWorkspace,
   createNote,
   createProbeJob,
+  createTutorPreview,
+  createWorkspaceSnapshot,
   deleteProviderSecret,
   enrollCourse,
   getCourses,
   getAutostart,
+  getBackups,
   getHealth,
+  getDataInventory,
   getJob,
+  getLabDefinitions,
+  getLabWorkspace,
   getNotes,
   getProfile,
   getReviews,
   getSession,
   getSystemStatus,
+  getTestRun,
+  getTestRunCases,
   getToday,
+  getWorkspaceSnapshots,
   openWorkspaceEditor,
   pickCoursePackage,
   pickUserDocument,
   prepareProviderLease,
+  requestTutorHint,
   saveSession,
   setAutostart,
   showNotification,
+  startLabRun,
   startSession,
   storeProviderSecret,
   updateEnrollment,
   updateProfile,
+  validateBackup,
+  type Backup,
   type Course,
+  type DataInventory,
   type Health,
   type Job,
+  type LabDefinition,
+  type LabWorkspace,
   type LearningSession,
   type OpaqueFileHandle,
   type Profile,
   type QuickNote,
   type ReviewTask,
   type SystemStatus,
+  type TestRun,
+  type TestRunCase,
   type TodayPlan,
+  type TransferPreview,
+  type TutorRequest,
+  type WorkspaceSnapshot,
 } from "./api";
 import "./styles.css";
 
@@ -53,6 +77,7 @@ const TERMINAL_JOB_STATUSES = new Set([
 const TABS = [
   ["today", "今日学习"],
   ["courses", "课程"],
+  ["labs", "实验"],
   ["reviews", "复习"],
   ["records", "记录"],
   ["settings", "设置"],
@@ -84,6 +109,23 @@ export default function App() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [notes, setNotes] = useState<QuickNote[]>([]);
   const [reviews, setReviews] = useState<ReviewTask[]>([]);
+  const [backups, setBackups] = useState<Backup[]>([]);
+  const [dataInventory, setDataInventory] = useState<DataInventory | null>(null);
+  const [labDefinitions, setLabDefinitions] = useState<LabDefinition[]>([]);
+  const [labWorkspace, setLabWorkspace] = useState<LabWorkspace | null>(null);
+  const [snapshots, setSnapshots] = useState<WorkspaceSnapshot[]>([]);
+  const [selectedSnapshotId, setSelectedSnapshotId] = useState("");
+  const [labReflection, setLabReflection] = useState("");
+  const [testRun, setTestRun] = useState<TestRun | null>(null);
+  const [testCases, setTestCases] = useState<TestRunCase[]>([]);
+  const [tutorAnalysis, setTutorAnalysis] = useState({
+    expected: "",
+    actual: "",
+    attempted: "",
+    error_hypothesis: "",
+  });
+  const [tutorPreview, setTutorPreview] = useState<TransferPreview | null>(null);
+  const [tutorRequest, setTutorRequest] = useState<TutorRequest | null>(null);
   const [session, setSession] = useState<LearningSession | null>(null);
   const [sessionDraft, setSessionDraft] = useState("");
   const [quickNote, setQuickNote] = useState("");
@@ -97,12 +139,15 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   const refreshProduct = useCallback(async () => {
-    const [nextProfile, nextToday, courseResult, noteResult, reviewResult, autostartEnabled] = await Promise.all([
+    const [nextProfile, nextToday, courseResult, noteResult, reviewResult, labResult, backupResult, inventory, autostartEnabled] = await Promise.all([
       getProfile(),
       getToday(),
       getCourses(),
       getNotes(),
       getReviews(),
+      getLabDefinitions(),
+      getBackups(),
+      getDataInventory(),
       getAutostart().catch(() => false),
     ]);
     setProfile(nextProfile);
@@ -111,6 +156,9 @@ export default function App() {
     setCourses(courseResult.items);
     setNotes(noteResult.items);
     setReviews(reviewResult.items);
+    setLabDefinitions(labResult.items);
+    setBackups(backupResult.items);
+    setDataInventory(inventory);
     setAutostartState(autostartEnabled);
   }, []);
 
@@ -148,6 +196,39 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [job]);
 
+  useEffect(() => {
+    const workspaceId = labDefinitions[0]?.workspace_id;
+    if (!workspaceId || labWorkspace?.id === workspaceId) return;
+    void Promise.all([getLabWorkspace(workspaceId), getWorkspaceSnapshots(workspaceId)])
+      .then(([workspace, snapshotResult]) => {
+        setLabWorkspace(workspace);
+        setSnapshots(snapshotResult.items);
+        setSelectedSnapshotId((current) => current || snapshotResult.items[0]?.id || "");
+      })
+      .catch((error) => {
+        setMessage(error instanceof Error ? error.message : "实验工作区加载失败");
+      });
+  }, [labDefinitions, labWorkspace?.id]);
+
+  useEffect(() => {
+    if (!testRun || TERMINAL_JOB_STATUSES.has(testRun.status)) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const nextRun = await getTestRun(testRun.id);
+        setTestRun(nextRun);
+        if (TERMINAL_JOB_STATUSES.has(nextRun.status)) {
+          setTestCases((await getTestRunCases(nextRun.id)).items);
+          if (nextRun.status === "completed") {
+            setMessage(nextRun.summary.message ?? "实验运行已完成");
+          }
+        }
+      } catch {
+        // 保留现场，下一次轮询继续尝试。
+      }
+    }, 300);
+    return () => window.clearInterval(timer);
+  }, [testRun?.id, testRun?.status]);
+
   async function runAction(action: () => Promise<void>) {
     setBusy(true);
     try {
@@ -164,6 +245,11 @@ export default function App() {
     const task = today?.next_task;
     if (!active && !task) {
       setTab("courses");
+      return;
+    }
+    if (!active && task?.kind === "lab") {
+      setTab("labs");
+      setMessage("进入实验后，先打开工作区，再为本次提交创建不可变快照");
       return;
     }
     await runAction(async () => {
@@ -239,6 +325,94 @@ export default function App() {
     });
   }
 
+  async function prepareLabWorkspace() {
+    const definition = labDefinitions[0];
+    if (!definition) return;
+    await runAction(async () => {
+      const workspace = await createLabWorkspace(definition.id);
+      const snapshotResult = await getWorkspaceSnapshots(workspace.id);
+      setLabWorkspace(workspace);
+      setSnapshots(snapshotResult.items);
+      setSelectedSnapshotId(snapshotResult.items[0]?.id ?? "");
+      setMessage("实验工作区已创建，绝对路径只由桌面核心持有");
+      await refreshProduct();
+    });
+  }
+
+  async function snapshotWorkspace() {
+    if (!labWorkspace) return;
+    await runAction(async () => {
+      const snapshot = await createWorkspaceSnapshot(labWorkspace.id);
+      const snapshotResult = await getWorkspaceSnapshots(labWorkspace.id);
+      setSnapshots(snapshotResult.items);
+      setSelectedSnapshotId(snapshot.id);
+      setMessage("已创建不可变快照，后续编辑不会改变本次评分输入");
+    });
+  }
+
+  async function runLab(kind: "run" | "test") {
+    if (!labWorkspace || !selectedSnapshotId) return;
+    await runAction(async () => {
+      const run = await startLabRun(
+        labWorkspace.id,
+        selectedSnapshotId,
+        kind,
+        labReflection.trim(),
+      );
+      setTestRun(run);
+      setTestCases([]);
+      setTutorPreview(null);
+      setTutorRequest(null);
+      setMessage(kind === "test" ? "正式测试已在受限容器中启动" : "公开测试已在受限容器中启动");
+    });
+  }
+
+  async function cancelLab() {
+    if (!testRun) return;
+    await runAction(async () => {
+      await cancelJob(testRun.job_id);
+      const next = await getTestRun(testRun.id);
+      setTestRun(next);
+      setMessage("实验运行已取消，工作区保留");
+    });
+  }
+
+  async function previewTutorContext() {
+    if (!labWorkspace || !testRun) return;
+    await runAction(async () => {
+      const preview = await createTutorPreview(
+        labWorkspace.id,
+        testRun.id,
+        tutorAnalysis,
+      );
+      setTutorPreview(preview);
+      setTutorRequest(null);
+      setMessage("发送清单已冻结；批准只绑定当前哈希和一次消费");
+    });
+  }
+
+  async function approveTutorContext() {
+    if (!tutorPreview) return;
+    await runAction(async () => {
+      const approved = await approveTransferPreview(tutorPreview.id);
+      setTutorPreview((current) => current ? { ...current, ...approved } : approved);
+      setMessage("已批准当前不可变发送清单；源代码变化后请求会失效");
+    });
+  }
+
+  async function askTutor() {
+    if (!tutorPreview) return;
+    await runAction(async () => {
+      const request = await requestTutorHint(
+        tutorPreview.id,
+        tutorPreview.manifest_hash,
+      );
+      setTutorRequest(request);
+      setTutorPreview((current) => current ? { ...current, status: "consumed" } : current);
+      setMessage("本地安全私教已生成诊断问题，未调用云端 Provider");
+    });
+  }
+
   async function saveProfile() {
     await runAction(async () => {
       const next = await updateProfile(timezone);
@@ -252,6 +426,27 @@ export default function App() {
       const next = await setAutostart(!autostart);
       setAutostartState(next);
       setMessage(next ? "已启用开机启动" : "已关闭开机启动");
+    });
+  }
+
+  async function backupCoreData() {
+    await runAction(async () => {
+      await createBackup();
+      const [backupResult, inventory] = await Promise.all([getBackups(), getDataInventory()]);
+      setBackups(backupResult.items);
+      setDataInventory(inventory);
+      setMessage("核心备份已完成；可编辑工作区按清单明确排除");
+    });
+  }
+
+  async function validateLatestBackup() {
+    const latest = backups[0];
+    if (!latest) return;
+    await runAction(async () => {
+      const result = await validateBackup(latest.id);
+      setMessage(
+        `隔离恢复验证通过：${result.file_count} 个文件，${result.snapshot_reference_count} 个评分快照`,
+      );
     });
   }
 
@@ -350,7 +545,13 @@ export default function App() {
                 <span>{today?.review_count ?? 0} 项复习</span>
               </div>
               <button className="button primary" disabled={busy} onClick={() => void beginOrResume()}>
-                {today?.active_session ? "继续上次学习" : today?.next_task ? "开始今日学习" : "前往课程"}
+                {today?.active_session
+                  ? "继续上次学习"
+                  : today?.next_task?.kind === "lab"
+                    ? "进入实验"
+                    : today?.next_task
+                      ? "开始今日学习"
+                      : "前往课程"}
               </button>
             </article>
             <article className="side-card">
@@ -425,6 +626,211 @@ export default function App() {
           </section>
         ) : null}
 
+        {tab === "labs" ? (
+          <section className="lab-layout">
+            {labDefinitions.length === 0 ? (
+              <EmptyState title="暂无可执行实验" body="只有已验证、已信任并可执行的课程内容才会出现在这里。" />
+            ) : (
+              <>
+                <article className="lab-brief">
+                  <p className="eyebrow">PYTHON PROJECT · RESTRICTED RUNNER</p>
+                  <h2>{labDefinitions[0].title}</h2>
+                  <p>{labDefinitions[0].summary}</p>
+                  <ol>
+                    <li>创建核心托管工作区，并在 VS Code 中完成 `solution.py`。</li>
+                    <li>每次评分前创建不可变快照；评分只读取该快照的副本。</li>
+                    <li>先运行公开用例，再写下判断并提交包含隐藏用例的正式测试。</li>
+                  </ol>
+                  {!labWorkspace ? (
+                    <button className="button primary" disabled={busy} onClick={() => void prepareLabWorkspace()}>
+                      创建实验工作区
+                    </button>
+                  ) : (
+                    <div className="action-row">
+                      <button
+                        className="button secondary"
+                        disabled={busy}
+                        onClick={() => void openWorkspaceEditor(labWorkspace.id).then(
+                          () => setMessage("已在 VS Code 中打开登记工作区"),
+                          (error) => setMessage(error instanceof Error ? error.message : "VS Code 打开失败"),
+                        )}
+                      >
+                        在 VS Code 中编辑
+                      </button>
+                      <button className="button primary" disabled={busy} onClick={() => void snapshotWorkspace()}>
+                        创建不可变快照
+                      </button>
+                    </div>
+                  )}
+                </article>
+
+                {labWorkspace ? (
+                  <article className="lab-console">
+                    <div className="lab-console-header">
+                      <div>
+                        <p className="eyebrow">SCORING INPUT</p>
+                        <h2>测试与评分</h2>
+                      </div>
+                      <span className="state-pill">{labWorkspace.status}</span>
+                    </div>
+                    <label>
+                      评分快照
+                      <select
+                        value={selectedSnapshotId}
+                        onChange={(event) => setSelectedSnapshotId(event.target.value)}
+                      >
+                        <option value="">请先创建快照</option>
+                        {snapshots.map((snapshot) => (
+                          <option key={snapshot.id} value={snapshot.id}>
+                            {new Date(snapshot.created_at).toLocaleString()} · {snapshot.manifest_hash.slice(0, 10)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      提交前复盘
+                      <textarea
+                        value={labReflection}
+                        onChange={(event) => setLabReflection(event.target.value)}
+                        placeholder="写下你本次修改的假设、验证方法或仍不确定的边界。"
+                      />
+                    </label>
+                    <div className="action-row">
+                      <button
+                        className="button secondary"
+                        disabled={busy || !selectedSnapshotId || Boolean(testRun && !TERMINAL_JOB_STATUSES.has(testRun.status))}
+                        onClick={() => void runLab("run")}
+                      >
+                        运行公开用例
+                      </button>
+                      <button
+                        className="button primary"
+                        disabled={busy || !selectedSnapshotId || labReflection.trim().length < 3 || Boolean(testRun && !TERMINAL_JOB_STATUSES.has(testRun.status))}
+                        onClick={() => void runLab("test")}
+                      >
+                        提交正式测试
+                      </button>
+                      {testRun && !TERMINAL_JOB_STATUSES.has(testRun.status) ? (
+                        <button className="button danger" onClick={() => void cancelLab()}>
+                          取消运行
+                        </button>
+                      ) : null}
+                    </div>
+                    {testRun ? (
+                      <div className="test-result" aria-live="polite">
+                        <div className="test-score">
+                          <span>{testRun.kind === "test" ? "正式测试" : "公开运行"}</span>
+                          <strong>
+                            {testRun.score ?? "—"} / {testRun.max_score ?? "—"}
+                          </strong>
+                          <span>{testRun.status}</span>
+                        </div>
+                        {testCases.length > 0 ? (
+                          <ul className="case-list">
+                            {testCases.map((testCase) => (
+                              <li key={`${testCase.visibility}-${testCase.public_id}`}>
+                                <span className={`case-status case-${testCase.status}`}>
+                                  {testCase.status === "passed" ? "通过" : testCase.status === "failed" ? "未通过" : "错误"}
+                                </span>
+                                <div>
+                                  <strong>{testCase.visibility === "hidden" ? "隐藏边界用例" : testCase.public_id}</strong>
+                                  <p>{testCase.message}</p>
+                                </div>
+                                <span>{testCase.points}/{testCase.max_points}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {testRun?.status === "completed"
+                      && testRun.score !== null
+                      && testRun.max_score !== null
+                      && testRun.score < testRun.max_score ? (
+                      <section className="tutor-panel">
+                        <div>
+                          <p className="eyebrow">STRICT TUTOR · LOCAL SAFE FALLBACK</p>
+                          <h2>先分析，再请求提示</h2>
+                          <p>私教只提出概念和诊断问题，不提供代码、伪代码或逐行修改。</p>
+                        </div>
+                        <div className="tutor-analysis-grid">
+                          {([
+                            ["expected", "你的预期"],
+                            ["actual", "实际结果"],
+                            ["attempted", "已经尝试"],
+                            ["error_hypothesis", "错误假设"],
+                          ] as const).map(([field, label]) => (
+                            <label key={field}>
+                              {label}
+                              <textarea
+                                value={tutorAnalysis[field]}
+                                onChange={(event) => setTutorAnalysis((current) => ({
+                                  ...current,
+                                  [field]: event.target.value,
+                                }))}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                        {!tutorPreview ? (
+                          <button
+                            className="button secondary"
+                            disabled={busy || !Object.values(tutorAnalysis).every((value) => value.trim().length >= 3)}
+                            onClick={() => void previewTutorContext()}
+                          >
+                            生成不可变发送清单
+                          </button>
+                        ) : (
+                          <div className="transfer-preview">
+                            <div className="transfer-heading">
+                              <strong>待发送清单</strong>
+                              <span className="state-pill">{tutorPreview.status}</span>
+                            </div>
+                            <ul>
+                              {tutorPreview.manifest.items.map((item) => (
+                                <li key={`${item.name}-${item.content_hash}`}>
+                                  <span>{item.name}</span>
+                                  <span>{item.size_bytes} B</span>
+                                  <code>{item.content_hash.slice(0, 12)}</code>
+                                </li>
+                              ))}
+                            </ul>
+                            <p>明确排除：{tutorPreview.excluded_categories?.join("、")}</p>
+                            {tutorPreview.status === "draft" ? (
+                              <button className="button secondary" disabled={busy} onClick={() => void approveTutorContext()}>
+                                批准一次发送
+                              </button>
+                            ) : tutorPreview.status === "approved" ? (
+                              <button className="button primary" disabled={busy} onClick={() => void askTutor()}>
+                                获取诊断问题
+                              </button>
+                            ) : null}
+                          </div>
+                        )}
+                        {tutorRequest ? (
+                          <div className="tutor-response">
+                            <p className="eyebrow">{tutorRequest.response.response_type}</p>
+                            <ul>
+                              {tutorRequest.response.questions.map((question) => (
+                                <li key={question}>{question}</li>
+                              ))}
+                            </ul>
+                            <strong>{tutorRequest.response.next_user_action}</strong>
+                            <p>{tutorRequest.response.policy_summary}</p>
+                          </div>
+                        ) : null}
+                      </section>
+                    ) : null}
+                    <p className="privacy-copy">
+                      隐藏输入、期望输出、教师文件、绝对路径和容器内部错误不会进入此页面。
+                    </p>
+                  </article>
+                ) : null}
+              </>
+            )}
+          </section>
+        ) : null}
+
         {tab === "reviews" ? (
           <section className="card-list">
             {pendingReviews.length === 0 ? (
@@ -487,6 +893,34 @@ export default function App() {
               发送测试提醒
             </button>
             <p className="privacy-copy">学习记录、笔记、作答与复测证据默认只保存在本机。</p>
+            <section className="backup-panel">
+              <div>
+                <p className="eyebrow">CORE BACKUP</p>
+                <h2>备份与隔离验证</h2>
+                <p>
+                  当前本机保存 {Object.values(dataInventory?.counts ?? {}).reduce((sum, count) => sum + count, 0)} 条核心记录，
+                  已有 {backups.length} 份完整标记备份。
+                </p>
+              </div>
+              {backups[0] ? (
+                <div className="backup-summary">
+                  <strong>{new Date(backups[0].created_at).toLocaleString()}</strong>
+                  <span>{backups[0].file_count} 个文件 · {(backups[0].total_bytes / 1024).toFixed(1)} KB</span>
+                  <span>明确排除：{backups[0].exclusions.map((item) => item.path).join("、")}</span>
+                </div>
+              ) : null}
+              <div className="action-row">
+                <button className="button primary" disabled={busy} onClick={() => void backupCoreData()}>
+                  创建核心备份
+                </button>
+                <button className="button secondary" disabled={busy || backups.length === 0} onClick={() => void validateLatestBackup()}>
+                  隔离验证最新备份
+                </button>
+              </div>
+              <p className="privacy-copy">
+                验证只在隔离目录检查 manifest、逐文件哈希、SQLite 完整性、外键和快照引用，不会覆盖当前数据。
+              </p>
+            </section>
           </section>
         ) : null}
 

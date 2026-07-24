@@ -107,6 +107,118 @@ export type ReviewTask = {
   due_at: string;
 };
 
+export type LabDefinition = {
+  id: string;
+  course_id: string;
+  title: string;
+  summary: string;
+  runner_type: "python_project";
+  workspace_id: string | null;
+  workspace_status: "ready" | "running" | "needs_attention" | null;
+};
+
+export type LabWorkspace = {
+  id: string;
+  lab_definition_id: string;
+  status: "ready" | "running" | "needs_attention";
+  lab_title: string;
+  lab_summary: string;
+  runner_type: "python_project";
+  editable_files: string[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type WorkspaceSnapshot = {
+  id: string;
+  workspace_id: string;
+  manifest_hash: string;
+  file_count: number;
+  total_bytes: number;
+  created_at: string;
+};
+
+export type TestRun = {
+  id: string;
+  workspace_id: string;
+  snapshot_id: string;
+  job_id: string;
+  kind: "run" | "test";
+  status: string;
+  score: number | null;
+  max_score: number | null;
+  summary: { message?: string; passed?: boolean };
+  error_code: string | null;
+  events_path: string;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
+export type TestRunCase = {
+  public_id: string;
+  visibility: "public" | "hidden";
+  status: "passed" | "failed" | "error";
+  points: number;
+  max_points: number;
+  message: string;
+};
+
+export type TransferPreview = {
+  id: string;
+  purpose: string;
+  provider: string;
+  model: string;
+  manifest_hash: string;
+  status: "draft" | "approved" | "consumed" | "invalidated" | "expired";
+  expires_at: string;
+  excluded_categories: string[];
+  manifest: {
+    items: Array<{
+      name: string;
+      category: string;
+      content_hash: string;
+      size_bytes: number;
+    }>;
+  };
+};
+
+export type TutorResponse = {
+  response_type: "knowledge_recall" | "diagnostic_questions" | "structured_decomposition";
+  related_concepts: Array<{ objective_id: string; reason: string }>;
+  questions: string[];
+  material_refs: string[];
+  next_user_action: string;
+  policy_summary: string;
+};
+
+export type TutorRequest = {
+  id: string;
+  status: "completed";
+  provider: string;
+  model: string;
+  validation_status: "safe_fallback" | "passed";
+  response: TutorResponse;
+};
+
+export type Backup = {
+  id: string;
+  created_at: string;
+  app_version: string;
+  database_schema_version: string;
+  complete: boolean;
+  file_count: number;
+  total_bytes: number;
+  exclusions: Array<{ category: string; path: string; reason: string }>;
+};
+
+export type DataInventory = {
+  storage: "local_only";
+  counts: Record<string, number>;
+  backup_count: number;
+  external_not_backed_up: string[];
+};
+
 type AcademyRuntime = {
   apiBaseUrl: string;
   uiToken: string;
@@ -264,6 +376,120 @@ export function completeReview(id: string, answer: string): Promise<ReviewTask> 
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ answer }),
   });
+}
+
+export function getLabDefinitions(): Promise<{ items: LabDefinition[] }> {
+  return request<{ items: LabDefinition[] }>("/api/v1/lab-definitions");
+}
+
+export function createLabWorkspace(labDefinitionId: string): Promise<LabWorkspace> {
+  return request<LabWorkspace>(`/api/v1/lab-definitions/${labDefinitionId}/workspaces`, {
+    method: "POST",
+  });
+}
+
+export function getLabWorkspace(workspaceId: string): Promise<LabWorkspace> {
+  return request<LabWorkspace>(`/api/v1/lab-workspaces/${workspaceId}`);
+}
+
+export function createWorkspaceSnapshot(workspaceId: string): Promise<WorkspaceSnapshot> {
+  return request<WorkspaceSnapshot>(`/api/v1/lab-workspaces/${workspaceId}/snapshots`, {
+    method: "POST",
+  });
+}
+
+export function getWorkspaceSnapshots(workspaceId: string): Promise<{ items: WorkspaceSnapshot[] }> {
+  return request<{ items: WorkspaceSnapshot[] }>(`/api/v1/lab-workspaces/${workspaceId}/snapshots`);
+}
+
+export function startLabRun(
+  workspaceId: string,
+  snapshotId: string,
+  kind: "run" | "test",
+  reflection: string,
+): Promise<TestRun> {
+  return request<TestRun>(`/api/v1/lab-workspaces/${workspaceId}/${kind === "test" ? "test-run-jobs" : "run-jobs"}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": crypto.randomUUID(),
+    },
+    body: JSON.stringify({ snapshot_id: snapshotId, reflection: reflection || null }),
+  });
+}
+
+export function getTestRun(testRunId: string): Promise<TestRun> {
+  return request<TestRun>(`/api/v1/test-runs/${testRunId}`);
+}
+
+export function getTestRunCases(testRunId: string): Promise<{ items: TestRunCase[] }> {
+  return request<{ items: TestRunCase[] }>(`/api/v1/test-runs/${testRunId}/cases`);
+}
+
+export function createTutorPreview(
+  workspaceId: string,
+  testRunId: string,
+  analysis: {
+    expected: string;
+    actual: string;
+    attempted: string;
+    error_hypothesis: string;
+  },
+): Promise<TransferPreview> {
+  return request<TransferPreview>(`/api/v1/lab-workspaces/${workspaceId}/tutor-previews`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ test_run_id: testRunId, ...analysis }),
+  });
+}
+
+export function approveTransferPreview(previewId: string): Promise<TransferPreview> {
+  return request<TransferPreview>(`/api/v1/transfer-previews/${previewId}/approve`, {
+    method: "POST",
+  });
+}
+
+export function requestTutorHint(
+  previewId: string,
+  manifestHash: string,
+  hintLevel: TutorResponse["response_type"] = "diagnostic_questions",
+): Promise<TutorRequest> {
+  return request<TutorRequest>("/api/v1/tutor-request-jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      preview_id: previewId,
+      manifest_hash: manifestHash,
+      hint_level: hintLevel,
+    }),
+  });
+}
+
+export function getBackups(): Promise<{ items: Backup[] }> {
+  return request<{ items: Backup[] }>("/api/v1/backups");
+}
+
+export function createBackup(): Promise<Backup> {
+  return request<Backup>("/api/v1/backup-jobs", { method: "POST" });
+}
+
+export function validateBackup(backupId: string): Promise<{
+  backup_id: string;
+  status: "valid";
+  database_integrity: "ok";
+  foreign_key_issues: number;
+  snapshot_reference_count: number;
+  file_count: number;
+}> {
+  return request("/api/v1/restore-validation-jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ backup_id: backupId }),
+  });
+}
+
+export function getDataInventory(): Promise<DataInventory> {
+  return request<DataInventory>("/api/v1/privacy/data-inventory");
 }
 
 export function createProbeJob(): Promise<{ job_id: string; status: string; events_path: string }> {

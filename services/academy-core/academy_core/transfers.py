@@ -156,6 +156,21 @@ class TransferPreviewManager:
         if preview["manifest_hash"] != current_manifest_hash:
             self._invalidate(preview)
             raise ValueError("transfer preview content changed")
+        contents = self._verified_contents(preview)
+        preview["status"] = "consumed"
+        preview["consumed_at"] = _now().isoformat()
+        self._persist(preview)
+        return contents
+
+    def inspect_approved(self, preview_id: str) -> list[bytes]:
+        """在原子消费前校验并读取 staging，用于检查源内容是否已变化。"""
+        preview = self.previews[preview_id]
+        self._ensure_live(preview)
+        if preview["status"] != "approved":
+            raise ValueError("preview is not approved")
+        return self._verified_contents(preview)
+
+    def _verified_contents(self, preview: dict) -> list[bytes]:
         contents: list[bytes] = []
         for item in preview["manifest"]["items"]:
             try:
@@ -167,14 +182,18 @@ class TransferPreviewManager:
                 self._invalidate(preview)
                 raise ValueError("transfer preview staging changed")
             contents.append(content)
-        preview["status"] = "consumed"
-        preview["consumed_at"] = _now().isoformat()
-        self._persist(preview)
         return contents
 
     def get_public(self, preview_id: str) -> dict | None:
         preview = self.previews.get(preview_id)
         return self.public_view(preview) if preview else None
+
+    def invalidate(self, preview_id: str) -> dict:
+        preview = self.previews[preview_id]
+        if preview["status"] not in {"draft", "approved"}:
+            raise ValueError("preview cannot be invalidated")
+        self._invalidate(preview)
+        return self.public_view(preview)
 
     def expire_due(self) -> list[dict]:
         expired: list[dict] = []

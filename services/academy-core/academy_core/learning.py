@@ -60,6 +60,7 @@ class LearningService:
                 ("starter-teach", "lesson", "建立可验证的学习目标", "先明确今天要形成的能力证据。", 12, 10),
                 ("starter-practice", "practice", "写下假设与一个反例", "用独立练习检查是否真正理解。", 15, 20),
                 ("starter-reflect", "reflection", "完成一次学习复盘", "记录有效策略与下一次要验证的问题。", 8, 30),
+                ("starter-lab", "lab", "完成 U2 网格路径实验", "用不可变快照和公开/隐藏测试形成代码证据。", 20, 40),
             )
             for task_id, kind, title, reason, minutes, order in tasks:
                 connection.execute(

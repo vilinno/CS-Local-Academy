@@ -235,14 +235,18 @@ class DockerJobWorker:
 
     def reconcile_after_restart(self) -> list[str]:
         interrupted = self.store.reconcile_jobs()
-        for job_id in interrupted:
+        self.cleanup_job_ids(interrupted)
+        return interrupted
+
+    def cleanup_job_ids(self, job_ids: list[str]) -> None:
+        """清理已由持久化账本确认归属本应用的容器。"""
+        for job_id in job_ids:
             removed = self._cleanup_by_job_label(job_id)
             self.store.append_event(
                 job_id,
                 "worker_reconciled",
                 {"status": "interrupted", "containers_removed": removed},
             )
-        return interrupted
 
     def _cleanup_by_job_label(self, job_id: str) -> int:
         listed = self.docker(

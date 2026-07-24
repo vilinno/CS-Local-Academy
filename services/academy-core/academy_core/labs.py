@@ -1,0 +1,906 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import threading
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import Engine, text
+
+from .jobs import TERMINAL_STATUSES, request_hash
+from .learning import now_utc, public_row
+from .runner import RunnerLimits, docker_available
+from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore
+from .worker_probe import DockerJobSpec, DockerJobWorker
+
+
+LAB_ID = "cs106a-u2-grid-path"
+RUNNER_IMAGE = "python:3.12-slim"
+SNAPSHOT_FILES = ("solution.py",)
+MAX_SNAPSHOT_FILE_BYTES = 256 * 1024
+MAX_SNAPSHOT_TOTAL_BYTES = 512 * 1024
+
+STARTER_SOLUTION = '''"""在二维网格中规划两步路径。"""
+
+
+def plan_path(row: int, column: int) -> list[tuple[int, int]]:
+    """先向东移动一格，再向南移动一格，返回经过的两个坐标。"""
+    # 在这里完成实现。请保留函数名和参数。
+    return []
+'''
+
+WORKSPACE_README = """# U2 网格路径实验
+
+请在 `solution.py` 中完成 `plan_path(row, column)`：
+
+1. 从给定坐标出发，先向东移动一格；
+2. 再向南移动一格；
+3. 返回依次经过的两个 `(row, column)` 坐标。
+
+系统只会对不可变快照评分。修改文件后，请重新创建快照再运行测试。
+"""
+
+CASE_RUNNER = r'''from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+
+def main() -> None:
+    spec = importlib.util.spec_from_file_location("student_solution", Path("/workspace/solution.py"))
+    if spec is None or spec.loader is None:
+        raise RuntimeError("solution module unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    function = getattr(module, "plan_path", None)
+    if not callable(function):
+        raise RuntimeError("plan_path is not callable")
+    actual = function(int(sys.argv[1]), int(sys.argv[2]))
+    print("ACADEMY_RESULT:" + json.dumps(actual, ensure_ascii=False, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+GRADER_TEMPLATE = r'''from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+INCLUDE_HIDDEN = __INCLUDE_HIDDEN__
+CASES = [
+    {"public_id": "public-origin", "visibility": "public", "row": 0, "column": 0, "expected": [[0, 1], [1, 1]]},
+    {"public_id": "public-offset", "visibility": "public", "row": 2, "column": 4, "expected": [[2, 5], [3, 5]]},
+    {"public_id": "hidden-1", "visibility": "hidden", "row": -3, "column": 8, "expected": [[-3, 9], [-2, 9]]},
+]
+
+
+def run_case(case):
+    try:
+        completed = subprocess.run(
+            ["python", "/workspace/case_runner.py", str(case["row"]), str(case["column"])],
+            cwd="/workspace",
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return "error", "运行超时，请检查循环是否可以结束。"
+    marker = "ACADEMY_RESULT:"
+    line = next((item for item in reversed(completed.stdout.splitlines()) if item.startswith(marker)), None)
+    if completed.returncode != 0 or line is None:
+        return "error", "程序未能完成该用例。"
+    try:
+        actual = json.loads(line[len(marker):])
+    except json.JSONDecodeError:
+        return "error", "返回值无法被评分器读取。"
+    if actual == case["expected"]:
+        return "passed", "通过。"
+    if case["visibility"] == "hidden":
+        return "failed", "一个隐藏边界用例未通过，请重新检查坐标变化规则。"
+    return "failed", "公开用例未通过，请核对移动顺序与返回的坐标数量。"
+
+
+selected = [case for case in CASES if INCLUDE_HIDDEN or case["visibility"] == "public"]
+results = []
+score = 0
+for case in selected:
+    status, message = run_case(case)
+    points = 1 if status == "passed" else 0
+    score += points
+    results.append(
+        {
+            "public_id": case["public_id"],
+            "visibility": case["visibility"],
+            "status": status,
+            "points": points,
+            "max_points": 1,
+            "message": message,
+        }
+    )
+
+payload = {
+    "score": score,
+    "max_score": len(selected),
+    "summary": "全部用例通过。" if score == len(selected) else "仍有用例需要修正。",
+    "cases": results,
+}
+Path("/workspace/result.json").write_text(
+    json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+    encoding="utf-8",
+)
+'''
+
+
+class LabNotFound(ValueError):
+    pass
+
+
+class LabConflict(ValueError):
+    pass
+
+
+class RunnerUnavailable(RuntimeError):
+    pass
+
+
+def _is_reparse_point(path: Path) -> bool:
+    try:
+        attributes = path.stat(follow_symlinks=False).st_file_attributes
+    except AttributeError:
+        return False
+    return bool(attributes & 0x400)
+
+
+def _canonical_json(value: Any) -> bytes:
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+class LabService:
+    """M4 PythonProjectRunner 纵向切片。
+
+    普通 API 只接触 opaque workspace/snapshot/test-run ID。绝对路径、评分器和
+    隐藏输入仅存在于教学核心私有目录及受限容器生命周期内。
+    """
+
+    def __init__(self, engine: Engine, data_dir: Path, store: RuntimeStore):
+        self.engine = engine
+        self.data_dir = data_dir.resolve()
+        self.workspaces_dir = self.data_dir / "workspaces"
+        self.snapshots_dir = self.data_dir / "snapshots"
+        self.jobs_dir = self.data_dir / "runner-jobs"
+        for directory in (self.workspaces_dir, self.snapshots_dir, self.jobs_dir):
+            directory.mkdir(parents=True, exist_ok=True)
+        self.store = store
+        self.worker = DockerJobWorker(store)
+        self._finalizers: dict[str, threading.Thread] = {}
+        self._image_digest: str | None = None
+        self._seed_lab()
+
+    def _seed_lab(self) -> None:
+        timestamp = now_utc()
+        with self.engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    INSERT OR IGNORE INTO lab_definitions
+                    (id, course_id, title, summary, runner_type, created_at)
+                    VALUES (:id, :course_id, :title, :summary, 'python_project', :created_at)
+                    """
+                ),
+                {
+                    "id": LAB_ID,
+                    "course_id": "cs-local-starter",
+                    "title": "U2 网格路径实验",
+                    "summary": "用两个坐标变化验证状态更新、不可变快照和公开/隐藏测试。",
+                    "created_at": timestamp,
+                },
+            )
+
+    def definitions(self) -> list[dict[str, Any]]:
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    """
+                    SELECT d.*, w.id AS workspace_id, w.status AS workspace_status
+                    FROM lab_definitions d
+                    LEFT JOIN lab_workspaces w ON w.lab_definition_id = d.id
+                      AND w.status IN ('ready', 'running')
+                    ORDER BY d.created_at, d.id
+                    """
+                )
+            ).all()
+        return [public_row(row) for row in rows]
+
+    def create_workspace(self, lab_definition_id: str) -> dict[str, Any]:
+        with self.engine.connect() as connection:
+            definition = connection.execute(
+                text("SELECT id FROM lab_definitions WHERE id = :id"),
+                {"id": lab_definition_id},
+            ).first()
+            existing = connection.execute(
+                text(
+                    """
+                    SELECT id FROM lab_workspaces
+                    WHERE lab_definition_id = :lab_id AND status IN ('ready', 'running')
+                    ORDER BY created_at LIMIT 1
+                    """
+                ),
+                {"lab_id": lab_definition_id},
+            ).first()
+        if not definition:
+            raise LabNotFound("实验定义不存在。")
+        if existing:
+            return self.workspace(existing.id)
+
+        workspace_id = str(uuid.uuid4())
+        workspace_path = self.workspaces_dir / workspace_id
+        workspace_path.mkdir(parents=False, exist_ok=False)
+        try:
+            (workspace_path / "solution.py").write_text(STARTER_SOLUTION, encoding="utf-8", newline="\n")
+            (workspace_path / "README.md").write_text(WORKSPACE_README, encoding="utf-8", newline="\n")
+            timestamp = now_utc()
+            with self.engine.begin() as connection:
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO lab_workspaces
+                        (id, lab_definition_id, status, created_at, updated_at)
+                        VALUES (:id, :lab_id, 'ready', :now, :now)
+                        """
+                    ),
+                    {"id": workspace_id, "lab_id": lab_definition_id, "now": timestamp},
+                )
+        except Exception:
+            shutil.rmtree(workspace_path, ignore_errors=True)
+            raise
+        return self.workspace(workspace_id)
+
+    def workspace(self, workspace_id: str) -> dict[str, Any]:
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    """
+                    SELECT w.*, d.title AS lab_title, d.summary AS lab_summary,
+                           d.runner_type
+                    FROM lab_workspaces w
+                    JOIN lab_definitions d ON d.id = w.lab_definition_id
+                    WHERE w.id = :id
+                    """
+                ),
+                {"id": workspace_id},
+            ).first()
+        if not row:
+            raise LabNotFound("实验工作区不存在。")
+        value = public_row(row)
+        value["editable_files"] = list(SNAPSHOT_FILES)
+        return value
+
+    def resolve_workspace_path(self, workspace_id: str) -> Path:
+        self.workspace(workspace_id)
+        expected = self.workspaces_dir / workspace_id
+        try:
+            resolved = expected.resolve(strict=True)
+            root = self.workspaces_dir.resolve(strict=True)
+        except OSError as exc:
+            raise LabNotFound("实验工作区文件不可用。") from exc
+        if resolved.parent != root or resolved.name != workspace_id or _is_reparse_point(resolved):
+            raise LabConflict("实验工作区边界校验失败。")
+        return resolved
+
+    def create_snapshot(self, workspace_id: str) -> dict[str, Any]:
+        workspace_path = self.resolve_workspace_path(workspace_id)
+        files: list[dict[str, Any]] = []
+        contents: dict[str, bytes] = {}
+        total_bytes = 0
+        for relative_name in SNAPSHOT_FILES:
+            candidate = workspace_path / relative_name
+            try:
+                metadata = candidate.stat(follow_symlinks=False)
+                resolved = candidate.resolve(strict=True)
+            except OSError as exc:
+                raise LabConflict(f"快照文件缺失：{relative_name}") from exc
+            if (
+                candidate.is_symlink()
+                or _is_reparse_point(candidate)
+                or not candidate.is_file()
+                or resolved.parent != workspace_path
+            ):
+                raise LabConflict("快照包含越界、链接或重解析点。")
+            if metadata.st_size > MAX_SNAPSHOT_FILE_BYTES:
+                raise LabConflict("单个快照文件超过大小限制。")
+            content = candidate.read_bytes()
+            total_bytes += len(content)
+            if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
+                raise LabConflict("快照总大小超过限制。")
+            digest = hashlib.sha256(content).hexdigest()
+            files.append({"path": relative_name, "size": len(content), "sha256": digest})
+            contents[relative_name] = content
+
+        manifest = {"schema_version": 1, "workspace_id": workspace_id, "files": files}
+        manifest_bytes = _canonical_json(manifest)
+        manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
+        with self.engine.connect() as connection:
+            existing = connection.execute(
+                text(
+                    """
+                    SELECT * FROM workspace_snapshots
+                    WHERE workspace_id = :workspace_id AND manifest_hash = :manifest_hash
+                    """
+                ),
+                {"workspace_id": workspace_id, "manifest_hash": manifest_hash},
+            ).first()
+        if existing:
+            return self._public_snapshot(existing)
+
+        snapshot_id = str(uuid.uuid4())
+        staging_path = self.snapshots_dir / f".{snapshot_id}.staging"
+        final_path = self.snapshots_dir / snapshot_id
+        staging_path.mkdir(parents=False, exist_ok=False)
+        try:
+            for relative_name, content in contents.items():
+                (staging_path / relative_name).write_bytes(content)
+            (staging_path / "manifest.json").write_bytes(manifest_bytes)
+            os.replace(staging_path, final_path)
+            with self.engine.begin() as connection:
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO workspace_snapshots
+                        (id, workspace_id, manifest_hash, file_count, total_bytes, created_at)
+                        VALUES (:id, :workspace_id, :manifest_hash, :file_count, :total_bytes, :now)
+                        """
+                    ),
+                    {
+                        "id": snapshot_id,
+                        "workspace_id": workspace_id,
+                        "manifest_hash": manifest_hash,
+                        "file_count": len(files),
+                        "total_bytes": total_bytes,
+                        "now": now_utc(),
+                    },
+                )
+        except Exception:
+            shutil.rmtree(staging_path, ignore_errors=True)
+            shutil.rmtree(final_path, ignore_errors=True)
+            raise
+        return self.snapshot(snapshot_id)
+
+    @staticmethod
+    def _public_snapshot(row: Any) -> dict[str, Any]:
+        value = public_row(row)
+        return {
+            "id": value["id"],
+            "workspace_id": value["workspace_id"],
+            "manifest_hash": value["manifest_hash"],
+            "file_count": value["file_count"],
+            "total_bytes": value["total_bytes"],
+            "created_at": value["created_at"],
+        }
+
+    def snapshot(self, snapshot_id: str) -> dict[str, Any]:
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text("SELECT * FROM workspace_snapshots WHERE id = :id"),
+                {"id": snapshot_id},
+            ).first()
+        if not row:
+            raise LabNotFound("工作区快照不存在。")
+        return self._public_snapshot(row)
+
+    def snapshots(self, workspace_id: str) -> list[dict[str, Any]]:
+        self.workspace(workspace_id)
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    """
+                    SELECT * FROM workspace_snapshots
+                    WHERE workspace_id = :workspace_id
+                    ORDER BY created_at DESC
+                    """
+                ),
+                {"workspace_id": workspace_id},
+            ).all()
+        return [self._public_snapshot(row) for row in rows]
+
+    def _resolve_image_digest(self) -> str:
+        if self._image_digest:
+            return self._image_digest
+        configured = os.environ.get("ACADEMY_RUNNER_IMAGE", RUNNER_IMAGE)
+        if "@sha256:" in configured:
+            self._image_digest = configured
+            return configured
+        inspected = subprocess.run(
+            ["docker", "image", "inspect", configured, "--format", "{{json .RepoDigests}}"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        if inspected.returncode != 0:
+            raise RunnerUnavailable("本机没有已登记的 Python Runner 镜像。")
+        try:
+            digests = json.loads(inspected.stdout.strip())
+        except json.JSONDecodeError as exc:
+            raise RunnerUnavailable("无法确认 Python Runner 镜像摘要。") from exc
+        digest = next(
+            (item for item in digests if isinstance(item, str) and "@sha256:" in item),
+            None,
+        )
+        if not digest:
+            raise RunnerUnavailable("Python Runner 镜像没有可固定的摘要。")
+        self._image_digest = digest
+        return digest
+
+    def start_run(
+        self,
+        workspace_id: str,
+        snapshot_id: str,
+        *,
+        kind: str,
+        reflection: str | None,
+        idempotency_key: str | None,
+    ) -> dict[str, Any]:
+        if kind not in {"run", "test"}:
+            raise LabConflict("实验运行类型无效。")
+        if kind == "test" and (reflection is None or len(reflection.strip()) < 3):
+            raise LabConflict("正式测试前请先写下本次尝试与判断。")
+        workspace = self.workspace(workspace_id)
+        snapshot = self.snapshot(snapshot_id)
+        if snapshot["workspace_id"] != workspace_id:
+            raise LabConflict("快照不属于该工作区。")
+        if not docker_available():
+            raise RunnerUnavailable("Docker Desktop 不可用；非实验学习仍可继续。")
+        image = self._resolve_image_digest()
+        payload = {
+            "workspace_id": workspace_id,
+            "snapshot_id": snapshot_id,
+            "kind": kind,
+            "reflection": reflection.strip() if reflection else None,
+            "manifest_hash": snapshot["manifest_hash"],
+        }
+        job = self.store.create_job(
+            job_type=f"python_project_{kind}",
+            request_hash=request_hash(payload),
+            idempotency_key=idempotency_key,
+        )
+        with self.engine.connect() as connection:
+            existing = connection.execute(
+                text("SELECT id FROM test_runs WHERE job_id = :job_id"),
+                {"job_id": job["id"]},
+            ).first()
+        if existing:
+            return self.test_run(existing.id)
+
+        run_id = str(uuid.uuid4())
+        job_path = self.jobs_dir / job["id"]
+        job_path.mkdir(parents=False, exist_ok=False)
+        snapshot_path = self.snapshots_dir / snapshot_id
+        try:
+            shutil.copyfile(snapshot_path / "solution.py", job_path / "solution.py")
+            (job_path / "case_runner.py").write_text(CASE_RUNNER, encoding="utf-8", newline="\n")
+            grader = GRADER_TEMPLATE.replace(
+                "__INCLUDE_HIDDEN__",
+                "True" if kind == "test" else "False",
+            )
+            (job_path / "grader.py").write_text(grader, encoding="utf-8", newline="\n")
+            with self.engine.begin() as connection:
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO test_runs
+                        (id, workspace_id, snapshot_id, job_id, kind, status, reflection,
+                         public_summary_json, created_at)
+                        VALUES (:id, :workspace_id, :snapshot_id, :job_id, :kind, 'queued',
+                                :reflection, '{}', :now)
+                        """
+                    ),
+                    {
+                        "id": run_id,
+                        "workspace_id": workspace_id,
+                        "snapshot_id": snapshot_id,
+                        "job_id": job["id"],
+                        "kind": kind,
+                        "reflection": payload["reflection"],
+                        "now": now_utc(),
+                    },
+                )
+                connection.execute(
+                    text(
+                        """
+                        UPDATE lab_workspaces SET status = 'running', updated_at = :now
+                        WHERE id = :id
+                        """
+                    ),
+                    {"id": workspace_id, "now": now_utc()},
+                )
+            spec = DockerJobSpec(
+                image=image,
+                workspace=job_path.resolve(),
+                command="python",
+                args=["/workspace/grader.py"],
+                limits=RunnerLimits(
+                    timeout_seconds=15,
+                    memory_mb=128,
+                    cpu_count=0.5,
+                    pids_limit=32,
+                    tmpfs_mb=16,
+                    output_bytes=64 * 1024,
+                ),
+            )
+            self.worker.start(job["id"], spec)
+            with self.engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "UPDATE test_runs SET status = 'running', started_at = :now WHERE id = :id"
+                    ),
+                    {"id": run_id, "now": now_utc()},
+                )
+            finalizer = threading.Thread(
+                target=self._finalize_when_terminal,
+                args=(run_id, job["id"], workspace_id, job_path),
+                daemon=True,
+                name=f"academy-lab-finalizer-{job['id']}",
+            )
+            self._finalizers[job["id"]] = finalizer
+            finalizer.start()
+        except Exception:
+            with self.engine.begin() as connection:
+                connection.execute(
+                    text(
+                        """
+                        UPDATE test_runs
+                        SET status = 'failed', error_code = 'RUNNER_START_FAILED', finished_at = :now
+                        WHERE id = :id
+                        """
+                    ),
+                    {"id": run_id, "now": now_utc()},
+                )
+                connection.execute(
+                    text(
+                        "UPDATE lab_workspaces SET status = 'needs_attention', updated_at = :now WHERE id = :id"
+                    ),
+                    {"id": workspace_id, "now": now_utc()},
+                )
+            shutil.rmtree(job_path, ignore_errors=True)
+            raise
+        return self.test_run(run_id)
+
+    def _finalize_when_terminal(
+        self,
+        run_id: str,
+        job_id: str,
+        workspace_id: str,
+        job_path: Path,
+    ) -> None:
+        try:
+            while True:
+                job = self.store.get_job(job_id)
+                if not job or job["status"] in TERMINAL_STATUSES:
+                    break
+                time.sleep(0.05)
+            if job and job["status"] == "completed":
+                self._persist_result(run_id, workspace_id, job_path)
+            else:
+                status = job["status"] if job else "interrupted"
+                error_code = (job or {}).get("error_code") or "RUNNER_INTERRUPTED"
+                with self.engine.begin() as connection:
+                    connection.execute(
+                        text(
+                            """
+                            UPDATE test_runs
+                            SET status = :status, error_code = :error_code, finished_at = :now
+                            WHERE id = :id
+                            """
+                        ),
+                        {
+                            "id": run_id,
+                            "status": status,
+                            "error_code": error_code,
+                            "now": now_utc(),
+                        },
+                    )
+                    connection.execute(
+                        text(
+                            """
+                            UPDATE lab_workspaces
+                            SET status = 'needs_attention', updated_at = :now WHERE id = :id
+                            """
+                        ),
+                        {"id": workspace_id, "now": now_utc()},
+                    )
+        finally:
+            self._finalizers.pop(job_id, None)
+            shutil.rmtree(job_path, ignore_errors=True)
+
+    def _persist_result(self, run_id: str, workspace_id: str, job_path: Path) -> None:
+        result_path = job_path / "result.json"
+        try:
+            raw = result_path.read_bytes()
+            if len(raw) > 64 * 1024:
+                raise ValueError("result bundle too large")
+            result = json.loads(raw.decode("utf-8"))
+            score = int(result["score"])
+            max_score = int(result["max_score"])
+            cases = result["cases"]
+            if (
+                not isinstance(cases, list)
+                or not 1 <= len(cases) <= 10
+                or not 0 <= score <= max_score <= 10
+            ):
+                raise ValueError("invalid result shape")
+            sanitized_cases = []
+            hidden_index = 0
+            for case in cases:
+                visibility = case.get("visibility")
+                status = case.get("status")
+                if visibility not in {"public", "hidden"} or status not in {"passed", "failed", "error"}:
+                    raise ValueError("invalid case")
+                points = int(case["points"])
+                max_points = int(case["max_points"])
+                if max_points != 1 or points not in {0, 1} or (status == "passed") != (points == 1):
+                    raise ValueError("invalid case score")
+                message = str(case.get("message", ""))[:400]
+                public_id = str(case["public_id"])[:64]
+                if visibility == "hidden":
+                    hidden_index += 1
+                    public_id = f"hidden-{hidden_index}"
+                    message = (
+                        "通过。"
+                        if status == "passed"
+                        else "一个隐藏边界用例未通过，请重新检查坐标变化规则。"
+                        if status == "failed"
+                        else "隐藏用例执行失败。"
+                    )
+                sanitized_cases.append(
+                    {
+                        "id": str(uuid.uuid4()),
+                        "public_id": public_id,
+                        "visibility": visibility,
+                        "status": status,
+                        "points": points,
+                        "max_points": max_points,
+                        "message": message,
+                    }
+                )
+            if score != sum(item["points"] for item in sanitized_cases):
+                raise ValueError("score does not match cases")
+            if max_score != sum(item["max_points"] for item in sanitized_cases):
+                raise ValueError("max score does not match cases")
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+            with self.engine.begin() as connection:
+                connection.execute(
+                    text(
+                        """
+                        UPDATE test_runs
+                        SET status = 'failed', error_code = 'RESULT_BUNDLE_INVALID', finished_at = :now
+                        WHERE id = :id
+                        """
+                    ),
+                    {"id": run_id, "now": now_utc()},
+                )
+                connection.execute(
+                    text(
+                        "UPDATE lab_workspaces SET status = 'needs_attention', updated_at = :now WHERE id = :id"
+                    ),
+                    {"id": workspace_id, "now": now_utc()},
+                )
+            return
+
+        passed = score == max_score
+        summary = {
+            "message": "全部用例通过。" if passed else "仍有用例需要修正。",
+            "passed": passed,
+        }
+        with self.engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM test_run_cases WHERE test_run_id = :id"),
+                {"id": run_id},
+            )
+            for case in sanitized_cases:
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO test_run_cases
+                        (id, test_run_id, public_id, visibility, status, points, max_points, message)
+                        VALUES (:id, :run_id, :public_id, :visibility, :status, :points, :max_points, :message)
+                        """
+                    ),
+                    {"run_id": run_id, **case},
+                )
+            connection.execute(
+                text(
+                    """
+                    UPDATE test_runs
+                    SET status = 'completed', score = :score, max_score = :max_score,
+                        public_summary_json = :summary, finished_at = :now
+                    WHERE id = :id
+                    """
+                ),
+                {
+                    "id": run_id,
+                    "score": score,
+                    "max_score": max_score,
+                    "summary": json.dumps(summary, ensure_ascii=False, separators=(",", ":")),
+                    "now": now_utc(),
+                },
+            )
+            connection.execute(
+                text(
+                    "UPDATE lab_workspaces SET status = 'ready', updated_at = :now WHERE id = :id"
+                ),
+                {"id": workspace_id, "now": now_utc()},
+            )
+            run = connection.execute(
+                text("SELECT kind, reflection FROM test_runs WHERE id = :id"),
+                {"id": run_id},
+            ).first()
+            if passed and run and run.kind == "test":
+                connection.execute(
+                    text(
+                        """
+                        UPDATE learning_tasks
+                        SET status = 'completed', completed_at = COALESCE(completed_at, :completed_at)
+                        WHERE id = 'starter-lab'
+                        """
+                    ),
+                    {"completed_at": now_utc()},
+                )
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO mastery_evidence
+                        (id, course_id, task_id, evidence_type, payload_json, created_at)
+                        VALUES (:id, 'cs-local-starter', 'starter-lab', 'lab_test',
+                                :payload_json, :created_at)
+                        """
+                    ),
+                    {
+                        "id": str(uuid.uuid4()),
+                        "payload_json": json.dumps(
+                            {
+                                "test_run_id": run_id,
+                                "score": score,
+                                "max_score": max_score,
+                                "reflection_recorded": bool(run.reflection),
+                            },
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        ),
+                        "created_at": now_utc(),
+                    },
+                )
+
+    def test_run(self, run_id: str) -> dict[str, Any]:
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    """
+                    SELECT id, workspace_id, snapshot_id, job_id, kind, status, score,
+                           max_score, public_summary_json, error_code, created_at,
+                           started_at, finished_at
+                    FROM test_runs WHERE id = :id
+                    """
+                ),
+                {"id": run_id},
+            ).first()
+        if not row:
+            raise LabNotFound("测试运行不存在。")
+        value = public_row(row)
+        value["summary"] = json.loads(value.pop("public_summary_json"))
+        value["events_path"] = f"/api/v1/jobs/{value['job_id']}/events"
+        return value
+
+    def test_cases(self, run_id: str) -> list[dict[str, Any]]:
+        self.test_run(run_id)
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    """
+                    SELECT public_id, visibility, status, points, max_points, message
+                    FROM test_run_cases
+                    WHERE test_run_id = :run_id
+                    ORDER BY CASE visibility WHEN 'public' THEN 0 ELSE 1 END, public_id
+                    """
+                ),
+                {"run_id": run_id},
+            ).all()
+        return [public_row(row) for row in rows]
+
+    def owns_job(self, job_id: str) -> bool:
+        with self.engine.connect() as connection:
+            return bool(
+                connection.execute(
+                    text("SELECT 1 FROM test_runs WHERE job_id = :job_id"),
+                    {"job_id": job_id},
+                ).first()
+            )
+
+    def cancel_job(self, job_id: str) -> dict[str, Any]:
+        job = self.worker.cancel(job_id)
+        with self.engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    UPDATE test_runs
+                    SET status = :status, error_code = 'RUNNER_CANCELLED', finished_at = :now
+                    WHERE job_id = :job_id
+                    """
+                ),
+                {"job_id": job_id, "status": job["status"], "now": now_utc()},
+            )
+            connection.execute(
+                text(
+                    """
+                    UPDATE lab_workspaces SET status = 'needs_attention', updated_at = :now
+                    WHERE id = (SELECT workspace_id FROM test_runs WHERE job_id = :job_id)
+                    """
+                ),
+                {"job_id": job_id, "now": now_utc()},
+            )
+        return job
+
+    def reconcile(self, interrupted_job_ids: list[str]) -> None:
+        lab_jobs = [job_id for job_id in interrupted_job_ids if self.owns_job(job_id)]
+        if not lab_jobs:
+            return
+        if docker_available():
+            try:
+                self.worker.cleanup_job_ids(lab_jobs)
+            except RuntimeError:
+                pass
+        with self.engine.begin() as connection:
+            for job_id in lab_jobs:
+                connection.execute(
+                    text(
+                        """
+                        UPDATE test_runs
+                        SET status = 'interrupted', error_code = 'RUNNER_INTERRUPTED', finished_at = :now
+                        WHERE job_id = :job_id
+                        """
+                    ),
+                    {"job_id": job_id, "now": now_utc()},
+                )
+                connection.execute(
+                    text(
+                        """
+                        UPDATE lab_workspaces SET status = 'needs_attention', updated_at = :now
+                        WHERE id = (SELECT workspace_id FROM test_runs WHERE job_id = :job_id)
+                        """
+                    ),
+                    {"job_id": job_id, "now": now_utc()},
+                )
+
+    def shutdown(self) -> None:
+        with self.engine.connect() as connection:
+            active = connection.execute(
+                text(
+                    """
+                    SELECT job_id FROM test_runs
+                    WHERE status IN ('queued', 'running')
+                    """
+                )
+            ).all()
+        for row in active:
+            try:
+                self.cancel_job(row.job_id)
+            except (KeyError, RuntimeError):
+                continue
+        for finalizer in list(self._finalizers.values()):
+            finalizer.join(timeout=5)

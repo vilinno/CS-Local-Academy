@@ -150,6 +150,8 @@ POST /bridge/v1/notification-intents/{id}/consumed
 
 普通 UI Token 调用内部桥一律 401/403。公共 `/system/shutdown` 和读取密钥接口删除。
 
+`editor-intent` 可在 Core Token 响应中携带核心登记的绝对工作区路径，供 Tauri Core 二次规范化并校验其位于应用数据目录的 `workspaces/{workspace_id}` 后启动 VS Code。该字段不得进入 WebView、普通业务 API、日志或错误正文。
+
 ## 8. 课程包接口
 
 ```text
@@ -252,6 +254,7 @@ PATCH /learning-notes/{id}
 GET  /assessment-items/{id}
 POST /assessment-items/{id}/attempts
 GET  /attempts/{id}
+GET  /lab-definitions
 POST /lab-definitions/{lab_definition_id}/workspaces
 GET  /lab-workspaces/{workspace_id}
 POST /lab-workspaces/{workspace_id}/snapshots
@@ -264,7 +267,7 @@ GET  /test-runs/{test_run_id}/cases
 
 统一使用 `/lab-workspaces/{workspace_id}/test-run-jobs`，删除旧 `/labs/{workspace_id}/test-runs`。运行必须绑定不可变 snapshot。隐藏 case 只返回匿名公开消息，绝不返回输入、期望输出、路径或私有 evidence。
 
-打开 VS Code：WebView 调用 `open_workspace_editor(workspace_id)` Tauri Command；Python HTTP API不返回可执行文件或路径。
+打开 VS Code：WebView 调用 `open_workspace_editor(workspace_id)` Tauri Command；普通 UI API 不返回可执行文件或路径。Tauri Core 只接受 Core Token 的 `editor-intent`，并对返回路径再次执行应用数据根目录和工作区 ID 校验。
 
 ## 13. Tutor 与隐私快照
 
@@ -287,6 +290,8 @@ POST /transfer-previews
 ```text
 POST /transfer-previews/{id}/approve
 POST /tutor-request-jobs
+GET  /tutor-requests/{id}
+POST /lab-workspaces/{workspace_id}/tutor-previews
 GET  /transfer-previews/{id}
 GET  /privacy/transfers
 ```
@@ -294,6 +299,8 @@ GET  /privacy/transfers
 `tutor-request-jobs` 必须包含 approved preview ID、hint level、expected/actual/attempted/error hypothesis。服务端验证目的、Provider、Model、未过期、未消费和逐项哈希；实际只发送 staging。源代码改变不会改变预览内容，但 UI 必须提示“源已变化”，并要求重新预览；禁止悄悄发送新内容。
 
 Tutor Job 创建后先进入 `awaiting_credential`；Tauri 注入单 Job 凭据租约后才进入 queued，30 秒内没有租约则失败。
+
+当前本地安全降级 Provider `local-safe-fallback` 不联网、不需要凭据，仍必须经过完整 preview、批准、源文件复核、一次性消费、结构校验和泄漏检查。它只生成固定规则约束的知识唤醒/诊断问题，不得被描述为云端模型调用。未来云端 Provider 仍按 `awaiting_credential` 规则实现。
 
 同一预览只能消费一次，并在首次网络发送前原子消费。Provider 适配器可以在同一 send attempt 内做一次传输级自动重试；用户主动重试必须重新生成预览。Provider 凭据由 Tauri 的单 Job 租约注入。
 
@@ -331,6 +338,8 @@ POST /privacy/delete-jobs
 ```
 
 诊断包默认不含绝对路径、代码、教材、答案、AI 正文、Token 和密钥。删除必须引用短期 delete preview，不能只传布尔确认。
+
+当前核心备份 API 同步返回已完成的开发版结果，但仍使用 `*-jobs` 稳定路径；后续数据量需要异步时沿用同一路径和 Job/SSE 契约。`restore-validation-jobs` 只做隔离验证，不在线覆盖当前数据目录。
 
 ## 16. 稳定错误码最小集
 

@@ -34,6 +34,11 @@ export interface JobRequest {
   steps?: number;
 }
 
+export interface LabRunRequest {
+  snapshot_id: string;
+  reflection?: string | null;
+}
+
 export interface ProfileUpdateRequest {
   timezone: string;
   locale?: string;
@@ -42,6 +47,10 @@ export interface ProfileUpdateRequest {
 export interface QuickNoteRequest {
   body: string;
   session_id?: string | null;
+}
+
+export interface RestoreValidationRequest {
+  backup_id: string;
 }
 
 export interface ReviewCompleteRequest {
@@ -74,6 +83,20 @@ export interface TransferPreviewRequest {
   items?: Array<Record<string, unknown>>;
 }
 
+export interface TutorPreviewRequest {
+  test_run_id: string;
+  expected: string;
+  actual: string;
+  attempted: string;
+  error_hypothesis: string;
+}
+
+export interface TutorRequestJobRequest {
+  preview_id: string;
+  manifest_hash: string;
+  hint_level?: string;
+}
+
 export interface ValidationError {
   loc: Array<string | number>;
   msg: string;
@@ -83,6 +106,8 @@ export interface ValidationError {
 }
 
 export type ApiPath =
+  | "/api/v1/backup-jobs"
+  | "/api/v1/backups"
   | "/api/v1/course-packages"
   | "/api/v1/enrollment-trials"
   | "/api/v1/enrollments"
@@ -98,21 +123,35 @@ export type ApiPath =
   | "/api/v1/jobs/{job_id}/cancel"
   | "/api/v1/jobs/{job_id}/events"
   | "/api/v1/jobs/{job_id}/retry"
+  | "/api/v1/lab-definitions"
+  | "/api/v1/lab-definitions/{lab_definition_id}/workspaces"
+  | "/api/v1/lab-workspaces/{workspace_id}"
+  | "/api/v1/lab-workspaces/{workspace_id}/run-jobs"
+  | "/api/v1/lab-workspaces/{workspace_id}/snapshots"
+  | "/api/v1/lab-workspaces/{workspace_id}/test-run-jobs"
+  | "/api/v1/lab-workspaces/{workspace_id}/tutor-previews"
+  | "/api/v1/privacy/data-inventory"
   | "/api/v1/quick-notes"
+  | "/api/v1/restore-validation-jobs"
   | "/api/v1/reviews/today"
   | "/api/v1/reviews/{review_id}/complete"
   | "/api/v1/runtime/test-tokens"
   | "/api/v1/settings"
+  | "/api/v1/settings/ai-providers"
   | "/api/v1/study-sessions"
   | "/api/v1/study-sessions/{session_id}"
   | "/api/v1/study-sessions/{session_id}/complete"
   | "/api/v1/study-sessions/{session_id}/stages/{stage_key}/start"
   | "/api/v1/system/status"
+  | "/api/v1/test-runs/{test_run_id}"
+  | "/api/v1/test-runs/{test_run_id}/cases"
   | "/api/v1/today/brief"
   | "/api/v1/transfer-previews"
   | "/api/v1/transfer-previews/{preview_id}"
   | "/api/v1/transfer-previews/{preview_id}/approve"
   | "/api/v1/transfer-previews/{preview_id}/consume"
+  | "/api/v1/tutor-request-jobs"
+  | "/api/v1/tutor-requests/{request_id}"
   | "/bridge/v1/credential-leases"
   | "/bridge/v1/credential-leases/{lease_id}/consume"
   | "/bridge/v1/file-handles"

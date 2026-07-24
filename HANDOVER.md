@@ -1,9 +1,11 @@
 # CS Academy Local 项目交接
 
-> 快照日期：2026-07-18  
-> 当前阶段：M0 技术风险验证（实现批次）
-> 当前结论：M0 骨架与自动化验证已实现；Docker/部分 Windows 实机证据待补齐；文档包仍为 `conditionally_approved`
+> 快照日期：2026-07-24
+> 当前阶段：M4—M6 可行纵向切片完成并验证
+> 当前结论：文档包已批准、M0 Gate 已通过；已形成含本地学习闭环、受限 Python 实验、严格私教安全降级和核心备份验证的开发版，但尚不是 V1 Candidate
 > 维护规则：每个有实质影响的开发或文档批次结束后更新本文件
+
+> 阅读口径：第 1—15 节保留各批次当时的历史事实；当前状态和后续任务以第 16—19 节为准。
 
 ## 1. 一分钟了解项目
 
@@ -17,7 +19,7 @@ V1 的工程目标是形成可运行的 Windows 桌面闭环；产品有效性�
 
 ### 2.1 已有内容
 
-当前仓库已包含 M0 技术验证实现和自动化测试；M1—M8 产品功能尚未开始。完整产品 UI、课程内容和正式业务数据库仍未实现。
+当前仓库已包含 M0 技术验证、M1—M3 本地学习闭环、M4 Python 实验、M5 严格私教安全降级和 M6 核心备份的可行纵向切片。正式 CS106A 课程包、真实云 Provider、Notebook、完整恢复/报告、M7 扩展和 M8 Candidate Gate 仍未完成。
 
 ```text
 AGENTS.md                     仓库级长期约束
@@ -44,7 +46,7 @@ reviews/
 
 根目录 Git 已初始化并建立首个基线提交；没有覆盖或伪造历史。
 
-### 2.2 文档状态
+### 2.2 文档状态（历史快照；当前见第 16 节）
 
 - 文档包版本：`0.4.0-review`；
 - 当前状态：`conditionally_approved`；
@@ -514,3 +516,79 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 ### 当前发布口径
 
 可以称为“可行的本地学习闭环开发版”；不得称为 `V1 Candidate` 或 `V1 Validated`。
+
+## 18. 2026-07-24 M4 Python 实验纵向切片
+
+### 已完成并验证
+
+- 新增 `0003_labs_jobs_idempotency` migration，建立 lab definition、核心托管 workspace、不可变 snapshot、test run 和脱敏 case 结果；
+- 新增内置 U2 网格练习，只包含项目自有文案与代码；普通 API 不返回绝对路径、评分器正文、隐藏输入或期望输出；
+- snapshot 只接受 allowlist 中的 `solution.py`，执行链接、Windows reparse point、越界、单文件和总大小检查，并用逐项 SHA-256 与 manifest hash 固定；
+- 新增正式 `PythonProjectRunner` 产品流，沿用持久化 Job、SSE、取消和重启对账；Docker 使用本机 RepoDigest、断网、非特权、非 root、无 socket 和资源限制；
+- 正式测试必须提交独立复盘；通过后追加 `lab_test` mastery evidence；异常结果包 fail closed；
+- React 新增实验工作台，支持创建/恢复工作区、VS Code 编辑、快照、公开运行、正式测试、取消、分数与匿名 case 展示；
+- Tauri 动态工作区打开只接受 opaque ID，通过 Core Token 取得路径后再次校验 `workspaces/{workspace_id}` 根边界；
+- `python -m pytest -q`：60 个测试通过；
+- `python scripts/generate_contracts.py`：生成 45 条 API 路径和 16 个 Schema；
+- 前端 typecheck/build、Rust fmt/check 和 3 个 Rust 测试全部通过；
+- Docker Desktop 29.4.2 上运行 `python scripts/docker_lab_m4_harness.py` 通过：starter 0/3、参考实现 3/3、快照后源文件变化不影响评分、隐藏 case 脱敏、任务取消为 `cancelled`。
+
+详细证据：`reviews/2026-07-24-M4实验纵向切片验收记录.md`。
+
+### 已完成但未通过完整里程碑
+
+- 当前是 M4 的真实可行纵向切片，不是完整 M4 退出条件；
+- 仍使用内置项目自有练习，不是正式 CS106A U2 课程包；
+- protected bundle lease、完整 rubric、常见错误矩阵和 release 新界面人工点击验收仍未完成；
+- NotebookRunner 属于 M6，尚未实现。
+
+### 待完成
+
+- 补齐 M1 的结构化日志/诊断包和安装态通知路由；
+- 补齐 M2—M3 的真实课程包产品流、探索课程、恢复诊断、教材索引与完整学习笔记；
+- 继续 M5 的 AI Provider、不可变发送预览和泄漏检查；
+- 继续 M6 的 Notebook、备份恢复、报告与无悬空证据验证；
+- M7—M8 的课程扩展、安装升级、真实使用与 Candidate Gate。
+
+### 当前发布口径
+
+可以称为“包含受限 Python 实验的本地学习闭环开发版”；不得称为完整 M4、`V1 Candidate` 或 `V1 Validated`。
+
+## 19. 2026-07-24 M5—M6 可行纵向切片
+
+### 已完成并验证
+
+- M5 新增失败测试后的四项独立分析、不可变 tutor preview、逐项哈希清单、显式批准、一次性消费和源文件变化失效；
+- 上下文只含公开 case、用户明确分析和所选 snapshot 代码，明确排除隐藏测试、教师材料、绝对路径、其他学习历史与凭据；
+- 新增 `local-safe-fallback/policy-diagnostic-v1`，不联网、不读取凭据，只返回结构化知识唤醒和诊断问题；
+- 新增本地泄漏检查，拒绝代码块、diff、可执行命令、逐行修改、完整代码和可枚举完整步骤；异常输出不直接展示；
+- 新增 `0004_tutor_privacy`，只持久化公开响应与审计摘要；
+- M6 新增核心备份、备份清单、数据 inventory 和隔离恢复验证；
+- 核心备份包含 SQLite 一致性快照、不可变评分 snapshot、运行审计和有效 transfer staging；workspace/course package 明确标记 `external_not_backed_up`；
+- 隔离验证覆盖 manifest 精确文件集、逐文件 SHA-256、SQLite integrity、foreign keys 和 snapshot 文件引用；
+- 自动恢复演练已在新的隔离数据目录启动应用，quick note 与不可变 snapshot 均存在且无外键问题；篡改 snapshot 后验证被拒。
+- 最终自动化：72 个 Python 测试通过；OpenAPI 生成 53 条路径和 19 个 Schema；前端 typecheck/build、Rust fmt/check/test（3 个测试）通过；
+- `python scripts/m0_verify.py --strict` 回归通过，Docker Desktop 29.4.2 的安全与 Job harness 均通过；
+- `python scripts/docker_lab_m4_harness.py` 再次通过；期间发现并修复 Windows 取消后 finalizer 晚于 lifespan 退出导致数据库文件短暂占用的竞态，shutdown 现在等待已登记 finalizer；
+- `npm run tauri:build` 通过，release 位于 `apps/desktop/src-tauri/target/release/cs-academy-local.exe`；
+- Windows release 人工烟测已查看今日、实验与设置页，创建托管工作区、核心备份和隔离验证均成功；关闭窗口后桌面进程与 Python Sidecar 无残留。
+
+详细证据：`reviews/2026-07-24-M5-M6可行切片验收记录.md`。
+
+### 已完成但未通过完整里程碑
+
+- M5 当前只实现规范要求的网络/Provider 不可用安全降级，不是真实云 Provider 调用；
+- Credential Manager 单 Job 租约已在 M0 通过，但尚未接入真实 Provider 的 `awaiting_credential → queued → send attempt`；
+- M6 当前没有 NotebookRunner、完整恢复案例诊断/重排和报告；
+- 恢复演练不覆盖运行中的当前数据目录；正式导入与原子切换必须在独立重启流程实现。
+
+### 待完成与不可压缩验证
+
+- M7：正式 CS106A U0—U9 课程包、四类示范单元和 capability 扩展；
+- M8：安装/升级/卸载、性能、安全和真实使用 Gate；
+- Candidate 要求的四周、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次恢复属于时间性证据，不能由一次自动化运行替代；
+- 完整课程验证仍属于后续 `V1 Validated`。
+
+### 当前发布口径
+
+可以称为“含受限 Python 实验、严格本地私教安全降级和核心备份验证的本地学习闭环开发版”；不得称为完整 M5/M6、`V1 Candidate` 或 `V1 Validated`。

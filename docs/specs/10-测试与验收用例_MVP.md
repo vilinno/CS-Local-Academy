@@ -119,6 +119,25 @@
 
 本地试学元数据 → 创建主线 Trial → Activate → 开始学习会话 → 保存草稿 → 退出并重启 → 恢复同一阶段与草稿 → 完成并生成复测 → 提交复测证据。重复完成不得重复计数；暂停主线后第二主线 Trial 必须被数据库约束拒绝。
 
+### E2E-LOCAL-02 Python 实验纵向切片
+
+创建内置 U2 工作区 → VS Code 通过 opaque workspace ID 打开 → 创建 starter snapshot → starter 公开/隐藏测试失败 → 写入参考实现并创建新 snapshot → 继续编辑源工作区 → 使用旧 snapshot 正式测试仍 3/3 → 普通 API 只返回匿名隐藏结果 → 创建长任务并取消 → Job 与工作区进入可解释终态且无残留容器。
+
+自动化入口：
+
+```powershell
+python -m pytest -q
+python scripts/docker_lab_m4_harness.py
+```
+
+真实 Docker harness 不自动启动、安装或修改 Docker Desktop；daemon 不可用时必须报告环境阻塞，且 `/today/brief` 等非实验 API 继续可用。
+
+### E2E-LOCAL-03 私教隐私与核心备份
+
+失败的确定性测试 → 填写四项独立分析 → 生成仅含公开 case 的不可变发送清单 → 未批准请求被拒 → 批准后获得结构化诊断问题 → 同一 preview 重放被拒；另一路径在批准后修改源代码，旧 preview 必须 invalidated。随后创建核心备份 → 在隔离目录验证 manifest、逐文件哈希、SQLite integrity、foreign key 和 snapshot 引用 → 恢复到新的隔离数据目录 → quick note 与不可变评分 snapshot 均存在且无悬空外键。
+
+当前安全降级不联网；测试不得把它描述为真实 Provider 成功。篡改任一已声明 snapshot 文件后，恢复验证必须失败。
+
 ### E2E-01 首次试学
 
 安装 → 导入 CS106A U0—U2 包 → 验证/信任/授权 → 创建主线 Trial → 完成课时 → 创建工作区 → VS Code 编辑 → visible/hidden tests → 请求一级提示 → 复盘 → 生成延迟复测。

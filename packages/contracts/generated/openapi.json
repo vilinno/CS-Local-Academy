@@ -1328,6 +1328,641 @@
         ]
       }
     },
+    "/api/v1/lab-definitions": {
+      "get": {
+        "summary": "List Lab Definitions",
+        "operationId": "list_lab_definitions_api_v1_lab_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-definitions/{lab_definition_id}/workspaces": {
+      "post": {
+        "summary": "Create Lab Workspace",
+        "operationId": "create_lab_workspace_api_v1_lab_definitions__lab_definition_id__workspaces_post",
+        "parameters": [
+          {
+            "name": "lab_definition_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Lab Definition Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-workspaces/{workspace_id}": {
+      "get": {
+        "summary": "Get Lab Workspace",
+        "operationId": "get_lab_workspace_api_v1_lab_workspaces__workspace_id__get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-workspaces/{workspace_id}/snapshots": {
+      "post": {
+        "summary": "Create Workspace Snapshot",
+        "operationId": "create_workspace_snapshot_api_v1_lab_workspaces__workspace_id__snapshots_post",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      },
+      "get": {
+        "summary": "List Workspace Snapshots",
+        "operationId": "list_workspace_snapshots_api_v1_lab_workspaces__workspace_id__snapshots_get",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-workspaces/{workspace_id}/run-jobs": {
+      "post": {
+        "summary": "Create Lab Run Job",
+        "operationId": "create_lab_run_job_api_v1_lab_workspaces__workspace_id__run_jobs_post",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-workspaces/{workspace_id}/test-run-jobs": {
+      "post": {
+        "summary": "Create Lab Test Job",
+        "operationId": "create_lab_test_job_api_v1_lab_workspaces__workspace_id__test_run_jobs_post",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/test-runs/{test_run_id}": {
+      "get": {
+        "summary": "Get Test Run",
+        "operationId": "get_test_run_api_v1_test_runs__test_run_id__get",
+        "parameters": [
+          {
+            "name": "test_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Test Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/test-runs/{test_run_id}/cases": {
+      "get": {
+        "summary": "Get Test Run Cases",
+        "operationId": "get_test_run_cases_api_v1_test_runs__test_run_id__cases_get",
+        "parameters": [
+          {
+            "name": "test_run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Test Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/settings/ai-providers": {
+      "get": {
+        "summary": "Get Ai Provider Settings",
+        "operationId": "get_ai_provider_settings_api_v1_settings_ai_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/lab-workspaces/{workspace_id}/tutor-previews": {
+      "post": {
+        "summary": "Create Tutor Preview",
+        "operationId": "create_tutor_preview_api_v1_lab_workspaces__workspace_id__tutor_previews_post",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tutor-request-jobs": {
+      "post": {
+        "summary": "Create Tutor Request Job",
+        "operationId": "create_tutor_request_job_api_v1_tutor_request_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorRequestJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tutor-requests/{request_id}": {
+      "get": {
+        "summary": "Get Tutor Request",
+        "operationId": "get_tutor_request_api_v1_tutor_requests__request_id__get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/backup-jobs": {
+      "post": {
+        "summary": "Create Backup Job",
+        "operationId": "create_backup_job_api_v1_backup_jobs_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/backups": {
+      "get": {
+        "summary": "List Backups",
+        "operationId": "list_backups_api_v1_backups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/restore-validation-jobs": {
+      "post": {
+        "summary": "Validate Restore",
+        "operationId": "validate_restore_api_v1_restore_validation_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreValidationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/privacy/data-inventory": {
+      "get": {
+        "summary": "Privacy Data Inventory",
+        "operationId": "privacy_data_inventory_api_v1_privacy_data_inventory_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/transfer-previews": {
       "post": {
         "summary": "Create Transfer Preview",
@@ -1685,6 +2320,33 @@
         "type": "object",
         "title": "JobRequest"
       },
+      "LabRunRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 36,
+            "title": "Snapshot Id"
+          },
+          "reflection": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reflection"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "LabRunRequest"
+      },
       "ProfileUpdateRequest": {
         "properties": {
           "timezone": {
@@ -1733,6 +2395,21 @@
           "body"
         ],
         "title": "QuickNoteRequest"
+      },
+      "RestoreValidationRequest": {
+        "properties": {
+          "backup_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 36,
+            "title": "Backup Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backup_id"
+        ],
+        "title": "RestoreValidationRequest"
       },
       "ReviewCompleteRequest": {
         "properties": {
@@ -1863,6 +2540,77 @@
           "model"
         ],
         "title": "TransferPreviewRequest"
+      },
+      "TutorPreviewRequest": {
+        "properties": {
+          "test_run_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 36,
+            "title": "Test Run Id"
+          },
+          "expected": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Expected"
+          },
+          "actual": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Actual"
+          },
+          "attempted": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Attempted"
+          },
+          "error_hypothesis": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Error Hypothesis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "test_run_id",
+          "expected",
+          "actual",
+          "attempted",
+          "error_hypothesis"
+        ],
+        "title": "TutorPreviewRequest"
+      },
+      "TutorRequestJobRequest": {
+        "properties": {
+          "preview_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 36,
+            "title": "Preview Id"
+          },
+          "manifest_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Manifest Hash"
+          },
+          "hint_level": {
+            "type": "string",
+            "pattern": "^(knowledge_recall|diagnostic_questions|structured_decomposition)$",
+            "title": "Hint Level",
+            "default": "diagnostic_questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preview_id",
+          "manifest_hash"
+        ],
+        "title": "TutorRequestJobRequest"
       },
       "ValidationError": {
         "properties": {
