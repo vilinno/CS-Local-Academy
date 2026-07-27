@@ -68,7 +68,7 @@ def build_run_command(
     policy: DockerPolicy = DockerPolicy(),
 ) -> list[str]:
     validate_policy(policy)
-    if not image or "@sha256:" not in image:
+    if not image or ("@sha256:" not in image and not image.startswith("sha256:")):
         raise ValueError("runner images must use a digest")
     if not workspace.is_absolute():
         raise ValueError("workspace must be resolved by the core")
@@ -99,6 +99,9 @@ def build_run_command(
         f"--cpus={limits.cpu_count}",
         f"--pids-limit={limits.pids_limit}",
         f"--tmpfs=/tmp:rw,noexec,nosuid,size={limits.tmpfs_mb}m",
+        "--env=HOME=/tmp",
+        "--env=JUPYTER_RUNTIME_DIR=/tmp/jupyter-runtime",
+        "--env=PYTHONDONTWRITEBYTECODE=1",
         f"--mount=type=bind,src={workspace},dst=/workspace",
         image,
         command,

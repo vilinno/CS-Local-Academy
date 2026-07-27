@@ -120,6 +120,31 @@ export type RecoveryStatus = {
   explanation: string;
 };
 
+export type RecoveryCause = "schedule" | "environment" | "knowledge" | "health" | "unknown";
+export type RecoveryAction = "resume_session" | "review_first" | "reduce_load" | "fix_environment";
+
+export type RecoveryCase = {
+  id: string;
+  enrollment_id: string | null;
+  session_id: string | null;
+  status: "open" | "cause_recorded" | "diagnosed" | "applied";
+  cause: RecoveryCause | null;
+  cause_note: string | null;
+  diagnostic: {
+    signals: {
+      interrupted_session: boolean;
+      primary_paused: boolean;
+      due_review_count: number;
+    };
+    recommended_actions: RecoveryAction[];
+    task_debt_created: false;
+    explanation: string;
+  } | null;
+  applied_action: RecoveryAction | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type LearningSession = {
   id: string;
   task_id: string;
@@ -151,7 +176,7 @@ export type LabDefinition = {
   course_id: string;
   title: string;
   summary: string;
-  runner_type: "python_project";
+  runner_type: "python_project" | "notebook";
   workspace_id: string | null;
   workspace_status: "ready" | "running" | "needs_attention" | null;
 };
@@ -162,7 +187,7 @@ export type LabWorkspace = {
   status: "ready" | "running" | "needs_attention";
   lab_title: string;
   lab_summary: string;
-  runner_type: "python_project";
+  runner_type: "python_project" | "notebook";
   editable_files: string[];
   created_at: string;
   updated_at: string;
@@ -201,6 +226,36 @@ export type TestRunCase = {
   points: number;
   max_points: number;
   message: string;
+};
+
+export type NotebookOutput = {
+  schema_version: 1;
+  cells: Array<{
+    index: number;
+    cell_type: "markdown" | "code";
+    execution_count: number | null;
+    outputs: Array<{ mime_type: "text/plain"; text: string }>;
+  }>;
+  blocked_mime_types: string[];
+  output_truncated: boolean;
+};
+
+export type LearningReport = {
+  id: string;
+  report_type: "progress" | "recovery";
+  snapshot_hash: string;
+  content: {
+    generated_at: string;
+    metrics: Record<string, number>;
+    latest_recovery: {
+      status: string;
+      cause: string | null;
+      applied_action: string | null;
+    } | null;
+    privacy: Record<string, false>;
+  };
+  created_at: string;
+  markdown_path: string;
 };
 
 export type TransferPreview = {
@@ -300,6 +355,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+async function requestText(path: string): Promise<string> {
+  const headers = new Headers({ Accept: "text/markdown" });
+  const runtime = await runtimeConfig();
+  if (runtime.uiToken) headers.set("Authorization", `Bearer ${runtime.uiToken}`);
+  const response = await fetch(`${runtime.apiBaseUrl}${path}`, { headers });
+  if (!response.ok) {
+    const body = await response.json().catch(() => undefined);
+    throw new Error(body?.error?.message ?? `请求失败（${response.status}）`);
+  }
+  return response.text();
+}
+
 export async function getHealth(): Promise<Health> {
   const runtime = await runtimeConfig();
   try {
@@ -318,6 +385,39 @@ export function getSystemStatus(): Promise<SystemStatus> {
 
 export function getRecoveryStatus(): Promise<RecoveryStatus> {
   return request<RecoveryStatus>("/api/v1/recovery/status");
+}
+
+export function createRecoveryCase(): Promise<RecoveryCase> {
+  return request<RecoveryCase>("/api/v1/recovery-cases", { method: "POST" });
+}
+
+export function recordRecoveryCause(
+  caseId: string,
+  cause: RecoveryCause,
+  note?: string,
+): Promise<RecoveryCase> {
+  return request<RecoveryCase>(`/api/v1/recovery-cases/${caseId}/cause`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cause, note: note?.trim() || null }),
+  });
+}
+
+export function diagnoseRecoveryCase(caseId: string): Promise<RecoveryCase> {
+  return request<RecoveryCase>(`/api/v1/recovery-cases/${caseId}/diagnostic-jobs`, {
+    method: "POST",
+  });
+}
+
+export function applyRecoveryCase(
+  caseId: string,
+  action: RecoveryAction,
+): Promise<RecoveryCase> {
+  return request<RecoveryCase>(`/api/v1/recovery-cases/${caseId}/apply`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action }),
+  });
 }
 
 export function getProfile(): Promise<Profile> {
@@ -499,6 +599,10 @@ export function getTestRunCases(testRunId: string): Promise<{ items: TestRunCase
   return request<{ items: TestRunCase[] }>(`/api/v1/test-runs/${testRunId}/cases`);
 }
 
+export function getNotebookOutput(testRunId: string): Promise<NotebookOutput> {
+  return request<NotebookOutput>(`/api/v1/test-runs/${testRunId}/notebook-output`);
+}
+
 export function createTutorPreview(
   workspaceId: string,
   testRunId: string,
@@ -563,6 +667,23 @@ export function validateBackup(backupId: string): Promise<{
 
 export function getDataInventory(): Promise<DataInventory> {
   return request<DataInventory>("/api/v1/privacy/data-inventory");
+}
+
+export function generateLearningReport(
+  reportType: "progress" | "recovery" = "progress",
+): Promise<LearningReport> {
+  return request<LearningReport>("/api/v1/report-generation-jobs", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": crypto.randomUUID(),
+    },
+    body: JSON.stringify({ report_type: reportType }),
+  });
+}
+
+export function getLearningReportMarkdown(report: LearningReport): Promise<string> {
+  return requestText(report.markdown_path);
 }
 
 export function createProbeJob(): Promise<{ job_id: string; status: string; events_path: string }> {

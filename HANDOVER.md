@@ -1,11 +1,11 @@
 # CS Academy Local 项目交接
 
-> 快照日期：2026-07-24
-> 当前阶段：M7 起始课程包样例完成并验证
-> 当前结论：文档包已批准、M0 Gate 已通过；已形成可锁定、可打包并可登记为 Validated 的 CS106A U0 单课时样例，但正式 U0—U9、信任/执行授权和 M8 Candidate Gate 尚未完成
+> 快照日期：2026-07-27
+> 当前阶段：M6 Notebook/恢复/报告与 M8 跨版本工程门完成纵向验证
+> 当前结论：文档包已批准、M0 Gate 已通过；已形成可安装的本地学习闭环开发版，并完成 Notebook、恢复诊断、本地报告和 `0005 → 0006` 升级验证；正式 U0—U9、真实云 Provider、四周真实使用和 Candidate Gate 尚未完成
 > 维护规则：每个有实质影响的开发或文档批次结束后更新本文件
 
-> 阅读口径：第 1—15 节保留各批次当时的历史事实；当前状态和后续任务以第 16—19 节为准。
+> 阅读口径：第 1—15 节保留各批次当时的历史事实；当前状态和后续任务以第 16—22 节为准。
 
 ## 1. 一分钟了解项目
 
@@ -19,7 +19,7 @@ V1 的工程目标是形成可运行的 Windows 桌面闭环；产品有效性�
 
 ### 2.1 已有内容
 
-当前仓库已包含 M0 技术验证、M1—M3 本地学习闭环、M4 Python 实验、M5 严格私教安全降级和 M6 核心备份的可行纵向切片。正式 CS106A 课程包、真实云 Provider、Notebook、完整恢复/报告、M7 扩展和 M8 Candidate Gate 仍未完成。
+当前仓库已包含 M0 技术验证、M1—M3 本地学习闭环、M4 Python 实验、M5 严格私教安全降级、M6 Notebook/恢复/报告/核心备份，以及 M7 课程包信任门和 M8 Windows 工程发布链的可行纵向切片。正式 CS106A U0—U9、真实云 Provider、当前数据目录原子恢复切换、真实使用和 Candidate Gate 仍未完成。
 
 ```text
 AGENTS.md                     仓库级长期约束
@@ -670,3 +670,42 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 - M8：安全专项、跨版本升级、完整性能样本、四周真实使用、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次恢复；
 - 当前可以称为“具备真实课程包信任门和可安装 Windows 工程链的本地学习闭环开发版”；
 - 不得称为完整 M6/M7/M8、`V1 Candidate` 或 `V1 Validated`。
+
+## 22. 2026-07-27 M6 Notebook、恢复、报告与跨版本升级
+
+### 已完成并验证
+
+- 新增 `0006_notebook_recovery_reports`：Notebook runner type、实际 Runner image digest、清洗后的公开输出、恢复案例和本地学习报告进入正式迁移血缘；
+- 新增平台自有 NotebookRunner，使用固定 Python base digest、完整版本锁、`nbformat`/`nbclient`/`ipykernel` 和全新 kernel；旧输出在 snapshot 前清除；
+- Notebook 继续复用统一 Docker Worker，保持断网、非 root、只读根、无特权、资源/输出/总超时限制、取消和启动对账；
+- Notebook 公开结果只保留纯文本，HTML、JavaScript、SVG、widget 和异常堆栈不进入普通 API；
+- 正式 Notebook 测试追加独立 `notebook_execution` mastery evidence 和实际镜像摘要，不会错误完成 PythonProject 任务；
+- 恢复案例支持绑定原会话、记录原因、确定性诊断和应用预注册动作；全过程不机械增加待办；
+- 本地报告固定聚合证据 snapshot hash，支持幂等生成与 Markdown；不包含作答、笔记、代码、路径或隐藏测试正文；
+- 桌面增加 Notebook 实验选择、恢复诊断和本地报告最小入口；
+- 新增不同安装包 SHA-256 的跨版本升级脚本，并实际通过 `0005_course_package_lifecycle → 0006_notebook_recovery_reports` 覆盖迁移；
+- 最终 Python 85 个测试通过；OpenAPI 70 条路径、25 个 Schema；前端 typecheck/build、Rust fmt/check/3 个测试通过；
+- M0 strict、M4 Python Docker、M6 Notebook Docker、同版本安装和跨版本升级全部回归通过；
+- Notebook 最终镜像摘要为 `cs-academy-notebook-runner@sha256:3420287f4010c618407e3dced5350de6c68edcc23e9273b7f2b35cef6a97f576`；
+- 最终 NSIS SHA-256 为 `120DB7625A75C0FB65BECCA0A00D92C7864BD20426E8D07ACACD1B9D6488828E`，大小 44,734,233 bytes；
+- Sidecar 三次最终采样 ready 中位数 2243 ms、最大 3865 ms、工作集峰值 97.2 MB。
+
+详细证据：`reviews/2026-07-27-M6与跨版本升级验收记录.md`。
+
+### 已完成但仍有限制
+
+- Notebook 当前只公开纯文本，不支持图片、表格和文件 artifact；
+- Notebook 镜像由开发/发布流程准备，安装包不内置镜像；运行时不会自动联网、拉取或构建；
+- 恢复为确定性纵向切片，尚未实现完整计划重排算法；
+- 报告尚未接入 transfer preview/send；
+- 当前数据目录停机后的原子恢复导入与切换仍未实现；
+- 课程包自定义 Runner、任意 Dockerfile 受限试构建、protected bundle lease 和完整 rubric 仍未完成。
+
+### 当前待办与发布口径
+
+- M7：正式 CS106A U0—U9、四类示范单元、通用 capability 扩展和真实试学；
+- M8：完整安全专项、稳定性能样本、SBOM/签名和四周真实使用 Gate；
+- 真实云 Provider 的 `awaiting_credential → lease → send attempt` 仍需实现；
+- Candidate 要求的四周、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次真实恢复不能由自动化代替；
+- 当前可以称为“含 Python/Notebook 受限实验、恢复诊断、本地报告、备份和可升级安装链的本地学习闭环开发版”；
+- 仍不得称为完整 M6/M7/M8、`V1 Candidate` 或 `V1 Validated`。

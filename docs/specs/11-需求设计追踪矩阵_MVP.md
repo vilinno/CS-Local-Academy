@@ -6,7 +6,7 @@
 > owner：项目所有者  
 > reviewers：开发前一致性自审（2026-07-17）  
 > approved_at：2026-07-24
-> last_reviewed_at：2026-07-24
+> last_reviewed_at：2026-07-27
 
 ## 1. 核心追踪
 
@@ -56,10 +56,10 @@ M4 可行切片增加 `E2E-LOCAL-02`，覆盖核心托管工作区、Tauri Core 
 
 M5—M6 可行切片增加 `E2E-LOCAL-03`：M5 对应 ADR-0007、TUTOR 4—7/12、API 13 和 `0004_tutor_privacy`，覆盖四项独立分析、不可变 preview、批准、一次消费、源变化失效和本地泄漏检查；M6 对应 DB 10、API 15，覆盖核心备份 manifest、SQLite/外键/文件哈希/snapshot 引用及隔离恢复演练。真实云 Provider、Notebook 和当前数据目录原子切换仍未覆盖。
 
-M6 恢复状态最小切片补充 API 10 的 `GET /recovery/status`：活动会话、暂停主线和到期复测按确定性优先级生成下一步，并明确不创建机械任务债务。恢复原因持久化、诊断题、重排应用、Notebook 和报告仍未覆盖。
+M6 增加 `E2E-LOCAL-06`：对应 RUNNER 9/19、DB 10/12、API 10/12/14 和 `0006_notebook_recovery_reports`，覆盖 Notebook 旧输出清除、全新 kernel、断网受限容器、主动 MIME 清洗、恢复原因持久化、确定性诊断、允许动作应用、无机械任务债务、掌握证据摘要和本地聚合报告。当前数据目录原子恢复切换、Notebook artifact/图片、真实恢复使用证据仍未覆盖。
 
 M7 课程制作与信任门增加 `E2E-LOCAL-04`：对应 SCHEMA 3—5/12—16、API 8、ADR-0006/0008 和 `0005_course_package_lifecycle`，覆盖真实 `.academy-course` 的锁定、ZIP 安全检查、ID/CourseRef 语义验证、一次性文件句柄、四项显式信任、独立执行策略审计、课程索引和 Trial package/lock/grader/environment 固定。正式 U0—U9、课程包自定义 Runner、四类示范单元与真实试学仍需后续完成。
 
-M8 工程发布链增加 `E2E-LOCAL-05`：对应 ADR-0001、TECH 12—14 和 Candidate Windows 安装门，覆盖 PyInstaller onedir Sidecar、Tauri NSIS、临时目录静默安装、同版本升级、打包 Sidecar 启停和卸载。它不覆盖四周真实使用、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次恢复，因此当前状态仍不是 `V1 Candidate`。
+M8 工程发布链增加 `E2E-LOCAL-05`，并由 `E2E-LOCAL-06` 补充真实 `0005 → 0006` 跨 migration 覆盖升级：对应 ADR-0001、TECH 12—14 和 Candidate Windows 安装门，覆盖 PyInstaller onedir Sidecar、Tauri NSIS、临时目录静默安装、不同安装包升级、数据库完整性、数据保留、打包 Sidecar 启停和卸载。它不覆盖四周真实使用、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次真实恢复，因此当前状态仍不是 `V1 Candidate`。
 
 任何新增 P0 需求必须先增加追踪行；没有设计、契约和测试三者之一，不得进入开发。

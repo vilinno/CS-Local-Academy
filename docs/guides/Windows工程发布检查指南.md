@@ -41,6 +41,18 @@ powershell -ExecutionPolicy Bypass -File scripts\windows_installer_smoke.ps1
 
 安装冒烟使用 `%TEMP%\CSAcademyCandidate-<随机ID>`，先验证父目录确为系统临时目录。测试数据位于该安装目录下；卸载后不接触正式 `%LOCALAPPDATA%\CS Academy Local\data`。
 
+跨版本 migration 验证必须保留上一版本的真实安装包，并执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows_cross_version_upgrade.ps1 `
+  -PreviousInstaller <旧安装包路径> `
+  -CurrentInstaller <新安装包路径> `
+  -ExpectedPreviousRevision 0005_course_package_lifecycle `
+  -ExpectedCurrentRevision 0006_notebook_recovery_reports
+```
+
+脚本拒绝相同路径或相同 SHA-256 的两个产物；在两个独立随机临时目录中完成旧版启动、新版覆盖安装、Alembic 跨版本迁移、SQLite integrity/foreign key、核心 profile 计数、外部数据标记保留、进程生命周期和卸载验证。它不会读写正式用户数据。
+
 ## 5. 结果口径
 
 必须分别记录：
@@ -50,4 +62,5 @@ powershell -ExecutionPolicy Bypass -File scripts\windows_installer_smoke.ps1
 - Sidecar ready 时间、工作集、SQLite 版本和 journal mode；
 - NSIS 路径；
 - 安装、同版本升级、Sidecar 生命周期和卸载结果；
+- 有旧产物时，跨版本安装包 SHA-256、迁移前后 revision、数据与完整性结果；
 - 尚未完成的真实使用、课程内容、Notebook、真实 Provider 与安全专项。

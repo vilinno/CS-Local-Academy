@@ -15,6 +15,15 @@ from sqlalchemy import Engine, text
 
 from .jobs import TERMINAL_STATUSES, request_hash
 from .learning import now_utc, public_row
+from .notebooks import (
+    NOTEBOOK_FILENAME,
+    NOTEBOOK_LAB_ID,
+    NOTEBOOK_RUNNER_IMAGE,
+    STARTER_NOTEBOOK,
+    NotebookRejected,
+    normalize_notebook_source,
+    sanitize_executed_notebook,
+)
 from .runner import RunnerLimits, docker_available
 from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore
 from .worker_probe import DockerJobSpec, DockerJobWorker
@@ -22,7 +31,10 @@ from .worker_probe import DockerJobSpec, DockerJobWorker
 
 LAB_ID = "cs106a-u2-grid-path"
 RUNNER_IMAGE = "python:3.12-slim"
-SNAPSHOT_FILES = ("solution.py",)
+WORKSPACE_FILES = {
+    "python_project": ("solution.py",),
+    "notebook": (NOTEBOOK_FILENAME,),
+}
 MAX_SNAPSHOT_FILE_BYTES = 256 * 1024
 MAX_SNAPSHOT_TOTAL_BYTES = 512 * 1024
 
@@ -44,6 +56,16 @@ WORKSPACE_README = """# U2 网格路径实验
 3. 返回依次经过的两个 `(row, column)` 坐标。
 
 系统只会对不可变快照评分。修改文件后，请重新创建快照再运行测试。
+"""
+
+NOTEBOOK_README = """# U3 Notebook 基础实验
+
+请在 `analysis.ipynb` 中完成或调整代码。每次运行都将：
+
+1. 清除旧输出；
+2. 使用全新 Python 3 kernel 从第一格开始执行；
+3. 在断网、非 root、资源受限的容器中运行；
+4. 仅公开纯文本输出，HTML、JavaScript、SVG 与 widget 会被丢弃。
 """
 
 CASE_RUNNER = r'''from __future__ import annotations
@@ -173,7 +195,7 @@ def _canonical_json(value: Any) -> bytes:
 
 
 class LabService:
-    """M4 PythonProjectRunner 纵向切片。
+    """M4/M6 PythonProjectRunner 与 NotebookRunner 纵向切片。
 
     普通 API 只接触 opaque workspace/snapshot/test-run ID。绝对路径、评分器和
     隐藏输入仅存在于教学核心私有目录及受限容器生命周期内。
@@ -191,6 +213,7 @@ class LabService:
         self.worker = DockerJobWorker(store)
         self._finalizers: dict[str, threading.Thread] = {}
         self._image_digest: str | None = None
+        self._notebook_image_digest: str | None = None
         self._seed_lab()
 
     def _seed_lab(self) -> None:
@@ -209,6 +232,22 @@ class LabService:
                     "course_id": "cs-local-starter",
                     "title": "U2 网格路径实验",
                     "summary": "用两个坐标变化验证状态更新、不可变快照和公开/隐藏测试。",
+                    "created_at": timestamp,
+                },
+            )
+            connection.execute(
+                text(
+                    """
+                    INSERT OR IGNORE INTO lab_definitions
+                    (id, course_id, title, summary, runner_type, created_at)
+                    VALUES (:id, :course_id, :title, :summary, 'notebook', :created_at)
+                    """
+                ),
+                {
+                    "id": NOTEBOOK_LAB_ID,
+                    "course_id": "cs-local-starter",
+                    "title": "U3 Notebook 基础实验",
+                    "summary": "验证全新 kernel、从头执行、输出清洗与受限容器。",
                     "created_at": timestamp,
                 },
             )
@@ -231,7 +270,7 @@ class LabService:
     def create_workspace(self, lab_definition_id: str) -> dict[str, Any]:
         with self.engine.connect() as connection:
             definition = connection.execute(
-                text("SELECT id FROM lab_definitions WHERE id = :id"),
+                text("SELECT id, runner_type FROM lab_definitions WHERE id = :id"),
                 {"id": lab_definition_id},
             ).first()
             existing = connection.execute(
@@ -253,8 +292,22 @@ class LabService:
         workspace_path = self.workspaces_dir / workspace_id
         workspace_path.mkdir(parents=False, exist_ok=False)
         try:
-            (workspace_path / "solution.py").write_text(STARTER_SOLUTION, encoding="utf-8", newline="\n")
-            (workspace_path / "README.md").write_text(WORKSPACE_README, encoding="utf-8", newline="\n")
+            if definition.runner_type == "notebook":
+                notebook = json.dumps(STARTER_NOTEBOOK, ensure_ascii=False, indent=2)
+                (workspace_path / NOTEBOOK_FILENAME).write_text(
+                    notebook,
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                readme = NOTEBOOK_README
+            else:
+                (workspace_path / "solution.py").write_text(
+                    STARTER_SOLUTION,
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                readme = WORKSPACE_README
+            (workspace_path / "README.md").write_text(readme, encoding="utf-8", newline="\n")
             timestamp = now_utc()
             with self.engine.begin() as connection:
                 connection.execute(
@@ -289,7 +342,7 @@ class LabService:
         if not row:
             raise LabNotFound("实验工作区不存在。")
         value = public_row(row)
-        value["editable_files"] = list(SNAPSHOT_FILES)
+        value["editable_files"] = list(WORKSPACE_FILES[value["runner_type"]])
         return value
 
     def resolve_workspace_path(self, workspace_id: str) -> Path:
@@ -306,10 +359,12 @@ class LabService:
 
     def create_snapshot(self, workspace_id: str) -> dict[str, Any]:
         workspace_path = self.resolve_workspace_path(workspace_id)
+        workspace = self.workspace(workspace_id)
+        runner_type = workspace["runner_type"]
         files: list[dict[str, Any]] = []
         contents: dict[str, bytes] = {}
         total_bytes = 0
-        for relative_name in SNAPSHOT_FILES:
+        for relative_name in WORKSPACE_FILES[runner_type]:
             candidate = workspace_path / relative_name
             try:
                 metadata = candidate.stat(follow_symlinks=False)
@@ -326,6 +381,11 @@ class LabService:
             if metadata.st_size > MAX_SNAPSHOT_FILE_BYTES:
                 raise LabConflict("单个快照文件超过大小限制。")
             content = candidate.read_bytes()
+            if runner_type == "notebook":
+                try:
+                    content = normalize_notebook_source(content)
+                except NotebookRejected as exc:
+                    raise LabConflict(str(exc)) from exc
             total_bytes += len(content)
             if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
                 raise LabConflict("快照总大小超过限制。")
@@ -419,33 +479,57 @@ class LabService:
             ).all()
         return [self._public_snapshot(row) for row in rows]
 
-    def _resolve_image_digest(self) -> str:
-        if self._image_digest:
-            return self._image_digest
-        configured = os.environ.get("ACADEMY_RUNNER_IMAGE", RUNNER_IMAGE)
-        if "@sha256:" in configured:
-            self._image_digest = configured
+    def _resolve_image_digest(self, runner_type: str) -> str:
+        cached = self._notebook_image_digest if runner_type == "notebook" else self._image_digest
+        if cached:
+            return cached
+        if runner_type == "notebook":
+            configured = os.environ.get(
+                "ACADEMY_NOTEBOOK_RUNNER_IMAGE",
+                NOTEBOOK_RUNNER_IMAGE,
+            )
+        else:
+            configured = os.environ.get("ACADEMY_RUNNER_IMAGE", RUNNER_IMAGE)
+        if "@sha256:" in configured or configured.startswith("sha256:"):
+            if runner_type == "notebook":
+                self._notebook_image_digest = configured
+            else:
+                self._image_digest = configured
             return configured
         inspected = subprocess.run(
-            ["docker", "image", "inspect", configured, "--format", "{{json .RepoDigests}}"],
+            [
+                "docker",
+                "image",
+                "inspect",
+                configured,
+                "--format",
+                "{{json .RepoDigests}}|{{.Id}}",
+            ],
             capture_output=True,
             text=True,
             timeout=10,
             check=False,
         )
         if inspected.returncode != 0:
-            raise RunnerUnavailable("本机没有已登记的 Python Runner 镜像。")
+            runner_name = "Notebook" if runner_type == "notebook" else "Python"
+            raise RunnerUnavailable(f"本机没有已登记的 {runner_name} Runner 镜像。")
         try:
-            digests = json.loads(inspected.stdout.strip())
-        except json.JSONDecodeError as exc:
-            raise RunnerUnavailable("无法确认 Python Runner 镜像摘要。") from exc
+            repo_digests_raw, image_id = inspected.stdout.strip().split("|", 1)
+            digests = json.loads(repo_digests_raw)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise RunnerUnavailable("无法确认 Runner 镜像摘要。") from exc
         digest = next(
             (item for item in digests if isinstance(item, str) and "@sha256:" in item),
             None,
         )
+        if not digest and image_id.startswith("sha256:"):
+            digest = image_id
         if not digest:
-            raise RunnerUnavailable("Python Runner 镜像没有可固定的摘要。")
-        self._image_digest = digest
+            raise RunnerUnavailable("Runner 镜像没有可固定的摘要。")
+        if runner_type == "notebook":
+            self._notebook_image_digest = digest
+        else:
+            self._image_digest = digest
         return digest
 
     def start_run(
@@ -467,7 +551,8 @@ class LabService:
             raise LabConflict("快照不属于该工作区。")
         if not docker_available():
             raise RunnerUnavailable("Docker Desktop 不可用；非实验学习仍可继续。")
-        image = self._resolve_image_digest()
+        runner_type = workspace["runner_type"]
+        image = self._resolve_image_digest(runner_type)
         payload = {
             "workspace_id": workspace_id,
             "snapshot_id": snapshot_id,
@@ -476,7 +561,7 @@ class LabService:
             "manifest_hash": snapshot["manifest_hash"],
         }
         job = self.store.create_job(
-            job_type=f"python_project_{kind}",
+            job_type=f"{runner_type}_{kind}",
             request_hash=request_hash(payload),
             idempotency_key=idempotency_key,
         )
@@ -493,22 +578,52 @@ class LabService:
         job_path.mkdir(parents=False, exist_ok=False)
         snapshot_path = self.snapshots_dir / snapshot_id
         try:
-            shutil.copyfile(snapshot_path / "solution.py", job_path / "solution.py")
-            (job_path / "case_runner.py").write_text(CASE_RUNNER, encoding="utf-8", newline="\n")
-            grader = GRADER_TEMPLATE.replace(
-                "__INCLUDE_HIDDEN__",
-                "True" if kind == "test" else "False",
-            )
-            (job_path / "grader.py").write_text(grader, encoding="utf-8", newline="\n")
+            if runner_type == "notebook":
+                shutil.copyfile(
+                    snapshot_path / NOTEBOOK_FILENAME,
+                    job_path / NOTEBOOK_FILENAME,
+                )
+                command = "python"
+                args = ["/opt/academy/execute_notebook.py"]
+                limits = RunnerLimits(
+                    timeout_seconds=30,
+                    memory_mb=256,
+                    cpu_count=1.0,
+                    pids_limit=64,
+                    tmpfs_mb=64,
+                    output_bytes=64 * 1024,
+                )
+            else:
+                shutil.copyfile(snapshot_path / "solution.py", job_path / "solution.py")
+                (job_path / "case_runner.py").write_text(
+                    CASE_RUNNER,
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                grader = GRADER_TEMPLATE.replace(
+                    "__INCLUDE_HIDDEN__",
+                    "True" if kind == "test" else "False",
+                )
+                (job_path / "grader.py").write_text(grader, encoding="utf-8", newline="\n")
+                command = "python"
+                args = ["/workspace/grader.py"]
+                limits = RunnerLimits(
+                    timeout_seconds=15,
+                    memory_mb=128,
+                    cpu_count=0.5,
+                    pids_limit=32,
+                    tmpfs_mb=16,
+                    output_bytes=64 * 1024,
+                )
             with self.engine.begin() as connection:
                 connection.execute(
                     text(
                         """
                         INSERT INTO test_runs
                         (id, workspace_id, snapshot_id, job_id, kind, status, reflection,
-                         public_summary_json, created_at)
+                         public_summary_json, runner_image_digest, created_at)
                         VALUES (:id, :workspace_id, :snapshot_id, :job_id, :kind, 'queued',
-                                :reflection, '{}', :now)
+                                :reflection, '{}', :runner_image_digest, :now)
                         """
                     ),
                     {
@@ -518,6 +633,7 @@ class LabService:
                         "job_id": job["id"],
                         "kind": kind,
                         "reflection": payload["reflection"],
+                        "runner_image_digest": image,
                         "now": now_utc(),
                     },
                 )
@@ -533,16 +649,9 @@ class LabService:
             spec = DockerJobSpec(
                 image=image,
                 workspace=job_path.resolve(),
-                command="python",
-                args=["/workspace/grader.py"],
-                limits=RunnerLimits(
-                    timeout_seconds=15,
-                    memory_mb=128,
-                    cpu_count=0.5,
-                    pids_limit=32,
-                    tmpfs_mb=16,
-                    output_bytes=64 * 1024,
-                ),
+                command=command,
+                args=args,
+                limits=limits,
             )
             self.worker.start(job["id"], spec)
             with self.engine.begin() as connection:
@@ -703,6 +812,38 @@ class LabService:
                 )
             return
 
+        notebook_output_json: str | None = None
+        executed_notebook = job_path / "executed.ipynb"
+        if executed_notebook.is_file():
+            try:
+                notebook_output = sanitize_executed_notebook(executed_notebook.read_bytes())
+                notebook_output_json = json.dumps(
+                    notebook_output,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+            except (OSError, NotebookRejected):
+                with self.engine.begin() as connection:
+                    connection.execute(
+                        text(
+                            """
+                            UPDATE test_runs
+                            SET status = 'failed', error_code = 'NOTEBOOK_OUTPUT_INVALID',
+                                finished_at = :now
+                            WHERE id = :id
+                            """
+                        ),
+                        {"id": run_id, "now": now_utc()},
+                    )
+                    connection.execute(
+                        text(
+                            "UPDATE lab_workspaces SET status = 'needs_attention', "
+                            "updated_at = :now WHERE id = :id"
+                        ),
+                        {"id": workspace_id, "now": now_utc()},
+                    )
+                return
+
         passed = score == max_score
         summary = {
             "message": "全部用例通过。" if passed else "仍有用例需要修正。",
@@ -729,7 +870,8 @@ class LabService:
                     """
                     UPDATE test_runs
                     SET status = 'completed', score = :score, max_score = :max_score,
-                        public_summary_json = :summary, finished_at = :now
+                        public_summary_json = :summary,
+                        notebook_output_json = :notebook_output_json, finished_at = :now
                     WHERE id = :id
                     """
                 ),
@@ -738,6 +880,7 @@ class LabService:
                     "score": score,
                     "max_score": max_score,
                     "summary": json.dumps(summary, ensure_ascii=False, separators=(",", ":")),
+                    "notebook_output_json": notebook_output_json,
                     "now": now_utc(),
                 },
             )
@@ -748,10 +891,18 @@ class LabService:
                 {"id": workspace_id, "now": now_utc()},
             )
             run = connection.execute(
-                text("SELECT kind, reflection FROM test_runs WHERE id = :id"),
+                text(
+                    """
+                    SELECT r.kind, r.reflection, r.runner_image_digest, d.runner_type
+                    FROM test_runs r
+                    JOIN lab_workspaces w ON w.id = r.workspace_id
+                    JOIN lab_definitions d ON d.id = w.lab_definition_id
+                    WHERE r.id = :id
+                    """
+                ),
                 {"id": run_id},
             ).first()
-            if passed and run and run.kind == "test":
+            if passed and run and run.kind == "test" and run.runner_type == "python_project":
                 connection.execute(
                     text(
                         """
@@ -779,6 +930,34 @@ class LabService:
                                 "score": score,
                                 "max_score": max_score,
                                 "reflection_recorded": bool(run.reflection),
+                                "runner_image_digest": run.runner_image_digest,
+                            },
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        ),
+                        "created_at": now_utc(),
+                    },
+                )
+            elif passed and run and run.kind == "test" and run.runner_type == "notebook":
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO mastery_evidence
+                        (id, course_id, task_id, evidence_type, payload_json, created_at)
+                        VALUES (:id, 'cs-local-starter', NULL, 'notebook_execution',
+                                :payload_json, :created_at)
+                        """
+                    ),
+                    {
+                        "id": str(uuid.uuid4()),
+                        "payload_json": json.dumps(
+                            {
+                                "test_run_id": run_id,
+                                "score": score,
+                                "max_score": max_score,
+                                "reflection_recorded": bool(run.reflection),
+                                "runner_image_digest": run.runner_image_digest,
+                                "public_output_sanitized": notebook_output_json is not None,
                             },
                             ensure_ascii=False,
                             separators=(",", ":"),
@@ -822,6 +1001,26 @@ class LabService:
                 {"run_id": run_id},
             ).all()
         return [public_row(row) for row in rows]
+
+    def notebook_output(self, run_id: str) -> dict[str, Any]:
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    """
+                    SELECT d.runner_type, r.status, r.notebook_output_json
+                    FROM test_runs r
+                    JOIN lab_workspaces w ON w.id = r.workspace_id
+                    JOIN lab_definitions d ON d.id = w.lab_definition_id
+                    WHERE r.id = :id
+                    """
+                ),
+                {"id": run_id},
+            ).first()
+        if not row:
+            raise LabNotFound("测试运行不存在。")
+        if row.runner_type != "notebook" or row.status != "completed" or not row.notebook_output_json:
+            raise LabConflict("Notebook 公开输出尚不可用。")
+        return json.loads(row.notebook_output_json)
 
     def owns_job(self, job_id: str) -> bool:
         with self.engine.connect() as connection:

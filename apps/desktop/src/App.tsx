@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   authorizeCoursePackage,
+  applyRecoveryCase,
   cancelJob,
   approveTransferPreview,
   completeReview,
   completeSession,
   createBackup,
+  createRecoveryCase,
   createLabWorkspace,
   createNote,
   createProbeJob,
   createTutorPreview,
   createWorkspaceSnapshot,
   deleteProviderSecret,
+  diagnoseRecoveryCase,
   enrollCourse,
   getCourses,
   getAutostart,
@@ -21,6 +24,8 @@ import {
   getJob,
   getLabDefinitions,
   getLabWorkspace,
+  getLearningReportMarkdown,
+  getNotebookOutput,
   getNotes,
   getProfile,
   getRecoveryStatus,
@@ -32,10 +37,12 @@ import {
   getToday,
   getWorkspaceSnapshots,
   importCoursePackage,
+  generateLearningReport,
   openWorkspaceEditor,
   pickCoursePackage,
   pickUserDocument,
   prepareProviderLease,
+  recordRecoveryCause,
   requestTutorHint,
   saveSession,
   setAutostart,
@@ -55,11 +62,16 @@ import {
   type Job,
   type LabDefinition,
   type LabWorkspace,
+  type LearningReport,
   type LearningSession,
+  type NotebookOutput,
   type OpaqueFileHandle,
   type Profile,
   type QuickNote,
   type RecoveryStatus,
+  type RecoveryAction,
+  type RecoveryCase,
+  type RecoveryCause,
   type ReviewTask,
   type SystemStatus,
   type TestRun,
@@ -80,12 +92,30 @@ const TERMINAL_JOB_STATUSES = new Set([
   "cleanup_required",
 ]);
 
+const REPORT_METRIC_LABELS: Record<string, string> = {
+  completed_sessions: "已完成会话",
+  completed_tasks: "已完成任务",
+  pending_tasks: "待完成任务",
+  completed_reviews: "已完成复测",
+  pending_reviews: "待完成复测",
+  mastery_evidence: "掌握证据",
+  completed_lab_runs: "已完成实验",
+};
+
+const RECOVERY_ACTION_LABELS: Record<RecoveryAction, string> = {
+  resume_session: "恢复原会话",
+  review_first: "先完成复测",
+  reduce_load: "降低负荷",
+  fix_environment: "先修复环境",
+};
+
 const TABS = [
   ["today", "今日学习"],
   ["courses", "课程"],
   ["labs", "实验"],
   ["reviews", "复习"],
   ["records", "记录"],
+  ["reports", "报告"],
   ["settings", "设置"],
   ["diagnostics", "诊断"],
 ] as const;
@@ -113,6 +143,9 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [today, setToday] = useState<TodayPlan | null>(null);
   const [recoveryStatus, setRecoveryStatus] = useState<RecoveryStatus | null>(null);
+  const [recoveryCase, setRecoveryCase] = useState<RecoveryCase | null>(null);
+  const [recoveryCause, setRecoveryCause] = useState<RecoveryCause>("knowledge");
+  const [recoveryNote, setRecoveryNote] = useState("");
   const [courses, setCourses] = useState<Course[]>([]);
   const [packageRecords, setPackageRecords] = useState<CoursePackageRecord[]>([]);
   const [notes, setNotes] = useState<QuickNote[]>([]);
@@ -120,12 +153,16 @@ export default function App() {
   const [backups, setBackups] = useState<Backup[]>([]);
   const [dataInventory, setDataInventory] = useState<DataInventory | null>(null);
   const [labDefinitions, setLabDefinitions] = useState<LabDefinition[]>([]);
+  const [selectedLabDefinitionId, setSelectedLabDefinitionId] = useState("");
   const [labWorkspace, setLabWorkspace] = useState<LabWorkspace | null>(null);
   const [snapshots, setSnapshots] = useState<WorkspaceSnapshot[]>([]);
   const [selectedSnapshotId, setSelectedSnapshotId] = useState("");
   const [labReflection, setLabReflection] = useState("");
   const [testRun, setTestRun] = useState<TestRun | null>(null);
   const [testCases, setTestCases] = useState<TestRunCase[]>([]);
+  const [notebookOutput, setNotebookOutput] = useState<NotebookOutput | null>(null);
+  const [learningReport, setLearningReport] = useState<LearningReport | null>(null);
+  const [learningReportMarkdown, setLearningReportMarkdown] = useState("");
   const [tutorAnalysis, setTutorAnalysis] = useState({
     expected: "",
     actual: "",
@@ -168,6 +205,7 @@ export default function App() {
     setNotes(noteResult.items);
     setReviews(reviewResult.items);
     setLabDefinitions(labResult.items);
+    setSelectedLabDefinitionId((current) => current || labResult.items[0]?.id || "");
     setBackups(backupResult.items);
     setDataInventory(inventory);
     setAutostartState(autostartEnabled);
@@ -208,8 +246,15 @@ export default function App() {
   }, [job]);
 
   useEffect(() => {
-    const workspaceId = labDefinitions[0]?.workspace_id;
-    if (!workspaceId || labWorkspace?.id === workspaceId) return;
+    const definition = labDefinitions.find((item) => item.id === selectedLabDefinitionId);
+    const workspaceId = definition?.workspace_id;
+    if (!workspaceId) {
+      setLabWorkspace(null);
+      setSnapshots([]);
+      setSelectedSnapshotId("");
+      return;
+    }
+    if (labWorkspace?.id === workspaceId) return;
     void Promise.all([getLabWorkspace(workspaceId), getWorkspaceSnapshots(workspaceId)])
       .then(([workspace, snapshotResult]) => {
         setLabWorkspace(workspace);
@@ -219,7 +264,7 @@ export default function App() {
       .catch((error) => {
         setMessage(error instanceof Error ? error.message : "实验工作区加载失败");
       });
-  }, [labDefinitions, labWorkspace?.id]);
+  }, [labDefinitions, labWorkspace?.id, selectedLabDefinitionId]);
 
   useEffect(() => {
     if (!testRun || TERMINAL_JOB_STATUSES.has(testRun.status)) return;
@@ -230,6 +275,9 @@ export default function App() {
         if (TERMINAL_JOB_STATUSES.has(nextRun.status)) {
           setTestCases((await getTestRunCases(nextRun.id)).items);
           if (nextRun.status === "completed") {
+            if (labWorkspace?.runner_type === "notebook") {
+              setNotebookOutput(await getNotebookOutput(nextRun.id));
+            }
             setMessage(nextRun.summary.message ?? "实验运行已完成");
           }
         }
@@ -238,7 +286,7 @@ export default function App() {
       }
     }, 300);
     return () => window.clearInterval(timer);
-  }, [testRun?.id, testRun?.status]);
+  }, [labWorkspace?.runner_type, testRun?.id, testRun?.status]);
 
   async function runAction(action: () => Promise<void>) {
     setBusy(true);
@@ -302,6 +350,56 @@ export default function App() {
       setQuickNote("");
       setNotes((await getNotes()).items);
       setMessage("问题已记录到本机");
+    });
+  }
+
+  async function startRecoveryDiagnosis() {
+    await runAction(async () => {
+      const next = await createRecoveryCase();
+      setRecoveryCase(next);
+      setMessage("恢复案例已建立；请记录最接近的中断原因");
+    });
+  }
+
+  async function saveRecoveryCause() {
+    if (!recoveryCase) return;
+    await runAction(async () => {
+      const next = await recordRecoveryCause(
+        recoveryCase.id,
+        recoveryCause,
+        recoveryNote,
+      );
+      setRecoveryCase(next);
+      setMessage("中断原因已保存在本机；现在可以运行确定性诊断");
+    });
+  }
+
+  async function diagnoseRecovery() {
+    if (!recoveryCase) return;
+    await runAction(async () => {
+      const next = await diagnoseRecoveryCase(recoveryCase.id);
+      setRecoveryCase(next);
+      setMessage("恢复诊断已完成；不会生成机械任务债务");
+    });
+  }
+
+  async function applyRecovery(action: RecoveryAction) {
+    if (!recoveryCase) return;
+    await runAction(async () => {
+      const next = await applyRecoveryCase(recoveryCase.id, action);
+      setRecoveryCase(next);
+      await refreshProduct();
+      setMessage("恢复动作已应用，原学习证据和会话现场保持不变");
+    });
+  }
+
+  async function createLocalReport(reportType: "progress" | "recovery") {
+    await runAction(async () => {
+      const report = await generateLearningReport(reportType);
+      const markdown = await getLearningReportMarkdown(report);
+      setLearningReport(report);
+      setLearningReportMarkdown(markdown);
+      setMessage("本地学习报告已生成；未包含作答、笔记、代码或路径正文");
     });
   }
 
@@ -369,7 +467,7 @@ export default function App() {
   }
 
   async function prepareLabWorkspace() {
-    const definition = labDefinitions[0];
+    const definition = labDefinitions.find((item) => item.id === selectedLabDefinitionId);
     if (!definition) return;
     await runAction(async () => {
       const workspace = await createLabWorkspace(definition.id);
@@ -377,6 +475,7 @@ export default function App() {
       setLabWorkspace(workspace);
       setSnapshots(snapshotResult.items);
       setSelectedSnapshotId(snapshotResult.items[0]?.id ?? "");
+      setNotebookOutput(null);
       setMessage("实验工作区已创建，绝对路径只由桌面核心持有");
       await refreshProduct();
     });
@@ -404,6 +503,7 @@ export default function App() {
       );
       setTestRun(run);
       setTestCases([]);
+      setNotebookOutput(null);
       setTutorPreview(null);
       setTutorRequest(null);
       setMessage(kind === "test" ? "正式测试已在受限容器中启动" : "公开测试已在受限容器中启动");
@@ -542,6 +642,9 @@ export default function App() {
 
   const pendingReviews = reviews.filter((review) => review.status === "pending");
   const coreState = health?.status ?? "unknown";
+  const selectedLabDefinition = labDefinitions.find(
+    (definition) => definition.id === selectedLabDefinitionId,
+  ) ?? null;
 
   return (
     <div className="product-shell">
@@ -607,6 +710,61 @@ export default function App() {
                     <span>{recoveryStatus.causes.join(" · ")}</span>
                     <span>{recoveryStatus.due_review_count} 项到期复测</span>
                   </div>
+                  {!recoveryCase ? (
+                    <button
+                      className="button secondary"
+                      disabled={busy}
+                      onClick={() => void startRecoveryDiagnosis()}
+                    >
+                      开始恢复诊断
+                    </button>
+                  ) : recoveryCase.status === "open" ? (
+                    <>
+                      <label>
+                        最接近的中断原因
+                        <select
+                          value={recoveryCause}
+                          onChange={(event) => setRecoveryCause(event.target.value as RecoveryCause)}
+                        >
+                          <option value="knowledge">知识连接不稳</option>
+                          <option value="schedule">时间安排变化</option>
+                          <option value="environment">开发环境问题</option>
+                          <option value="health">健康或精力</option>
+                          <option value="unknown">暂时不确定</option>
+                        </select>
+                      </label>
+                      <textarea
+                        value={recoveryNote}
+                        onChange={(event) => setRecoveryNote(event.target.value)}
+                        placeholder="可选：只记录事实，不做自我评价"
+                      />
+                      <button className="button secondary" disabled={busy} onClick={() => void saveRecoveryCause()}>
+                        保存原因
+                      </button>
+                    </>
+                  ) : recoveryCase.status === "cause_recorded" ? (
+                    <button className="button secondary" disabled={busy} onClick={() => void diagnoseRecovery()}>
+                      运行本地诊断
+                    </button>
+                  ) : recoveryCase.status === "diagnosed" ? (
+                    <>
+                      <p>{recoveryCase.diagnostic?.explanation}</p>
+                      <div className="action-row">
+                        {recoveryCase.diagnostic?.recommended_actions.map((action) => (
+                          <button
+                            className="button secondary"
+                            disabled={busy}
+                            key={action}
+                            onClick={() => void applyRecovery(action)}
+                          >
+                            {RECOVERY_ACTION_LABELS[action]}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <span className="state-pill">已应用：{recoveryCase.applied_action}</span>
+                  )}
                 </>
               ) : (
                 <>
@@ -732,13 +890,43 @@ export default function App() {
             ) : (
               <>
                 <article className="lab-brief">
-                  <p className="eyebrow">PYTHON PROJECT · RESTRICTED RUNNER</p>
-                  <h2>{labDefinitions[0].title}</h2>
-                  <p>{labDefinitions[0].summary}</p>
+                  <p className="eyebrow">
+                    {selectedLabDefinition?.runner_type === "notebook"
+                      ? "NOTEBOOK · RESTRICTED RUNNER"
+                      : "PYTHON PROJECT · RESTRICTED RUNNER"}
+                  </p>
+                  <label>
+                    实验
+                    <select
+                      value={selectedLabDefinitionId}
+                      onChange={(event) => {
+                        setSelectedLabDefinitionId(event.target.value);
+                        setLabWorkspace(null);
+                        setTestRun(null);
+                        setTestCases([]);
+                        setNotebookOutput(null);
+                      }}
+                    >
+                      {labDefinitions.map((definition) => (
+                        <option key={definition.id} value={definition.id}>
+                          {definition.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <h2>{selectedLabDefinition?.title}</h2>
+                  <p>{selectedLabDefinition?.summary}</p>
                   <ol>
-                    <li>创建核心托管工作区，并在 VS Code 中完成 `solution.py`。</li>
+                    <li>
+                      创建核心托管工作区，并在 VS Code 中完成
+                      {selectedLabDefinition?.runner_type === "notebook" ? " analysis.ipynb。" : " solution.py。"}
+                    </li>
                     <li>每次评分前创建不可变快照；评分只读取该快照的副本。</li>
-                    <li>先运行公开用例，再写下判断并提交包含隐藏用例的正式测试。</li>
+                    <li>
+                      {selectedLabDefinition?.runner_type === "notebook"
+                        ? "旧输出会被清除；全新 kernel 从第一格执行，主动内容不会进入页面。"
+                        : "先运行公开用例，再写下判断并提交包含隐藏用例的正式测试。"}
+                    </li>
                   </ol>
                   {!labWorkspace ? (
                     <button className="button primary" disabled={busy} onClick={() => void prepareLabWorkspace()}>
@@ -841,6 +1029,21 @@ export default function App() {
                           </ul>
                         ) : null}
                       </div>
+                    ) : null}
+                    {notebookOutput ? (
+                      <section className="tutor-response">
+                        <p className="eyebrow">SANITIZED NOTEBOOK OUTPUT</p>
+                        <h2>Notebook 纯文本输出</h2>
+                        {notebookOutput.cells.flatMap((cell) => cell.outputs).map((output, index) => (
+                          <pre key={`${output.text}-${index}`}>{output.text}</pre>
+                        ))}
+                        <p>
+                          已阻断：
+                          {notebookOutput.blocked_mime_types.length > 0
+                            ? notebookOutput.blocked_mime_types.join("、")
+                            : "无"}
+                        </p>
+                      </section>
                     ) : null}
                     {testRun?.status === "completed"
                       && testRun.score !== null
@@ -957,6 +1160,48 @@ export default function App() {
                 <time>{new Date(note.created_at).toLocaleString()}</time>
               </article>
             ))}
+          </section>
+        ) : null}
+
+        {tab === "reports" ? (
+          <section className="card-list">
+            <article className="list-card">
+              <div>
+                <p className="eyebrow">LOCAL REPORT</p>
+                <h2>生成本地学习报告</h2>
+                <p>报告只聚合证据计数，不包含作答、笔记、代码、路径或隐藏测试正文。</p>
+              </div>
+              <div className="course-action">
+                <button
+                  className="button secondary"
+                  disabled={busy}
+                  onClick={() => void createLocalReport("progress")}
+                >
+                  生成进度报告
+                </button>
+                <button
+                  className="button secondary"
+                  disabled={busy}
+                  onClick={() => void createLocalReport("recovery")}
+                >
+                  生成恢复报告
+                </button>
+              </div>
+            </article>
+            {learningReport ? (
+              <article className="focus-card">
+                <p className="eyebrow">
+                  {learningReport.report_type} · {learningReport.snapshot_hash.slice(0, 12)}
+                </p>
+                <h2>不可变证据快照</h2>
+                <div className="metric-row">
+                  {Object.entries(learningReport.content.metrics).map(([key, value]) => (
+                    <span key={key}>{REPORT_METRIC_LABELS[key] ?? key}：{value}</span>
+                  ))}
+                </div>
+                <pre>{learningReportMarkdown}</pre>
+              </article>
+            ) : null}
           </section>
         ) : null}
 

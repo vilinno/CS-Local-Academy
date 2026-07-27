@@ -8,8 +8,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 1024px; min-height: 100vh; background: #f4f6f1; }
-button, input, textarea { font: inherit; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #8dab4c; outline-offset: 2px; }
+button, input, textarea, select { font: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #8dab4c; outline-offset: 2px; }
 button:disabled { cursor: not-allowed; opacity: 0.55; }
 h1, h2, p { margin-top: 0; }
 h2 { margin-bottom: 10px; font-size: 25px; letter-spacing: -0.035em; }
@@ -68,7 +68,7 @@ textarea { resize: vertical; }
 .focus-card { min-height: 390px; padding: 42px; background: linear-gradient(135deg, #ffffff 0%, #eef4e5 100%); }
 .focus-card h2 { max-width: 680px; font-size: 42px; line-height: 1.08; letter-spacing: -0.055em; }
 .focus-card > p:not(.eyebrow) { max-width: 650px; color: #66736b; font-size: 16px; line-height: 1.65; }
-.metric-row { display: flex; gap: 10px; margin: 28px 0; }
+.metric-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0; }
 .metric-row span, .state-pill { padding: 7px 10px; border-radius: 999px; color: #4f5d54; background: #e7ede5; font-size: 12px; }
 .side-card { padding: 32px; }
 .side-card textarea, .review-card textarea, .session-editor {
@@ -80,6 +80,8 @@ textarea { resize: vertical; }
   line-height: 1.55;
 }
 .side-card textarea { min-height: 180px; margin: 16px 0; }
+.side-card label, .lab-brief label { display: grid; gap: 8px; margin-top: 16px; color: #536158; font-size: 13px; }
+.side-card select, .lab-brief select { width: 100%; border: 1px solid #cbd5cd; padding: 11px 12px; color: #182533; background: #fbfcfa; }
 
 .button { border: 0; padding: 12px 17px; cursor: pointer; font-size: 13px; font-weight: 750; }
 .button.primary { color: #d8f66d; background: #182533; }
@@ -146,6 +148,7 @@ textarea { resize: vertical; }
 .tutor-response ul { display: grid; gap: 9px; padding-left: 20px; color: #38473d; line-height: 1.55; }
 .tutor-response > strong { display: block; margin-top: 16px; color: #182533; }
 .tutor-response > p:last-child { margin: 10px 0 0; color: #78857c; font-size: 11px; }
+.tutor-response pre, .focus-card pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #38473d; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
 
 .settings-card { display: grid; gap: 17px; max-width: 680px; margin-top: 26px; padding: 34px; }
 .settings-card label { display: grid; gap: 7px; color: #536158; font-size: 13px; }

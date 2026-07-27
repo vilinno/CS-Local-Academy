@@ -65,6 +65,19 @@ export interface QuickNoteRequest {
   session_id?: string | null;
 }
 
+export interface RecoveryApplyRequest {
+  action: string;
+}
+
+export interface RecoveryCauseRequest {
+  cause: string;
+  note?: string | null;
+}
+
+export interface ReportGenerationRequest {
+  report_type?: string;
+}
+
 export interface RestoreValidationRequest {
   backup_id: string;
 }
@@ -152,9 +165,18 @@ export type ApiPath =
   | "/api/v1/lab-workspaces/{workspace_id}/snapshots"
   | "/api/v1/lab-workspaces/{workspace_id}/test-run-jobs"
   | "/api/v1/lab-workspaces/{workspace_id}/tutor-previews"
+  | "/api/v1/mastery"
   | "/api/v1/privacy/data-inventory"
   | "/api/v1/quick-notes"
+  | "/api/v1/recovery-cases"
+  | "/api/v1/recovery-cases/{case_id}"
+  | "/api/v1/recovery-cases/{case_id}/apply"
+  | "/api/v1/recovery-cases/{case_id}/cause"
+  | "/api/v1/recovery-cases/{case_id}/diagnostic-jobs"
   | "/api/v1/recovery/status"
+  | "/api/v1/report-generation-jobs"
+  | "/api/v1/reports/{report_id}"
+  | "/api/v1/reports/{report_id}/markdown"
   | "/api/v1/restore-validation-jobs"
   | "/api/v1/reviews/today"
   | "/api/v1/reviews/{review_id}/complete"
@@ -168,6 +190,7 @@ export type ApiPath =
   | "/api/v1/system/status"
   | "/api/v1/test-runs/{test_run_id}"
   | "/api/v1/test-runs/{test_run_id}/cases"
+  | "/api/v1/test-runs/{test_run_id}/notebook-output"
   | "/api/v1/today/brief"
   | "/api/v1/transfer-previews"
   | "/api/v1/transfer-previews/{preview_id}"

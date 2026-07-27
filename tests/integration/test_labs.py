@@ -19,15 +19,21 @@ def ui_headers(tokens, *, idempotency_key: str | None = None):
 
 
 class CompletingWorker:
-    def __init__(self, store, result: dict):
+    def __init__(self, store, result: dict, executed_notebook: dict | None = None):
         self.store = store
         self.result = result
+        self.executed_notebook = executed_notebook
 
     def start(self, job_id, spec):
         Path(spec.workspace, "result.json").write_text(
             json.dumps(self.result, ensure_ascii=False),
             encoding="utf-8",
         )
+        if self.executed_notebook is not None:
+            Path(spec.workspace, "executed.ipynb").write_text(
+                json.dumps(self.executed_notebook, ensure_ascii=False),
+                encoding="utf-8",
+            )
         self.store.update_job(
             job_id,
             status="completed",
@@ -240,3 +246,113 @@ def test_invalid_result_bundle_fails_closed(client, app, tokens):
     ).json()
     assert run["status"] == "failed"
     assert run["error_code"] == "RESULT_BUNDLE_INVALID"
+
+
+def test_notebook_workspace_snapshot_and_public_output_are_sanitized(
+    client,
+    app,
+    tokens,
+    monkeypatch,
+):
+    workspace = client.post(
+        "/api/v1/lab-definitions/cs106a-u3-notebook-basics/workspaces",
+        headers=ui_headers(tokens),
+    ).json()
+    assert workspace["runner_type"] == "notebook"
+    assert workspace["editable_files"] == ["analysis.ipynb"]
+    service = app.state.runtime.labs
+    workspace_path = service.resolve_workspace_path(workspace["id"])
+    notebook_path = workspace_path / "analysis.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    notebook["cells"][1]["execution_count"] = 7
+    notebook["cells"][1]["outputs"] = [
+        {
+            "output_type": "display_data",
+            "data": {"text/html": "<script>alert(1)</script>"},
+            "metadata": {},
+        }
+    ]
+    notebook_path.write_text(json.dumps(notebook), encoding="utf-8")
+    snapshot = client.post(
+        f"/api/v1/lab-workspaces/{workspace['id']}/snapshots",
+        headers=ui_headers(tokens),
+    ).json()
+    snapshot_document = json.loads(
+        (service.snapshots_dir / snapshot["id"] / "analysis.ipynb").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert snapshot_document["cells"][1]["outputs"] == []
+    assert snapshot_document["cells"][1]["execution_count"] is None
+
+    executed = json.loads(json.dumps(snapshot_document))
+    executed["cells"][1]["execution_count"] = 1
+    executed["cells"][1]["outputs"] = [
+        {
+            "output_type": "display_data",
+            "data": {
+                "text/plain": "[1, 4, 9, 16]",
+                "text/html": "<script>alert(2)</script>",
+                "application/javascript": "alert(3)",
+                "image/svg+xml": "<svg onload='alert(4)'/>",
+            },
+            "metadata": {},
+        }
+    ]
+    service.worker = CompletingWorker(
+        service.store,
+        {
+            "score": 1,
+            "max_score": 1,
+            "summary": "untrusted",
+            "cases": [
+                {
+                    "public_id": "notebook-execution",
+                    "visibility": "public",
+                    "status": "passed",
+                    "points": 1,
+                    "max_points": 1,
+                    "message": "全部 cell 已执行。",
+                }
+            ],
+        },
+        executed,
+    )
+    service._notebook_image_digest = "sha256:" + "b" * 64
+    monkeypatch.setattr("academy_core.labs.docker_available", lambda: True)
+    started = client.post(
+        f"/api/v1/lab-workspaces/{workspace['id']}/test-run-jobs",
+        headers=ui_headers(tokens, idempotency_key="notebook-run-once"),
+        json={
+            "snapshot_id": snapshot["id"],
+            "reflection": "先检查从头执行，再检查公开输出清洗。",
+        },
+    )
+    assert started.status_code == 200
+    run = wait_for_run(client, tokens, started.json()["id"])
+    assert run["status"] == "completed"
+    public_output = client.get(
+        f"/api/v1/test-runs/{run['id']}/notebook-output",
+        headers=ui_headers(tokens),
+    ).json()
+    assert public_output["cells"][1]["outputs"] == [
+        {"mime_type": "text/plain", "text": "[1, 4, 9, 16]"}
+    ]
+    serialized = json.dumps(public_output)
+    assert "<script>" not in serialized
+    assert "alert(" not in serialized
+    assert "image/svg+xml" in public_output["blocked_mime_types"]
+    with service.engine.connect() as connection:
+        notebook_evidence = connection.execute(
+            text(
+                "SELECT payload_json FROM mastery_evidence "
+                "WHERE evidence_type = 'notebook_execution'"
+            )
+        ).scalar_one()
+        starter_lab_status = connection.execute(
+            text("SELECT status FROM learning_tasks WHERE id = 'starter-lab'")
+        ).scalar_one()
+    evidence_payload = json.loads(notebook_evidence)
+    assert evidence_payload["public_output_sanitized"] is True
+    assert evidence_payload["runner_image_digest"] == "sha256:" + "b" * 64
+    assert starter_lab_status == "pending"

@@ -222,6 +222,7 @@ POST /study-sessions/{id}/stages/{stage_key}/start
 POST /study-sessions/{id}/stages/{stage_key}/complete
 GET  /recovery/status
 POST /recovery-cases
+GET  /recovery-cases/{id}
 POST /recovery-cases/{id}/cause
 POST /recovery-cases/{id}/diagnostic-jobs
 POST /recovery-cases/{id}/apply
@@ -263,9 +264,12 @@ POST /lab-workspaces/{workspace_id}/run-jobs
 POST /lab-workspaces/{workspace_id}/test-run-jobs
 GET  /test-runs/{test_run_id}
 GET  /test-runs/{test_run_id}/cases
+GET  /test-runs/{test_run_id}/notebook-output
 ```
 
 统一使用 `/lab-workspaces/{workspace_id}/test-run-jobs`，删除旧 `/labs/{workspace_id}/test-runs`。运行必须绑定不可变 snapshot。隐藏 case 只返回匿名公开消息，绝不返回输入、期望输出、路径或私有 evidence。
+
+Notebook 公开输出接口仅在运行成功且结果通过二次清洗后可用。响应只含 cell 序号、执行序号、纯文本输出、被阻断 MIME 类型和截断标志；不返回 cell 源码、HTML、JavaScript、SVG、widget、异常堆栈或本地路径。
 
 打开 VS Code：WebView 调用 `open_workspace_editor(workspace_id)` Tauri Command；普通 UI API 不返回可执行文件或路径。Tauri Core 只接受 Core Token 的 `editor-intent`，并对返回路径再次执行应用数据根目录和工作区 ID 校验。
 

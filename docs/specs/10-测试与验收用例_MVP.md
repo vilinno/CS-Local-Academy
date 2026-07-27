@@ -78,6 +78,14 @@
 - 环境故障不产生负向 mastery evidence；
 - quick note、教材索引、学习笔记均保持本地。
 
+当前自动化增加：
+
+- `RECOVERY-01`：无中断时拒绝创建案例；活动会话中断时绑定原 session；
+- `RECOVERY-02`：原因记录后才能诊断，只允许诊断结果列出的动作；
+- `RECOVERY-03`：应用恢复动作不增加 pending task，不重复完成原 session；
+- `REPORT-01`：同幂等键同请求返回同一不可变报告，不同请求返回冲突；
+- `REPORT-02`：报告只含聚合计数，隐私清单明确排除作答、笔记、代码、路径和隐藏测试。
+
 ## 8. 实验与评分
 
 - 测试始终绑定不可变 snapshot；测试期间编辑工作区不改变结果；
@@ -87,6 +95,8 @@
 - Worker 崩溃后 Job 为 interrupted，启动对账清理残留；
 - Notebook 清除旧输出，从头执行，HTML/JS 不执行；
 - Docker 不可用时实验阻塞但非实验任务继续。
+
+Notebook 自动化还必须断言 SVG、widget 和未知主动 MIME 不进入公开响应；普通 API 不返回 cell 源码或异常堆栈。
 
 ## 9. AI 与隐私
 
@@ -157,6 +167,23 @@ powershell -ExecutionPolicy Bypass -File scripts\windows_candidate.ps1
 ```
 
 该脚本只证明工程发布链，不会把四周真实使用 Gate 标记为通过。Sidecar 冷/热启动和工作集由 `scripts/measure_sidecar.ps1` 单独采集，暂不把一次观测值写成冻结阈值。
+
+### E2E-LOCAL-06 Notebook、恢复、报告与跨版本迁移
+
+创建 Notebook 工作区 → 注入旧 HTML 输出 → snapshot 清除旧输出 → 使用专用镜像和全新 kernel 从第一格执行 → 普通 API 仅保留纯文本并阻断 HTML/JavaScript/SVG → 中断学习会话 → 建立恢复案例 → 记录原因 → 确定性诊断 → 应用允许动作且不创建任务债务 → 生成本地聚合报告并验证幂等与隐私清单。
+
+Windows 发布验证使用两个不同 SHA-256 的安装包：旧包启动到 `0005_course_package_lifecycle` → 同目录覆盖安装新包 → 新包启动迁移到 `0006_notebook_recovery_reports` → `integrity_check`、`foreign_key_check`、核心 profile 计数和外部数据标记保持 → 卸载不删除外部数据目录。
+
+自动化入口：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\prepare-notebook-runner.ps1
+python scripts\docker_notebook_m6_harness.py
+powershell -ExecutionPolicy Bypass -File scripts\windows_cross_version_upgrade.ps1 `
+  -PreviousInstaller <0005安装包> -CurrentInstaller <0006安装包>
+```
+
+该场景证明工程与确定性恢复切片，不替代 Candidate 的一次真实中断恢复和四周使用证据。
 
 ### E2E-01 首次试学
 

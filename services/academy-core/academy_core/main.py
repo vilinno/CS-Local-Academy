@@ -16,13 +16,18 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from .auth import bearer_token, request_origin_allowed, token_matches
 from .backups import BackupRejected, BackupService
 from .config import Settings
+from .continuity import (
+    ContinuityConflict,
+    ContinuityNotFound,
+    LearningContinuityService,
+)
 from .course_packages import CoursePackageImportService
 from .database import DatabaseInfo, initialize_database
 from .errors import error_response
@@ -124,6 +129,23 @@ class ReviewCompleteRequest(BaseModel):
     answer: str = Field(min_length=3, max_length=4000)
 
 
+class RecoveryCauseRequest(BaseModel):
+    cause: str = Field(
+        pattern="^(schedule|environment|knowledge|health|unknown)$"
+    )
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class RecoveryApplyRequest(BaseModel):
+    action: str = Field(
+        pattern="^(resume_session|review_first|reduce_load|fix_environment)$"
+    )
+
+
+class ReportGenerationRequest(BaseModel):
+    report_type: str = Field(default="progress", pattern="^(progress|recovery)$")
+
+
 class LabRunRequest(BaseModel):
     snapshot_id: str = Field(min_length=36, max_length=36)
     reflection: str | None = Field(default=None, max_length=4000)
@@ -156,6 +178,7 @@ class Runtime:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         self.engine, self.db_info = initialize_database(settings.data_dir / "academy.db")
         self.learning = LearningService(self.engine)
+        self.continuity = LearningContinuityService(self.engine, self.learning)
         packaged_root = getattr(sys, "_MEIPASS", None)
         schema_path = (
             Path(packaged_root) / "course-schema" / "schema" / "1.0" / "course.schema.json"
@@ -662,6 +685,79 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def get_recovery_status(request: Request):
         return require_runtime(request).learning.recovery_status()
 
+    @app.post("/api/v1/recovery-cases")
+    async def create_recovery_case(request: Request):
+        try:
+            return require_runtime(request).continuity.create_recovery_case()
+        except ContinuityConflict as exc:
+            return error_response(request, "RECOVERY_NOT_REQUIRED", str(exc), status_code=409)
+
+    @app.get("/api/v1/recovery-cases/{case_id}")
+    async def get_recovery_case(request: Request, case_id: str):
+        try:
+            return require_runtime(request).continuity.recovery_case(case_id)
+        except ContinuityNotFound:
+            return error_response(
+                request,
+                "RECOVERY_CASE_NOT_FOUND",
+                "恢复案例不存在。",
+                status_code=404,
+            )
+
+    @app.post("/api/v1/recovery-cases/{case_id}/cause")
+    async def record_recovery_cause(
+        request: Request,
+        case_id: str,
+        payload: RecoveryCauseRequest,
+    ):
+        try:
+            return require_runtime(request).continuity.record_cause(
+                case_id,
+                payload.cause,
+                payload.note,
+            )
+        except ContinuityNotFound:
+            return error_response(
+                request,
+                "RECOVERY_CASE_NOT_FOUND",
+                "恢复案例不存在。",
+                status_code=404,
+            )
+        except ContinuityConflict as exc:
+            return error_response(request, "RECOVERY_CASE_CONFLICT", str(exc), status_code=409)
+
+    @app.post("/api/v1/recovery-cases/{case_id}/diagnostic-jobs")
+    async def diagnose_recovery_case(request: Request, case_id: str):
+        try:
+            return require_runtime(request).continuity.diagnose(case_id)
+        except ContinuityNotFound:
+            return error_response(
+                request,
+                "RECOVERY_CASE_NOT_FOUND",
+                "恢复案例不存在。",
+                status_code=404,
+            )
+        except ContinuityConflict as exc:
+            return error_response(request, "RECOVERY_CASE_CONFLICT", str(exc), status_code=409)
+
+    @app.post("/api/v1/recovery-cases/{case_id}/apply")
+    async def apply_recovery_case(
+        request: Request,
+        case_id: str,
+        payload: RecoveryApplyRequest,
+    ):
+        try:
+            return require_runtime(request).continuity.apply(case_id, payload.action)
+        except ContinuityNotFound:
+            return error_response(
+                request,
+                "RECOVERY_CASE_NOT_FOUND",
+                "恢复案例不存在。",
+                status_code=404,
+            )
+        except ContinuityConflict as exc:
+            return error_response(request, "RECOVERY_CASE_CONFLICT", str(exc), status_code=409)
+
     @app.post("/api/v1/study-sessions")
     async def start_session(request: Request, payload: SessionStartRequest):
         try:
@@ -993,6 +1089,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except LabNotFound:
             return error_response(request, "TEST_RUN_NOT_FOUND", "测试运行不存在。", status_code=404)
 
+    @app.get("/api/v1/test-runs/{test_run_id}/notebook-output")
+    async def get_notebook_output(request: Request, test_run_id: str):
+        try:
+            return require_runtime(request).labs.notebook_output(test_run_id)
+        except LabNotFound:
+            return error_response(request, "TEST_RUN_NOT_FOUND", "测试运行不存在。", status_code=404)
+        except LabConflict as exc:
+            return error_response(request, "NOTEBOOK_OUTPUT_UNAVAILABLE", str(exc), status_code=409)
+
     @app.get("/api/v1/settings/ai-providers")
     async def get_ai_provider_settings(request: Request):
         return require_runtime(request).tutor.provider_settings()
@@ -1050,6 +1155,44 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return require_runtime(request).backups.validate(payload.backup_id)
         except BackupRejected as exc:
             return error_response(request, "RESTORE_VALIDATION_FAILED", str(exc), status_code=409)
+
+    @app.get("/api/v1/mastery")
+    async def get_mastery(request: Request):
+        return require_runtime(request).continuity.mastery()
+
+    @app.post("/api/v1/report-generation-jobs")
+    async def generate_report(request: Request, payload: ReportGenerationRequest):
+        try:
+            return require_runtime(request).continuity.generate_report(
+                payload.report_type,
+                idempotency_key=request.headers.get("idempotency-key"),
+            )
+        except ContinuityConflict as exc:
+            code = (
+                "IDEMPOTENCY_KEY_REUSED"
+                if "幂等键" in str(exc)
+                else "REPORT_GENERATION_REJECTED"
+            )
+            return error_response(request, code, str(exc), status_code=409)
+
+    @app.get("/api/v1/reports/{report_id}")
+    async def get_report(request: Request, report_id: str):
+        try:
+            return require_runtime(request).continuity.report(report_id)
+        except ContinuityNotFound:
+            return error_response(request, "REPORT_NOT_FOUND", "学习报告不存在。", status_code=404)
+
+    @app.get("/api/v1/reports/{report_id}/markdown")
+    async def get_report_markdown(request: Request, report_id: str):
+        try:
+            markdown = require_runtime(request).continuity.report_markdown(report_id)
+        except ContinuityNotFound:
+            return error_response(request, "REPORT_NOT_FOUND", "学习报告不存在。", status_code=404)
+        return PlainTextResponse(
+            markdown,
+            media_type="text/markdown",
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/api/v1/privacy/data-inventory")
     async def privacy_data_inventory(request: Request):
