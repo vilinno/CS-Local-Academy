@@ -1,0 +1,22 @@
+units:
+  - id: "u00"
+    sequence: 0
+    kind: "core"
+    title:
+      zh-CN: "入学、学习制度与 Python 环境"
+      en: "Orientation, learning rules, and Python environment"
+    estimated_minutes: 60
+    objective_refs:
+      - "course://objective/u0-explain-learning-evidence"
+      - "course://objective/u0-run-python"
+      - "course://objective/u0-record-diagnostic"
+    lesson_refs:
+      - "course://lesson/u00-l01"
+    lab_refs:
+      - "course://lab/u00-environment-check"
+    progression_gate:
+      all_of:
+        - predicate: "all_required_tests_passed"
+          params: {}
+        - predicate: "reflection_submitted"
+          params: {}

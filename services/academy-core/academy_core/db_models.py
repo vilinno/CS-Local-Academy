@@ -52,4 +52,7 @@ class CoursePackage(Base):
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     lock_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     validation_report_json: Mapped[str] = mapped_column(Text, nullable=False)
+    trust_record_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    execution_audit_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

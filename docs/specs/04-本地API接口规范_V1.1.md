@@ -384,3 +384,20 @@ FastAPI OpenAPI 是 API 机器单一来源，生成 TypeScript 类型和客户�
 - Job 重启、取消、事件与幂等语义可测试。
 
 本版关闭 `REV-API-001` 至 `REV-API-007`。
+
+## 19. 当前课程包生命周期纵向切片
+
+2026-07-27 已实现课程包接口中的导入、读取验证结果、显式信任、执行授权和撤销信任最小闭环：
+
+- 导入严格停在 `Validated`；
+- `trust-decisions` 要求来源、许可、Dockerfile、远程输入四项均由本机项目所有者显式确认；
+- `execution-authorizations` 重新验证只读归档与 lock，并审计 digest、构建/运行断网、非 root、只读根、命令 allowlist、远程输入哈希和预注册 capability；
+- 只有 `Executable|Active` 课程包能够创建 Trial；
+- Trial 固定 package version、content hash、lock hash、grader version 和 environment digest；
+- Activate 后课程包进入 `Active`；普通 API 仍不返回课程包绝对存储路径。
+
+该切片不把静态策略审计描述为任意 Dockerfile 的完整试构建，也不替代正式课程包实验与 protected bundle 验证。
+
+## 20. 当前恢复状态切片
+
+`GET /recovery/status` 已提供只读恢复诊断摘要：检测活动会话、暂停主线和到期复测，优先返回恢复上下文或记录中断原因的下一步；它明确返回 `task_debt_created=false`，不把缺课机械转换为待办债务。前端今日页在需要恢复时展示该摘要。恢复原因持久化、诊断题和原子应用重排仍使用第 10 节后续接口完成。

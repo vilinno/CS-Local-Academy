@@ -132,20 +132,60 @@ class LearningService:
         try:
             with self.engine.begin() as connection:
                 course = connection.execute(
-                    text("SELECT id FROM courses WHERE id = :course_id"),
+                    text(
+                        """
+                        SELECT c.id, c.source_kind, p.package_version, p.lifecycle_status,
+                               p.content_hash, p.lock_hash, p.validation_report_json
+                        FROM courses c
+                        LEFT JOIN course_packages p ON p.id = c.id
+                        WHERE c.id = :course_id
+                        """
+                    ),
                     {"course_id": course_id},
                 ).first()
                 if not course:
                     raise LearningNotFound("课程不存在。")
+                package_values: dict[str, Any] = {
+                    "package_version": None,
+                    "content_hash": None,
+                    "lock_hash": None,
+                    "grader_version": None,
+                    "environment_digests_json": None,
+                }
+                if course.source_kind == "course_package":
+                    if course.lifecycle_status not in {"Executable", "Active"}:
+                        raise LearningConflict("课程包尚未获得执行授权。")
+                    report = json.loads(course.validation_report_json)
+                    package_values = {
+                        "package_version": course.package_version,
+                        "content_hash": course.content_hash,
+                        "lock_hash": course.lock_hash,
+                        "grader_version": report.get("grader_version"),
+                        "environment_digests_json": json.dumps(
+                            report.get("environment_digests", []),
+                            ensure_ascii=False,
+                            sort_keys=True,
+                        ),
+                    }
                 connection.execute(
                     text(
                         """
                         INSERT INTO enrollments
-                        (id, course_id, role, status, version, started_at, updated_at)
-                        VALUES (:id, :course_id, :role, 'trial', 1, :now, :now)
+                        (id, course_id, role, status, version, started_at, updated_at,
+                         package_version, content_hash, lock_hash, grader_version,
+                         environment_digests_json)
+                        VALUES (:id, :course_id, :role, 'trial', 1, :now, :now,
+                                :package_version, :content_hash, :lock_hash, :grader_version,
+                                :environment_digests_json)
                         """
                     ),
-                    {"id": enrollment_id, "course_id": course_id, "role": role, "now": timestamp},
+                    {
+                        "id": enrollment_id,
+                        "course_id": course_id,
+                        "role": role,
+                        "now": timestamp,
+                        **package_values,
+                    },
                 )
         except IntegrityError as exc:
             raise LearningConflict(
@@ -178,6 +218,12 @@ class LearningService:
         timestamp = now_utc()
         ended_at = timestamp if target in {"completed", "withdrawn"} else None
         with self.engine.begin() as connection:
+            enrollment = connection.execute(
+                text("SELECT course_id FROM enrollments WHERE id = :id"),
+                {"id": enrollment_id},
+            ).first()
+            if not enrollment:
+                raise LearningNotFound("选课记录不存在。")
             result = connection.execute(
                 text(
                     """
@@ -197,6 +243,17 @@ class LearningService:
             )
             if result.rowcount != 1:
                 raise LearningConflict("课程状态已变化，请刷新后重试。")
+            if action == "activate":
+                connection.execute(
+                    text(
+                        """
+                        UPDATE course_packages
+                        SET lifecycle_status = 'Active', updated_at = :now
+                        WHERE id = :course_id AND lifecycle_status = 'Executable'
+                        """
+                    ),
+                    {"course_id": enrollment.course_id, "now": timestamp},
+                )
         return self.enrollment(enrollment_id)
 
     def today(self) -> dict[str, Any]:
@@ -255,6 +312,75 @@ class LearningService:
                 else "按课程顺序推进下一项可验证任务。"
                 if task
                 else "请先在课程页选择一门主线课程。"
+            ),
+        }
+
+    def recovery_status(self) -> dict[str, Any]:
+        with self.engine.connect() as connection:
+            active_session = connection.execute(
+                text(
+                    """
+                    SELECT s.id, s.task_id, s.current_stage, s.updated_at, t.title AS task_title
+                    FROM learning_sessions s
+                    JOIN learning_tasks t ON t.id = s.task_id
+                    WHERE s.status = 'active'
+                    ORDER BY s.updated_at DESC LIMIT 1
+                    """
+                )
+            ).first()
+            primary = connection.execute(
+                text(
+                    """
+                    SELECT id, status, course_id, updated_at
+                    FROM enrollments
+                    WHERE role = 'primary' AND status IN ('trial', 'active', 'paused')
+                    ORDER BY updated_at DESC LIMIT 1
+                    """
+                )
+            ).first()
+            due_reviews = int(
+                connection.execute(
+                    text(
+                        "SELECT COUNT(*) FROM review_tasks "
+                        "WHERE status = 'pending' AND due_at <= :now"
+                    ),
+                    {"now": now_utc()},
+                ).scalar_one()
+            )
+            pending_tasks = int(
+                connection.execute(
+                    text("SELECT COUNT(*) FROM learning_tasks WHERE status = 'pending'")
+                ).scalar_one()
+            )
+
+        causes: list[str] = []
+        next_action = "continue_today_plan"
+        required = False
+        if active_session:
+            required = True
+            causes.append("interrupted_session")
+            next_action = "resume_interrupted_session"
+        if primary and primary.status == "paused":
+            required = True
+            causes.append("primary_paused")
+            next_action = "record_interruption_cause_before_replan"
+        if due_reviews:
+            causes.append("delayed_review_due")
+            if not required:
+                next_action = "complete_due_review_before_new_content"
+        return {
+            "required": required,
+            "causes": causes,
+            "next_action": next_action,
+            "active_session": public_row(active_session) if active_session else None,
+            "primary_enrollment": public_row(primary) if primary else None,
+            "due_review_count": due_reviews,
+            "pending_task_count": pending_tasks,
+            "task_debt_created": False,
+            "explanation": (
+                "检测到中断或暂停；先恢复上下文并记录原因，再决定是否重排。"
+                if required
+                else "没有需要单独处理的中断；按今日计划继续。"
             ),
         }
 

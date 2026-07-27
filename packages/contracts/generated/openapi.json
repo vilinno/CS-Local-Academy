@@ -124,6 +124,277 @@
         ]
       }
     },
+    "/api/v1/course-packages/import-jobs": {
+      "post": {
+        "summary": "Import Course Package",
+        "operationId": "import_course_package_api_v1_course_packages_import_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoursePackageImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/course-packages/{package_record_id}": {
+      "get": {
+        "summary": "Get Course Package",
+        "operationId": "get_course_package_api_v1_course_packages__package_record_id__get",
+        "parameters": [
+          {
+            "name": "package_record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Package Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/course-packages/{package_record_id}/validation": {
+      "get": {
+        "summary": "Get Course Package Validation",
+        "operationId": "get_course_package_validation_api_v1_course_packages__package_record_id__validation_get",
+        "parameters": [
+          {
+            "name": "package_record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Package Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/course-packages/{package_record_id}/trust-decisions": {
+      "post": {
+        "summary": "Trust Course Package",
+        "operationId": "trust_course_package_api_v1_course_packages__package_record_id__trust_decisions_post",
+        "parameters": [
+          {
+            "name": "package_record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Package Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoursePackageTrustDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/course-packages/{package_record_id}/execution-authorizations": {
+      "post": {
+        "summary": "Authorize Course Package Execution",
+        "operationId": "authorize_course_package_execution_api_v1_course_packages__package_record_id__execution_authorizations_post",
+        "parameters": [
+          {
+            "name": "package_record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Package Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/course-packages/{package_record_id}/revoke-trust": {
+      "post": {
+        "summary": "Revoke Course Package Trust",
+        "operationId": "revoke_course_package_trust_api_v1_course_packages__package_record_id__revoke_trust_post",
+        "parameters": [
+          {
+            "name": "package_record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Package Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoursePackageTrustRevocationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/enrollment-trials": {
       "post": {
         "summary": "Create Enrollment",
@@ -544,6 +815,27 @@
       "get": {
         "summary": "Get Today",
         "operationId": "get_today_api_v1_today_brief_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "UiBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recovery/status": {
+      "get": {
+        "summary": "Get Recovery Status",
+        "operationId": "get_recovery_status_api_v1_recovery_status_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2164,6 +2456,76 @@
   },
   "components": {
     "schemas": {
+      "CoursePackageImportRequest": {
+        "properties": {
+          "file_handle_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 32,
+            "title": "File Handle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_handle_id"
+        ],
+        "title": "CoursePackageImportRequest"
+      },
+      "CoursePackageTrustDecisionRequest": {
+        "properties": {
+          "source_reviewed": {
+            "type": "boolean",
+            "title": "Source Reviewed"
+          },
+          "licenses_reviewed": {
+            "type": "boolean",
+            "title": "Licenses Reviewed"
+          },
+          "dockerfile_reviewed": {
+            "type": "boolean",
+            "title": "Dockerfile Reviewed"
+          },
+          "remote_inputs_reviewed": {
+            "type": "boolean",
+            "title": "Remote Inputs Reviewed"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_reviewed",
+          "licenses_reviewed",
+          "dockerfile_reviewed",
+          "remote_inputs_reviewed"
+        ],
+        "title": "CoursePackageTrustDecisionRequest"
+      },
+      "CoursePackageTrustRevocationRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CoursePackageTrustRevocationRequest"
+      },
       "CredentialLeaseRequest": {
         "properties": {
           "provider_id": {

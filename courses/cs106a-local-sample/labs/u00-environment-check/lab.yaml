@@ -1,0 +1,52 @@
+labs:
+  - id: "u00-environment-check"
+    title: "Python 环境最小诊断"
+    objective_refs:
+      - "course://objective/u0-run-python"
+      - "course://objective/u0-record-diagnostic"
+    workspace:
+      starter_dir: "labs/u00-environment-check/starter"
+      editable:
+        - "diagnose.py"
+      readonly:
+        - "README.md"
+        - "tests/**"
+      ignored:
+        - "__pycache__/**"
+        - ".pytest_cache/**"
+      snapshot:
+        include:
+          - "diagnose.py"
+    runner:
+      environment_ref: "course://environment/python-basic"
+      command:
+        executable: "python"
+        args:
+          - "-m"
+          - "pytest"
+          - "-q"
+          - "tests"
+    limits:
+      cpu: 1.0
+      memory_mb: 256
+      pids: 64
+      timeout_seconds: 30
+      output_bytes: 65536
+    grading:
+      visible_tests_path: "labs/u00-environment-check/tests"
+      required_test_groups:
+        - "environment"
+      rubric_ref: "course://rubric/u00-readiness-rubric"
+    milestones:
+      - id: "public-check"
+        completion:
+          all_of:
+            - predicate: "test_group_passed"
+              params:
+                group: "environment"
+      - id: "diagnostic-reflection"
+        completion:
+          all_of:
+            - predicate: "reflection_submitted"
+              params: {}
+    tutor_policy_ref: "course://tutor-policy/strict-socratic"

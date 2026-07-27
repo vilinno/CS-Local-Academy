@@ -1,0 +1,19 @@
+rubrics:
+  - id: "u00-readiness-rubric"
+    title: "U0 环境准备度"
+    dimensions:
+      - id: "correctness"
+        source: "deterministic"
+        weight: 0.50
+      - id: "explanation"
+        source: "system"
+        weight: 0.25
+      - id: "reflection"
+        source: "system"
+        weight: 0.25
+    progression_gate:
+      all_of:
+        - predicate: "all_required_tests_passed"
+          params: {}
+        - predicate: "reflection_submitted"
+          params: {}

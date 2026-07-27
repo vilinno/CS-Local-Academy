@@ -1,0 +1,20 @@
+environments:
+  - id: "python-basic"
+    runner: "docker"
+    image:
+      dockerfile_path: "environments/python-basic/Dockerfile"
+      context_path: "environments/python-basic"
+      base_images:
+        - ref: "docker.io/library/python@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf"
+    build:
+      network: "none"
+      remote_inputs: []
+    runtime:
+      network: false
+      readonly_rootfs: true
+      user: "1000:1000"
+    executables:
+      - "python"
+    gpu:
+      mode: "none"
+      unavailable_behavior: "block"

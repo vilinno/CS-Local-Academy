@@ -10,6 +10,8 @@
     "generate:contracts": "python scripts/generate_contracts.py",
     "test": "python -m pytest",
     "typecheck": "npm --workspace apps/desktop run typecheck",
-    "build:desktop": "npm --workspace apps/desktop run build"
+    "build:desktop": "npm --workspace apps/desktop run build",
+    "build:sidecar": "powershell -ExecutionPolicy Bypass -File scripts/build_sidecar.ps1",
+    "verify:windows-candidate": "powershell -ExecutionPolicy Bypass -File scripts/windows_candidate.ps1"
   }
 }

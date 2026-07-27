@@ -25,6 +25,11 @@
 16. `specs/11-需求设计追踪矩阵_MVP.md`
 17. `specs/12-桌面信息架构与关键交互_MVP.md`
 
+实施型工作文档：
+
+- `guides/CS106A课程包协作整理指南.md`：M7 课程制作的协作步骤、U0—U9 工作台和首轮输入表；状态为 `working`，不替代已批准规范。
+- `guides/Windows工程发布检查指南.md`：目录式 Sidecar、NSIS、安装升级卸载和性能采集的可重复工程步骤；不替代 Candidate 真实使用 Gate。
+
 ## 2. 评审顺序
 
 PRD/制度 → TECH/API/DB → SCHEMA/RUNNER → TUTOR/隐私 → 课程适配 → 开发任务 → 测试追踪。

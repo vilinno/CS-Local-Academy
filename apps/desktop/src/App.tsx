@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  authorizeCoursePackage,
   cancelJob,
   approveTransferPreview,
   completeReview,
@@ -22,6 +23,7 @@ import {
   getLabWorkspace,
   getNotes,
   getProfile,
+  getRecoveryStatus,
   getReviews,
   getSession,
   getSystemStatus,
@@ -29,6 +31,7 @@ import {
   getTestRunCases,
   getToday,
   getWorkspaceSnapshots,
+  importCoursePackage,
   openWorkspaceEditor,
   pickCoursePackage,
   pickUserDocument,
@@ -40,11 +43,13 @@ import {
   startLabRun,
   startSession,
   storeProviderSecret,
+  trustCoursePackage,
   updateEnrollment,
   updateProfile,
   validateBackup,
   type Backup,
   type Course,
+  type CoursePackageRecord,
   type DataInventory,
   type Health,
   type Job,
@@ -54,6 +59,7 @@ import {
   type OpaqueFileHandle,
   type Profile,
   type QuickNote,
+  type RecoveryStatus,
   type ReviewTask,
   type SystemStatus,
   type TestRun,
@@ -106,7 +112,9 @@ export default function App() {
   const [system, setSystem] = useState<SystemStatus | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [today, setToday] = useState<TodayPlan | null>(null);
+  const [recoveryStatus, setRecoveryStatus] = useState<RecoveryStatus | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [packageRecords, setPackageRecords] = useState<CoursePackageRecord[]>([]);
   const [notes, setNotes] = useState<QuickNote[]>([]);
   const [reviews, setReviews] = useState<ReviewTask[]>([]);
   const [backups, setBackups] = useState<Backup[]>([]);
@@ -139,9 +147,10 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   const refreshProduct = useCallback(async () => {
-    const [nextProfile, nextToday, courseResult, noteResult, reviewResult, labResult, backupResult, inventory, autostartEnabled] = await Promise.all([
+    const [nextProfile, nextToday, nextRecovery, courseResult, noteResult, reviewResult, labResult, backupResult, inventory, autostartEnabled] = await Promise.all([
       getProfile(),
       getToday(),
+      getRecoveryStatus(),
       getCourses(),
       getNotes(),
       getReviews(),
@@ -153,7 +162,9 @@ export default function App() {
     setProfile(nextProfile);
     setTimezone(nextProfile.timezone);
     setToday(nextToday);
+    setRecoveryStatus(nextRecovery);
     setCourses(courseResult.items);
+    setPackageRecords(courseResult.package_records);
     setNotes(noteResult.items);
     setReviews(reviewResult.items);
     setLabDefinitions(labResult.items);
@@ -300,6 +311,38 @@ export default function App() {
       await refreshProduct();
       setTab("today");
       setMessage("主线课程已启用");
+    });
+  }
+
+  async function importPackage() {
+    await runAction(async () => {
+      const handle = await pickCoursePackage();
+      setSelectedHandle(handle);
+      const result = await importCoursePackage(handle.file_handle_id);
+      await refreshProduct();
+      setMessage(
+        `课程包 ${result.package_record.title} 已导入并完成结构验证；尚未授予信任和执行权限`,
+      );
+    });
+  }
+
+  async function trustPackage(record: CoursePackageRecord) {
+    const accepted = window.confirm(
+      `仅信任你已核对的课程包。\n\n${record.title}\n\n请确认你已检查来源、许可、Dockerfile 和远程输入。信任不会自动授予执行权限。`,
+    );
+    if (!accepted) return;
+    await runAction(async () => {
+      await trustCoursePackage(record.id);
+      await refreshProduct();
+      setMessage(`课程包 ${record.title} 已记录显式信任；仍需独立执行审计`);
+    });
+  }
+
+  async function authorizePackage(record: CoursePackageRecord) {
+    await runAction(async () => {
+      await authorizeCoursePackage(record.id);
+      await refreshProduct();
+      setMessage(`课程包 ${record.title} 已通过本地执行策略审计，可进入试学`);
     });
   }
 
@@ -555,16 +598,30 @@ export default function App() {
               </button>
             </article>
             <article className="side-card">
-              <p className="eyebrow">QUICK NOTE</p>
-              <h2>快速记录问题</h2>
-              <textarea
-                value={quickNote}
-                onChange={(event) => setQuickNote(event.target.value)}
-                placeholder="只记录你的问题、假设或待验证点"
-              />
-              <button className="button secondary" disabled={busy || !quickNote.trim()} onClick={() => void submitQuickNote()}>
-                保存到本机
-              </button>
+              {recoveryStatus?.required ? (
+                <>
+                  <p className="eyebrow">RECOVERY DIAGNOSIS</p>
+                  <h2>先恢复上下文，不累积任务债务</h2>
+                  <p>{recoveryStatus.explanation}</p>
+                  <div className="metric-row">
+                    <span>{recoveryStatus.causes.join(" · ")}</span>
+                    <span>{recoveryStatus.due_review_count} 项到期复测</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="eyebrow">QUICK NOTE</p>
+                  <h2>快速记录问题</h2>
+                  <textarea
+                    value={quickNote}
+                    onChange={(event) => setQuickNote(event.target.value)}
+                    placeholder="只记录你的问题、假设或待验证点"
+                  />
+                  <button className="button secondary" disabled={busy || !quickNote.trim()} onClick={() => void submitQuickNote()}>
+                    保存到本机
+                  </button>
+                </>
+              )}
             </article>
           </section>
         ) : null}
@@ -602,6 +659,48 @@ export default function App() {
 
         {tab === "courses" ? (
           <section className="card-list">
+            <article className="list-card">
+              <div>
+                <p className="eyebrow">COURSE PACKAGE</p>
+                <h2>导入本地课程包</h2>
+                <p>导入会校验 ZIP 安全、Schema、内容哈希和 package.lock，只登记为 Validated。</p>
+              </div>
+              <div className="course-action">
+                <button className="button secondary" disabled={busy} onClick={() => void importPackage()}>
+                  选择并导入
+                </button>
+              </div>
+            </article>
+            {packageRecords.map((record) => (
+              <article className="list-card" key={record.id}>
+                <div>
+                  <p className="eyebrow">{record.package_key} · {record.package_version}</p>
+                  <h2>{record.title}</h2>
+                  <p>{record.description}</p>
+                </div>
+                <div className="course-action">
+                  <span className="state-pill">{record.lifecycle_status}</span>
+                  {record.lifecycle_status === "Validated" ? (
+                    <button
+                      className="button secondary"
+                      disabled={busy}
+                      onClick={() => void trustPackage(record)}
+                    >
+                      核对并信任
+                    </button>
+                  ) : null}
+                  {record.lifecycle_status === "Trusted" ? (
+                    <button
+                      className="button secondary"
+                      disabled={busy}
+                      onClick={() => void authorizePackage(record)}
+                    >
+                      执行策略审计
+                    </button>
+                  ) : null}
+                </div>
+              </article>
+            ))}
             {courses.map((course) => (
               <article className="list-card" key={course.id}>
                 <div>

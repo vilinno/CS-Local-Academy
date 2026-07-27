@@ -1,0 +1,30 @@
+lessons:
+  - id: "u00-l01"
+    unit_ref: "course://unit/u00"
+    title:
+      zh-CN: "先定义证据，再开始学习"
+      en: "Define evidence before studying"
+    estimated_minutes: 25
+    objective_refs:
+      - "course://objective/u0-explain-learning-evidence"
+      - "course://objective/u0-run-python"
+    stages:
+      - key: "retrieval"
+        estimated_minutes: 5
+        resource_refs:
+          - "course://resource/u00-prior-experience-prompt"
+      - key: "instruction"
+        estimated_minutes: 8
+        resource_refs:
+          - "course://resource/u00-orientation-guide"
+          - "course://resource/stanford-cs106a-archive-link"
+      - key: "practice"
+        estimated_minutes: 7
+        assessment_group_ref: "course://assessment-group/u00-readiness-check"
+      - key: "lab"
+        estimated_minutes: 15
+        lab_ref: "course://lab/u00-environment-check"
+      - key: "reflection"
+        estimated_minutes: 5
+        resource_refs:
+          - "course://resource/u00-reflection-prompt"

@@ -1,0 +1,26 @@
+tutor_policies:
+  - id: "strict-socratic"
+    allowed_levels:
+      - "knowledge_recall"
+      - "diagnostic_questions"
+      - "structured_decomposition"
+    unlock:
+      diagnostic_questions:
+        all_of:
+          - predicate: "error_occurred"
+            params: {}
+      structured_decomposition:
+        all_of:
+          - predicate: "plan_submitted"
+            params: {}
+    forbidden_outputs:
+      - "complete_code"
+      - "complete_algorithm"
+      - "executable_pseudocode"
+      - "line_by_line_patch"
+      - "authored_reflection"
+    allowed_concepts:
+      - "Python 主版本"
+      - "测试现象"
+      - "环境事实与代码事实的区分"
+      - "诊断假设"

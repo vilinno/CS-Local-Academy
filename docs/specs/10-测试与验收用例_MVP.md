@@ -119,6 +119,8 @@
 
 本地试学元数据 → 创建主线 Trial → Activate → 开始学习会话 → 保存草稿 → 退出并重启 → 恢复同一阶段与草稿 → 完成并生成复测 → 提交复测证据。重复完成不得重复计数；暂停主线后第二主线 Trial 必须被数据库约束拒绝。
 
+活动会话中断时，`/recovery/status` 必须优先返回 `interrupted_session` 和恢复同一会话，不创建机械任务债务；暂停主线时必须先要求记录中断原因再重排。
+
 ### E2E-LOCAL-02 Python 实验纵向切片
 
 创建内置 U2 工作区 → VS Code 通过 opaque workspace ID 打开 → 创建 starter snapshot → starter 公开/隐藏测试失败 → 写入参考实现并创建新 snapshot → 继续编辑源工作区 → 使用旧 snapshot 正式测试仍 3/3 → 普通 API 只返回匿名隐藏结果 → 创建长任务并取消 → Job 与工作区进入可解释终态且无残留容器。
@@ -137,6 +139,24 @@ python scripts/docker_lab_m4_harness.py
 失败的确定性测试 → 填写四项独立分析 → 生成仅含公开 case 的不可变发送清单 → 未批准请求被拒 → 批准后获得结构化诊断问题 → 同一 preview 重放被拒；另一路径在批准后修改源代码，旧 preview 必须 invalidated。随后创建核心备份 → 在隔离目录验证 manifest、逐文件哈希、SQLite integrity、foreign key 和 snapshot 引用 → 恢复到新的隔离数据目录 → quick note 与不可变评分 snapshot 均存在且无悬空外键。
 
 当前安全降级不联网；测试不得把它描述为真实 Provider 成功。篡改任一已声明 snapshot 文件后，恢复验证必须失败。
+
+### E2E-LOCAL-04 真实课程包样例与信任门
+
+锁定并打包 `courses/cs106a-local-sample` → Tauri 选择 `.academy-course` → WebView 只取得一次性 `file_handle_id` → 教学核心执行 ZIP 安全、Schema、YAML、ID、CourseRef、内容哈希和 lock hash 校验 → 归档写入课程包数据目录 → 数据库登记为 `Validated`。同一句柄重复消费必须失败；直接执行授权必须失败；四项信任确认缺一必须失败。完整确认后进入 `Trusted`，独立策略审计通过后进入 `Executable` 并建立课程索引；创建 Trial 时固定 package/lock/grader/environment，Activate 后进入 `Active`。
+
+当前样例只覆盖 U0 单课时和环境微实验。它证明制作、锁定、导入、信任、执行审计和固定版本 Trial 边界，不代表正式 U0—U9、课程包自定义 Runner 或真实试学已经完成。
+
+### E2E-LOCAL-05 Windows 工程发布链
+
+构建 PyInstaller onedir Sidecar → 打包为 Tauri 资源 → 生成 current-user NSIS → 唯一临时目录静默安装 → 同版本再次安装验证升级路径 → 启动桌面并确认子进程为打包后的 `academy-core.exe` → 关闭桌面且 Sidecar 无残留 → 静默卸载且主程序消失。
+
+自动化入口：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows_candidate.ps1
+```
+
+该脚本只证明工程发布链，不会把四周真实使用 Gate 标记为通过。Sidecar 冷/热启动和工作集由 `scripts/measure_sidecar.ps1` 单独采集，暂不把一次观测值写成冻结阈值。
 
 ### E2E-01 首次试学
 

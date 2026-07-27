@@ -60,21 +60,39 @@ impl SidecarState {
         if env::var("ACADEMY_DISABLE_SIDECAR").ok().as_deref() == Some("1") {
             return Ok(());
         }
-        let python = env::var("ACADEMY_PYTHON").unwrap_or_else(|_| "python".to_string());
-        let service_root = env::var("ACADEMY_SERVICE_ROOT")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| {
-                PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../../services/academy-core")
-                    .canonicalize()
-                    .unwrap_or_else(|_| PathBuf::from("services/academy-core"))
-            });
         let data_dir = resolve_data_dir()?;
-        let mut command = Command::new(python);
+        let configured_packaged = env::var("ACADEMY_PACKAGED_SIDECAR").ok().map(PathBuf::from);
+        let installed_packaged = env::current_exe().ok().and_then(|path| {
+            path.parent()
+                .map(|parent| parent.join("academy-core").join("academy-core.exe"))
+        });
+        let packaged = configured_packaged
+            .or(installed_packaged)
+            .filter(|path| path.is_file());
+        let mut command = if let Some(sidecar) = packaged {
+            let mut packaged_command = Command::new(&sidecar);
+            if let Some(directory) = sidecar.parent() {
+                packaged_command.current_dir(directory);
+            }
+            packaged_command
+        } else {
+            let python = env::var("ACADEMY_PYTHON").unwrap_or_else(|_| "python".to_string());
+            let service_root = env::var("ACADEMY_SERVICE_ROOT")
+                .map(PathBuf::from)
+                .unwrap_or_else(|_| {
+                    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                        .join("../../../services/academy-core")
+                        .canonicalize()
+                        .unwrap_or_else(|_| PathBuf::from("services/academy-core"))
+                });
+            let mut source_command = Command::new(python);
+            source_command
+                .args(["-m", "academy_core.main"])
+                .current_dir(&service_root)
+                .env("PYTHONPATH", &service_root);
+            source_command
+        };
         command
-            .args(["-m", "academy_core.main"])
-            .current_dir(&service_root)
-            .env("PYTHONPATH", &service_root)
             .env("ACADEMY_UI_TOKEN", &self.ui_token)
             .env("ACADEMY_CORE_TOKEN", &self.core_token)
             .env("ACADEMY_DATA_DIR", &data_dir)

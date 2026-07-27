@@ -67,7 +67,7 @@ fn register_file_handle(
         .map(|value| value.to_ascii_lowercase())
         .ok_or_else(|| "selected file type is unsupported".to_string())?;
     let allowed = match category {
-        "course_package" => matches!(extension.as_str(), "zip"),
+        "course_package" => matches!(extension.as_str(), "academy-course" | "zip"),
         "user_document" => matches!(extension.as_str(), "pdf" | "md" | "txt"),
         _ => false,
     };
@@ -122,7 +122,7 @@ pub fn pick_course_package(
         .dialog()
         .file()
         .set_title("选择课程包")
-        .add_filter("课程包", &["zip"])
+        .add_filter("课程包", &["academy-course", "zip"])
         .blocking_pick_file()
         .ok_or_else(|| "file selection cancelled".to_string())?
         .into_path()

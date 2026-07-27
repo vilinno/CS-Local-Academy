@@ -1,0 +1,29 @@
+objectives:
+  - id: "u0-explain-learning-evidence"
+    title:
+      zh-CN: "解释什么是可验证的学习证据"
+      en: "Explain verifiable learning evidence"
+    description: "区分“看过内容”和“能在新输入上独立完成任务”。"
+    cognitive_level: "explain"
+    required_for_progression: true
+    delayed_review: true
+    prerequisite_refs: []
+  - id: "u0-run-python"
+    title:
+      zh-CN: "运行一个 Python 3 程序并读取结果"
+      en: "Run a Python 3 program and inspect its result"
+    description: "能够在受限环境中运行项目并根据公开测试结果判断环境是否就绪。"
+    cognitive_level: "apply"
+    required_for_progression: true
+    delayed_review: true
+    prerequisite_refs: []
+  - id: "u0-record-diagnostic"
+    title:
+      zh-CN: "记录环境诊断现象和下一步"
+      en: "Record an environment diagnosis and next action"
+    description: "只记录观察到的现象、已尝试动作和仍需验证的假设。"
+    cognitive_level: "analyze"
+    required_for_progression: true
+    delayed_review: false
+    prerequisite_refs:
+      - "course://objective/u0-run-python"

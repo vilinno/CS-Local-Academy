@@ -10,6 +10,8 @@ htmlcov/
 .venv/
 venv/
 env/
+build/
+*.egg-info/
 
 # Node / Vite
 node_modules/
@@ -21,6 +23,7 @@ dist/
 target/
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/.tauri/
+apps/desktop/src-tauri/bin/
 
 # Local runtime data and secrets
 .academy-data/
@@ -47,4 +50,3 @@ packages/contracts/generated/
 # OS files
 Thumbs.db
 Desktop.ini
-

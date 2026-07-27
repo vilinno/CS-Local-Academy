@@ -1,0 +1,6 @@
+prerequisites:
+  required: []
+  recommended:
+    - id: "windows-file-basics"
+      title: "能够在 Windows 中定位文件并打开一个文件夹"
+      remediation: "先完成系统文件选择和固定工作区诊断。"

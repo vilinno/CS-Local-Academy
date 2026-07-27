@@ -1,55 +1,44 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
 import yaml
-from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "services" / "academy-core"))
-from academy_core.course_packages import package_content_hash, validate_relative_path  # noqa: E402
+from academy_core.course_packages import (  # noqa: E402
+    package_file_records,
+    package_lock_hash,
+    validate_package_files,
+    validate_relative_path,
+)
 
 
 SCHEMA_PATH = ROOT / "packages" / "course-schema" / "schema" / "1.0" / "course.schema.json"
+IMAGE_DIGEST_PATTERN = re.compile(r"(?:[a-z0-9./_-]+)?@sha256:[0-9a-f]{64}")
 
 
 def _file_records(files: dict[str, bytes]) -> list[dict[str, str | int]]:
-    return [
-        {"path": path, "sha256": hashlib.sha256(content).hexdigest(), "size_bytes": len(content)}
-        for path, content in sorted(files.items(), key=lambda item: item[0].encode("utf-8"))
-    ]
+    return package_file_records(files)
 
 
 def _lock_hash(lock_document: dict) -> str:
-    hash_input = {key: value for key, value in lock_document.items() if key != "lock_hash"}
-    canonical = json.dumps(hash_input, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
+    return package_lock_hash(lock_document)
 
 
-def _verify_lock(course_dir: Path, document: dict, files: dict[str, bytes], content_hash: str) -> None:
-    lock_path = course_dir / "package.lock"
-    try:
-        lock_document = json.loads(lock_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ValueError("package.lock is unreadable or invalid") from exc
-    if not isinstance(lock_document, dict):
-        raise ValueError("package.lock must contain an object")
-    if lock_document.get("schema_version") != document["schema_version"]:
-        raise ValueError("package.lock schema_version does not match course.yaml")
-    if lock_document.get("package") != document["package"]:
-        raise ValueError("package.lock package identity does not match course.yaml")
-    if lock_document.get("content_hash") != content_hash:
-        raise ValueError("package.lock content_hash does not match current files")
-    if lock_document.get("files") != _file_records(files):
-        raise ValueError("package.lock file manifest does not match current files")
-    lock_hash = lock_document.get("lock_hash")
-    if not isinstance(lock_hash, str) or lock_hash != _lock_hash(lock_document):
-        raise ValueError("package.lock lock_hash is invalid")
+def _environment_digests(files: dict[str, bytes]) -> list[str]:
+    digests: set[str] = set()
+    for path, content in files.items():
+        if not path.endswith((".yaml", ".yml", "Dockerfile")):
+            continue
+        text = content.decode("utf-8", errors="strict")
+        digests.update(IMAGE_DIGEST_PATTERN.findall(text))
+    return sorted(digests)
 
 
 def load_course(course_dir: Path) -> tuple[dict, dict[str, bytes]]:
@@ -71,29 +60,18 @@ def load_course(course_dir: Path) -> tuple[dict, dict[str, bytes]]:
 
 def validate(course_dir: Path, *, strict: bool = False) -> dict:
     document, files = load_course(course_dir)
-    content_hash = package_content_hash(files)
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    errors = sorted(Draft202012Validator(schema).iter_errors(document), key=lambda error: list(error.path))
-    if errors:
-        raise ValueError("; ".join(error.message for error in errors))
-    warnings: list[str] = []
-    for key in ("objectives_path", "prerequisites_path", "units_path"):
-        path = document.get("content", {}).get(key)
-        if path and path not in files:
-            raise ValueError(f"content path missing: {path}")
     lock_path = course_dir / "package.lock"
-    if not lock_path.is_file():
-        warnings.append("package.lock missing; draft validation only")
-        if strict:
-            raise ValueError("strict validation requires package.lock")
-    elif strict:
-        _verify_lock(course_dir, document, files, content_hash)
+    package_files = dict(files)
+    if lock_path.is_file():
+        package_files["package.lock"] = lock_path.read_bytes()
+    validated = validate_package_files(package_files, schema, require_lock=strict)
     return {
         "package_id": document["package"]["id"],
         "package_version": document["package"]["version"],
-        "content_hash": content_hash,
+        "content_hash": validated["content_hash"],
         "file_count": len(files),
-        "warnings": warnings,
+        "warnings": validated["warnings"],
     }
 
 
@@ -106,8 +84,8 @@ def lock(course_dir: Path) -> dict:
         "content_hash": result["content_hash"],
         "files": _file_records(files),
         "protected_material_ids": [],
-        "grader_version": "m0-fixture",
-        "environment_digests": [],
+        "grader_version": f"content-sha256:{result['content_hash']}",
+        "environment_digests": _environment_digests(files),
     }
     lock_body["lock_hash"] = _lock_hash(lock_body)
     (course_dir / "package.lock").write_text(json.dumps(lock_body, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

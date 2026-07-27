@@ -1,0 +1,43 @@
+schema_version: "1.0"
+package:
+  id: "local.cs106a.u0-sample"
+  version: "0.1.0"
+  title: "CS106A 本地适配：U0 真实样例"
+  description: "用于验证课程包整理、锁定、打包与导入边界的单单元样例；不包含 Stanford 教材正文。"
+  maintainers:
+    - name: "CS Academy Local authoring"
+language:
+  source: "en"
+  tutor: "zh-CN"
+  terminology_mode: "bilingual"
+source:
+  institution: "Stanford University"
+  course_name: "CS106A"
+  term: "Autumn 2025 archive"
+  sources_path: "sources.yaml"
+  licenses_path: "LICENSES.md"
+workload:
+  primary:
+    supported: true
+    trial_sessions: 1
+    sessions_per_week:
+      minimum: 1
+      recommended: 1
+    session_minutes:
+      minimum: 45
+      recommended: 60
+  exploration:
+    supported: false
+runtime:
+  default_environment_ref: "course://environment/python-basic"
+policies:
+  tutor_policy_ref: "course://tutor-policy/strict-socratic"
+content:
+  objectives_path: "syllabus/objectives.yaml"
+  prerequisites_path: "syllabus/prerequisites.yaml"
+  units_path: "syllabus/units.yaml"
+completion:
+  required_units: "all-core"
+  required_core_labs: "all"
+  minimum_independent_core_lab_rate: 1.0
+  minimum_delayed_retention_rate: 0.75

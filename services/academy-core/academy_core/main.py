@@ -23,6 +23,7 @@ from sqlalchemy import text
 from .auth import bearer_token, request_origin_allowed, token_matches
 from .backups import BackupRejected, BackupService
 from .config import Settings
+from .course_packages import CoursePackageImportService
 from .database import DatabaseInfo, initialize_database
 from .errors import error_response
 from .jobs import TERMINAL_STATUSES, DemoJobService, event_frame
@@ -79,6 +80,22 @@ class EnrollmentCreateRequest(BaseModel):
     package_record_id: str = Field(min_length=1, max_length=64)
     role: str = Field(pattern="^(primary|exploration)$")
     idempotency_key_context: str | None = Field(default=None, max_length=128)
+
+
+class CoursePackageImportRequest(BaseModel):
+    file_handle_id: str = Field(min_length=32, max_length=32)
+
+
+class CoursePackageTrustDecisionRequest(BaseModel):
+    source_reviewed: bool
+    licenses_reviewed: bool
+    dockerfile_reviewed: bool
+    remote_inputs_reviewed: bool
+    reason: str | None = Field(default=None, max_length=1000)
+
+
+class CoursePackageTrustRevocationRequest(BaseModel):
+    reason: str = Field(min_length=3, max_length=1000)
 
 
 class EnrollmentUpdateRequest(BaseModel):
@@ -139,6 +156,22 @@ class Runtime:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         self.engine, self.db_info = initialize_database(settings.data_dir / "academy.db")
         self.learning = LearningService(self.engine)
+        packaged_root = getattr(sys, "_MEIPASS", None)
+        schema_path = (
+            Path(packaged_root) / "course-schema" / "schema" / "1.0" / "course.schema.json"
+            if isinstance(packaged_root, str)
+            else Path(__file__).resolve().parents[3]
+            / "packages"
+            / "course-schema"
+            / "schema"
+            / "1.0"
+            / "course.schema.json"
+        )
+        self.course_imports = CoursePackageImportService(
+            self.engine,
+            settings.data_dir,
+            schema_path,
+        )
         self.store = RuntimeStore(settings.data_dir / "m0-runtime.json")
         self.interrupted_jobs = self.store.reconcile_jobs()
         self.jobs = DemoJobService(self.store)
@@ -204,7 +237,7 @@ class Runtime:
 
 
 _FILE_HANDLE_EXTENSIONS = {
-    "course_package": {".zip"},
+    "course_package": {".academy-course", ".zip"},
     "user_document": {".pdf", ".md", ".txt"},
 }
 
@@ -222,6 +255,40 @@ def _validate_file_handle(category: str, display_name: str, source_path: str | N
         raise ValueError("selected file is unavailable")
     metadata = candidate.stat()
     return metadata.st_size, metadata.st_mtime_ns
+
+
+def _consume_file_handle(
+    runtime_value: Runtime,
+    handle_id: str,
+    *,
+    expected_category: str,
+    require_source: bool = False,
+) -> Path | None:
+    handle = runtime_value.file_handles.get(handle_id)
+    if (
+        not handle
+        or handle["consumed"]
+        or handle["expires_at"] <= datetime.now(timezone.utc)
+        or handle["category"] != expected_category
+    ):
+        raise ValueError("file handle is invalid, expired, consumed, or has the wrong category")
+    try:
+        current_signature = _validate_file_handle(
+            handle["category"],
+            handle["display_name"],
+            handle["source_path"],
+        )
+    except (OSError, ValueError) as exc:
+        handle["consumed"] = True
+        raise ValueError("selected file is unavailable") from exc
+    if current_signature != handle["source_signature"]:
+        handle["consumed"] = True
+        raise ValueError("selected file changed after registration")
+    if require_source and not handle["source_path"]:
+        handle["consumed"] = True
+        raise ValueError("selected file path is unavailable")
+    handle["consumed"] = True
+    return Path(handle["source_path"]) if handle["source_path"] else None
 
 
 def _free_port(host: str) -> int:
@@ -242,6 +309,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         runtime = Runtime(configured)
     except Exception as exc:  # ready remains false; details never leave diagnostics.
         initialization_error = type(exc).__name__
+        if getattr(sys, "_MEIPASS", None):
+            print(
+                f"academy-core bootstrap: initialization failed ({initialization_error}): {exc}",
+                file=sys.stderr,
+                flush=True,
+            )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -380,7 +453,140 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/v1/course-packages")
     async def list_courses(request: Request):
-        return {"items": require_runtime(request).learning.courses()}
+        runtime_value = require_runtime(request)
+        return {
+            "items": runtime_value.learning.courses(),
+            "package_records": runtime_value.course_imports.list_records(),
+        }
+
+    @app.post("/api/v1/course-packages/import-jobs")
+    async def import_course_package(request: Request, payload: CoursePackageImportRequest):
+        runtime_value = require_runtime(request)
+        try:
+            source_path = _consume_file_handle(
+                runtime_value,
+                payload.file_handle_id,
+                expected_category="course_package",
+                require_source=True,
+            )
+            assert source_path is not None
+            package_record = runtime_value.course_imports.import_archive(source_path)
+        except ValueError:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_IMPORT_REJECTED",
+                "课程包导入失败；请检查归档、锁文件和 Schema。",
+                status_code=400,
+            )
+        return {
+            "job_type": "course_package_import",
+            "status": "completed",
+            "package_record": package_record,
+        }
+
+    @app.get("/api/v1/course-packages/{package_record_id}")
+    async def get_course_package(request: Request, package_record_id: str):
+        try:
+            return require_runtime(request).course_imports.get(package_record_id)
+        except KeyError:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_NOT_FOUND",
+                "课程包记录不存在。",
+                status_code=404,
+            )
+
+    @app.get("/api/v1/course-packages/{package_record_id}/validation")
+    async def get_course_package_validation(request: Request, package_record_id: str):
+        try:
+            record = require_runtime(request).course_imports.get(package_record_id)
+        except KeyError:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_NOT_FOUND",
+                "课程包记录不存在。",
+                status_code=404,
+            )
+        return {
+            "package_record_id": package_record_id,
+            "status": record["lifecycle_status"],
+            "content_hash": record["content_hash"],
+            "lock_hash": record["lock_hash"],
+            "file_count": record["file_count"],
+            "warnings": record["warnings"],
+        }
+
+    @app.post("/api/v1/course-packages/{package_record_id}/trust-decisions")
+    async def trust_course_package(
+        request: Request,
+        package_record_id: str,
+        payload: CoursePackageTrustDecisionRequest,
+    ):
+        try:
+            return require_runtime(request).course_imports.trust(
+                package_record_id,
+                payload.model_dump(exclude={"reason"}),
+                reason=payload.reason,
+            )
+        except KeyError:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_NOT_FOUND",
+                "课程包记录不存在。",
+                status_code=404,
+            )
+        except ValueError as exc:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_TRUST_REJECTED",
+                str(exc),
+                status_code=409,
+            )
+
+    @app.post("/api/v1/course-packages/{package_record_id}/execution-authorizations")
+    async def authorize_course_package_execution(request: Request, package_record_id: str):
+        try:
+            return require_runtime(request).course_imports.authorize_execution(package_record_id)
+        except KeyError:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_NOT_FOUND",
+                "课程包记录不存在。",
+                status_code=404,
+            )
+        except ValueError as exc:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_EXECUTION_REJECTED",
+                str(exc),
+                status_code=409,
+            )
+
+    @app.post("/api/v1/course-packages/{package_record_id}/revoke-trust")
+    async def revoke_course_package_trust(
+        request: Request,
+        package_record_id: str,
+        payload: CoursePackageTrustRevocationRequest,
+    ):
+        try:
+            return require_runtime(request).course_imports.revoke_trust(
+                package_record_id,
+                payload.reason,
+            )
+        except KeyError:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_NOT_FOUND",
+                "课程包记录不存在。",
+                status_code=404,
+            )
+        except ValueError as exc:
+            return error_response(
+                request,
+                "COURSE_PACKAGE_REVOCATION_REJECTED",
+                str(exc),
+                status_code=409,
+            )
 
     @app.post("/api/v1/enrollment-trials")
     async def create_enrollment(request: Request, payload: EnrollmentCreateRequest):
@@ -451,6 +657,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/today/brief")
     async def get_today(request: Request):
         return require_runtime(request).learning.today()
+
+    @app.get("/api/v1/recovery/status")
+    async def get_recovery_status(request: Request):
+        return require_runtime(request).learning.recovery_status()
 
     @app.post("/api/v1/study-sessions")
     async def start_session(request: Request, payload: SessionStartRequest):
@@ -662,21 +872,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/bridge/v1/file-handles/{handle_id}/consume")
     async def consume_file_handle(request: Request, handle_id: str):
         runtime_value = require_runtime(request)
-        handle = runtime_value.file_handles.get(handle_id)
-        if not handle or handle["consumed"] or handle["expires_at"] <= datetime.now(timezone.utc):
-            return error_response(request, "FILE_HANDLE_INVALID", "文件句柄无效、已过期或已消费。", status_code=409)
         try:
-            current_signature = _validate_file_handle(
-                handle["category"],
-                handle["display_name"],
-                handle["source_path"],
+            handle = runtime_value.file_handles.get(handle_id)
+            if not handle:
+                raise ValueError("file handle does not exist")
+            _consume_file_handle(
+                runtime_value,
+                handle_id,
+                expected_category=handle["category"],
             )
-        except (OSError, ValueError):
-            current_signature = object()
-        if current_signature != handle["source_signature"]:
-            handle["consumed"] = True
+        except ValueError:
             return error_response(request, "FILE_HANDLE_INVALID", "所选文件已变化，请重新选择。", status_code=409)
-        handle["consumed"] = True
         return {
             "file_handle_id": handle_id,
             "category": handle["category"],
@@ -954,7 +1160,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
-app = create_app() if __name__ != "__main__" else None
+app = (
+    create_app()
+    if __name__ != "__main__" and __import__("os").environ.get("ACADEMY_PACKAGED_ENTRY") != "1"
+    else None
+)
 
 
 def run() -> None:

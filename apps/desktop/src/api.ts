@@ -53,12 +53,41 @@ export type Course = {
   version: number | null;
 };
 
+export type CoursePackageRecord = {
+  id: string;
+  package_key: string;
+  package_version: string;
+  title: string;
+  description: string;
+  lifecycle_status: "Imported" | "Validated" | "Trusted" | "Executable" | "Active" | "Rejected";
+  content_hash: string;
+  lock_hash: string;
+  file_count: number;
+  warnings: string[];
+  created_at: string;
+  trust_record?: {
+    trusted_at: string;
+    content_hash: string;
+    lock_hash: string;
+  };
+  execution_audit?: {
+    policy_version: string;
+    runtime_network: "none";
+    environment_digests: string[];
+  };
+};
+
 export type Enrollment = {
   id: string;
   course_id: string;
   role: "primary" | "exploration";
   status: "trial" | "active" | "paused" | "completed" | "withdrawn" | "trial_abandoned";
   version: number;
+  package_version?: string | null;
+  content_hash?: string | null;
+  lock_hash?: string | null;
+  grader_version?: string | null;
+  environment_digests_json?: string | null;
 };
 
 export type LearningTask = {
@@ -79,6 +108,16 @@ export type TodayPlan = {
   review_count: number;
   estimated_minutes: number;
   reason: string;
+};
+
+export type RecoveryStatus = {
+  required: boolean;
+  causes: string[];
+  next_action: string;
+  due_review_count: number;
+  pending_task_count: number;
+  task_debt_created: false;
+  explanation: string;
 };
 
 export type LearningSession = {
@@ -277,6 +316,10 @@ export function getSystemStatus(): Promise<SystemStatus> {
   return request<SystemStatus>("/api/v1/system/status");
 }
 
+export function getRecoveryStatus(): Promise<RecoveryStatus> {
+  return request<RecoveryStatus>("/api/v1/recovery/status");
+}
+
 export function getProfile(): Promise<Profile> {
   return request<Profile>("/api/v1/settings");
 }
@@ -289,8 +332,38 @@ export function updateProfile(timezone: string, locale = "zh-CN"): Promise<Profi
   });
 }
 
-export function getCourses(): Promise<{ items: Course[] }> {
-  return request<{ items: Course[] }>("/api/v1/course-packages");
+export function getCourses(): Promise<{ items: Course[]; package_records: CoursePackageRecord[] }> {
+  return request<{ items: Course[]; package_records: CoursePackageRecord[] }>("/api/v1/course-packages");
+}
+
+export function importCoursePackage(
+  fileHandleId: string,
+): Promise<{ status: string; package_record: CoursePackageRecord }> {
+  return request("/api/v1/course-packages/import-jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file_handle_id: fileHandleId }),
+  });
+}
+
+export function trustCoursePackage(packageRecordId: string): Promise<CoursePackageRecord> {
+  return request(`/api/v1/course-packages/${packageRecordId}/trust-decisions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source_reviewed: true,
+      licenses_reviewed: true,
+      dockerfile_reviewed: true,
+      remote_inputs_reviewed: true,
+      reason: "本机项目所有者已在课程页显式确认信任清单",
+    }),
+  });
+}
+
+export function authorizeCoursePackage(packageRecordId: string): Promise<CoursePackageRecord> {
+  return request(`/api/v1/course-packages/${packageRecordId}/execution-authorizations`, {
+    method: "POST",
+  });
 }
 
 export async function enrollCourse(courseId: string, role: "primary" | "exploration"): Promise<Enrollment> {

@@ -1,8 +1,8 @@
 # CS Academy Local 项目交接
 
 > 快照日期：2026-07-24
-> 当前阶段：M4—M6 可行纵向切片完成并验证
-> 当前结论：文档包已批准、M0 Gate 已通过；已形成含本地学习闭环、受限 Python 实验、严格私教安全降级和核心备份验证的开发版，但尚不是 V1 Candidate
+> 当前阶段：M7 起始课程包样例完成并验证
+> 当前结论：文档包已批准、M0 Gate 已通过；已形成可锁定、可打包并可登记为 Validated 的 CS106A U0 单课时样例，但正式 U0—U9、信任/执行授权和 M8 Candidate Gate 尚未完成
 > 维护规则：每个有实质影响的开发或文档批次结束后更新本文件
 
 > 阅读口径：第 1—15 节保留各批次当时的历史事实；当前状态和后续任务以第 16—19 节为准。
@@ -592,3 +592,81 @@ M0 的退出条件不是“原型能启动”，而是 TECH-001 指定的 M0 Gat
 ### 当前发布口径
 
 可以称为“含受限 Python 实验、严格本地私教安全降级和核心备份验证的本地学习闭环开发版”；不得称为完整 M5/M6、`V1 Candidate` 或 `V1 Validated`。
+
+## 20. 2026-07-24 M7 CS106A 真实课程包起始样例
+
+### 已完成并验证
+
+- 新增 `courses/cs106a-local-sample`：`local.cs106a.u0-sample` v0.1.0，包含 U0 一个课时、三个学习目标、提取/导读/练习/复盘阶段、一个环境微实验、公开测试、量规、受限 Docker 环境和严格私教政策；
+- Stanford CS106A 2025 秋季归档与 syllabus 只按 `link_only` 保存 URL、标题和访问日期；课程包不含 Stanford 网页正文、讲义、作业、starter、答案或学生代码；
+- 新增中文协作指南 `docs/guides/CS106A课程包协作整理指南.md`，明确项目所有者、智能体和共同决策的职责，并提供 U0—U9 工作台与 U0 首轮输入表；
+- 修复批准规范与机器 Schema 的既有漂移：顶层 `workload` 现在可以按 SCHEMA-001 校验；
+- 课程 CLI 与教学核心共用跨文件语义验证：所有 YAML 必须可读，课程实体 ID 必须合法且同类型唯一，Canonical CourseRef 必须类型正确并能解析，路径字段必须符合 Windows 安全规则，来源清单和许可字段执行最小校验；
+- `package.lock` 的 `grader_version` 改为绑定内容哈希，环境 digest 从课程文件中确定性提取；最小 exploration fixture 已补齐它引用的 environment 和 tutor-policy 实体；
+- 桌面课程页新增“选择并导入”，Tauri 和教学核心接受 `.academy-course`/`.zip`；导入只消费一次性文件句柄，执行 ZIP 预检、Schema、语义、content hash 与 lock hash 校验，原子保存归档并在 `course_packages` 登记为 `Validated`，不会自动进入 `Trusted` 或 `Executable`；
+- 样例严格校验结果：21 个内容文件、0 个 warning；content hash 为 `d0ecb9a97ddea5dd34071af559aef1773f97a06d57a38c055c96dcc796f8fe33`，lock hash 为 `b834fdfc462f5694e195b2033a352bb32c5fd02734e7d7df2cbe224d1e6fbaca`；
+- 已产出本地归档 `dist/cs106a-u0-sample-0.1.0.academy-course`；`dist/` 按仓库规则忽略，不作为源文件提交；
+- `python -m pytest -q`：77 个测试通过，包含 starter 失败、临时参考实现通过、缺失 CourseRef 拒绝、一次性句柄导入和 Validated 状态验证；
+- `python scripts/generate_contracts.py`：生成 54 条 API 路径和 20 个 Schema；
+- 前端 typecheck 与 production build 通过；Rust `cargo fmt -- --check`、`cargo check --locked`、`cargo test --locked` 通过，3 个原生能力测试通过；
+- `git diff --check` 通过。本批没有新增第三方依赖、migration、任意 Shell 能力或课程专用核心硬编码。
+
+### 已完成但未验证
+
+- 桌面课程页导入代码、`.academy-course` 文件过滤器和后端集成测试已通过，但尚未在最新 release WebView2 中人工点击完成一次文件选择与导入；
+- 当前导入只形成课程包只读归档和 `Validated` 记录，尚未建立正式课程内容索引、trust decision、execution authorization、Trial 学习任务或课程包实验执行；
+- 详细 YAML 已有 ID/CourseRef/路径/来源语义验证，但完整 SCHEMA-001 所列 assessment、lab、rubric、条件 DSL、glob 和 capability 的独立 JSON Schema 文件仍待后续课程扩展逐步补齐；
+- U0 样例尚未经过项目所有者真实试学，不能称为正式 U0 完成。
+
+### 待决定
+
+- 项目所有者需回答协作指南第 8 节的五个 U0 问题：当前 Python 3.12 状态、每周频率与单次时长、编辑器习惯、常见中断原因、是否加入 15—20 分钟 Python 基础小程序；
+- 项目所有者需在样例试学后决定 U0 是否升级为正式包，以及 U1 是否保留 Bit/Karel 作为 link-only 同行材料；
+- U0—U5 真实试学通过后才决定 U6—U9 的最终工作量，不能现在一次性冻结。
+
+### 下一步最小任务
+
+1. 由项目所有者阅读样例与协作指南并回答 U0 五个问题；
+2. 根据答案把样例修订为正式 U0 v0.1 候选，不直接复制扩展 U1—U9；
+3. 在 release 应用人工验证 `.academy-course` 选择、一次性句柄、Validated 列表和重复消费拒绝；
+4. 补课程包 trust decision、execution authorization 与只读内容索引，完成正式 U0 Trial；
+5. 完成 U0 真实试学记录后再领取 U1。
+
+### 明确不做
+
+本批次未批量生成 U1—U9，未复制或重新分发 Stanford 课程材料，未把 Validated 自动提升为 Trusted/Executable，未实现真实云 Provider、Notebook、四类示范单元、安装升级或 M8 四周真实使用 Gate；不得称为完整 M7、`V1 Candidate` 或 `V1 Validated`。
+
+## 21. 2026-07-27 M7 信任门与 M8 Windows 工程发布链
+
+### 已完成并验证
+
+- 在既有真实 U0 样例上补齐持久化 `Validated → Trusted → Executable → Active` 纵向切片；导入仍严格停在 `Validated`，不会自动信任或执行；
+- 新增四项显式信任确认，记录确认者、原因、content hash、lock hash 和时间；缺一项即拒绝；
+- 新增独立执行策略审计：重新读取核心保存的只读归档，检查 lock、digest、构建/运行断网、非 root、只读根、远程输入固定、命令 allowlist 和预注册 capability；
+- 执行审计通过后才建立课程索引和学习任务；只有 `Executable|Active` 包可创建 Trial；
+- 新增 `0005_course_package_lifecycle`，Trial 固定 package version、content hash、lock hash、grader version 与 environment digest；Activate 后课程包进入 `Active`；
+- 桌面课程页增加“核对并信任”和“执行策略审计”两个独立动作，信任前使用明确确认文案；
+- 新增只读 `/recovery/status`：活动会话中断优先恢复同一上下文，暂停主线先记录原因，到期复测优先于新内容，并明确不创建机械任务债务；今日页已显示恢复诊断摘要；
+- 新增 PyInstaller build extra 和 onedir Sidecar 构建链；Tauri release 优先启动安装目录内的 `academy-core.exe`，源码开发仍回退到系统 Python；
+- Tauri bundle 已启用 current-user NSIS，目录式 Sidecar 作为资源随安装包发布；
+- 新增 `scripts/windows_candidate.ps1`、`scripts/windows_installer_smoke.ps1`、`scripts/measure_sidecar.ps1` 和中文发布指南；
+- 全量 Python 测试：79 个通过；OpenAPI：60 条路径、22 个 Schema；前端 typecheck/build 通过；Rust fmt/check/test 通过，3 个测试通过；
+- 目录式 Sidecar 可独立 ready、响应 API 并优雅退出；两次热缓存采集为 ready 1.983—2.207 秒、工作集 96.2 MB、SQLite 3.45.3、journal delete。首次受 Windows 扫描影响的冷观测为 16.672 秒，保持单独记录，尚未冻结阈值；
+- 已生成 `CS Academy Local_0.1.0_x64-setup.exe`；唯一临时目录的静默安装、同版本升级、安装后桌面启动、打包 Sidecar 子进程、桌面退出后无 Sidecar 残留和静默卸载全部通过；
+- 发布脚本未触碰正式用户数据，也未执行关机命令。
+
+### 已完成但仍有范围限制
+
+- 当前执行授权是可重复的静态安全策略审计；U0 Dockerfile 无远程输入和构建命令。任意 Dockerfile 的受限试构建、课程包自定义 Runner 与 protected bundle lease 尚未完成；
+- 课程包索引已能进入 Trial 并推进样例 lesson/lab 任务，但 U0 仍是单单元样例，未完成正式 U0—U9；
+- PyInstaller 当前在本机构建环境中产物约 120 MB；后续应使用隔离构建环境削减被 SQLAlchemy/PyInstaller hook 带入的非项目模块，并做 SBOM/签名检查；
+- Sidecar 热缓存启动和工作集已采集，桌面完整内存分项、托盘到今日页 P95 和普通 API P95 尚未形成稳定样本；
+- 本次安装验证为同版本覆盖升级；跨 migration 的旧版本到新版本升级演练仍需在后续版本产物间执行。
+
+### 明确待办与发布口径
+
+- M6：NotebookRunner、恢复原因诊断/重排、报告和当前数据目录原子恢复切换；
+- M7：正式 CS106A U0—U9、四类示范单元、通用 capability 扩展和真实试学；
+- M8：安全专项、跨版本升级、完整性能样本、四周真实使用、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次恢复；
+- 当前可以称为“具备真实课程包信任门和可安装 Windows 工程链的本地学习闭环开发版”；
+- 不得称为完整 M6/M7/M8、`V1 Candidate` 或 `V1 Validated`。

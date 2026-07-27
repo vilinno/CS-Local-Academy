@@ -126,3 +126,32 @@ def test_today_session_resume_completion_and_review_are_idempotent(client, token
         json={"expected_version": enrolled["version"] + 1},
     )
     assert stale_update.status_code == 409
+
+
+def test_recovery_status_prioritizes_interrupted_context_without_task_debt(client, tokens):
+    headers = ui_headers(tokens)
+    enrolled = client.post(
+        "/api/v1/enrollment-trials",
+        headers=headers,
+        json={"package_record_id": "cs-local-starter", "role": "primary"},
+    ).json()
+    enrolled = client.post(
+        f"/api/v1/enrollments/{enrolled['id']}/activate",
+        headers=headers,
+        json={"expected_version": enrolled["version"]},
+    ).json()
+    today = client.get("/api/v1/today/brief", headers=headers).json()
+    client.post(
+        "/api/v1/study-sessions",
+        headers=headers,
+        json={"task_id": today["next_task"]["id"]},
+    )
+
+    recovery = client.get("/api/v1/recovery/status", headers=headers)
+
+    assert recovery.status_code == 200
+    value = recovery.json()
+    assert value["required"] is True
+    assert value["causes"] == ["interrupted_session"]
+    assert value["next_action"] == "resume_interrupted_session"
+    assert value["task_debt_created"] is False

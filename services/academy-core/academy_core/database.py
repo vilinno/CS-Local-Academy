@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import sys
 import tempfile
 from contextlib import closing
 from dataclasses import dataclass
@@ -37,7 +38,12 @@ class DatabaseInfo:
 
 
 def _alembic_config(database_path: Path) -> Config:
-    service_root = Path(__file__).resolve().parents[1]
+    packaged_root = getattr(sys, "_MEIPASS", None)
+    service_root = (
+        Path(packaged_root)
+        if isinstance(packaged_root, str)
+        else Path(__file__).resolve().parents[1]
+    )
     config = Config(str(service_root / "alembic.ini"))
     config.set_main_option("script_location", str(service_root / "migrations"))
     config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path.as_posix()}")

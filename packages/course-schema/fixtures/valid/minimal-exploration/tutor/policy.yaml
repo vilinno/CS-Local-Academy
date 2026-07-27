@@ -1,0 +1,4 @@
+tutor_policies:
+  - id: strict-socratic
+    allowed_levels:
+      - knowledge_recall

@@ -28,6 +28,47 @@
       "additionalProperties": true
     },
     "source": {"type": "object", "required": ["institution", "course_name"], "additionalProperties": true},
+    "workload": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "object",
+          "required": ["supported"],
+          "properties": {
+            "supported": {"type": "boolean"},
+            "trial_sessions": {"type": "integer", "minimum": 1},
+            "sessions_per_week": {
+              "type": "object",
+              "required": ["minimum", "recommended"],
+              "properties": {
+                "minimum": {"type": "integer", "minimum": 1},
+                "recommended": {"type": "integer", "minimum": 1}
+              },
+              "additionalProperties": false
+            },
+            "session_minutes": {
+              "type": "object",
+              "required": ["minimum", "recommended"],
+              "properties": {
+                "minimum": {"type": "integer", "minimum": 1},
+                "recommended": {"type": "integer", "minimum": 1}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "exploration": {
+          "type": "object",
+          "required": ["supported"],
+          "properties": {
+            "supported": {"type": "boolean"}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
     "content": {"type": "object", "required": ["objectives_path", "units_path"], "additionalProperties": true},
     "policies": {"type": "object", "required": ["tutor_policy_ref"], "additionalProperties": true},
     "runtime": {"type": "object", "required": ["default_environment_ref"], "additionalProperties": true},

@@ -1,0 +1,20 @@
+assessment_groups:
+  - id: "u00-readiness-check"
+    title: "U0 准备度检查"
+    required: true
+    item_refs:
+      - "course://assessment-item/u00-evidence-example"
+      - "course://assessment-item/u00-run-observation"
+assessment_items:
+  - id: "u00-evidence-example"
+    type: "structured_text"
+    objective_refs:
+      - "course://objective/u0-explain-learning-evidence"
+    prompt: "写出一个“只是看过”的行为，以及一个能证明你会独立应用的行为。"
+    minimum_characters: 20
+  - id: "u00-run-observation"
+    type: "short_text"
+    objective_refs:
+      - "course://objective/u0-run-python"
+    prompt: "运行环境实验前，你预计公开测试会检查哪两类事实？"
+    minimum_characters: 10

@@ -5,36 +5,46 @@
     "version": "0.1.0",
     "title": "最小探索课程"
   },
-  "content_hash": "bc29548011f9c277a35a22e71746c0cbe8b80df9823d8cc2bbd5a8bf63b2132f",
+  "content_hash": "049c3c4604f6b72de196048c7c14fd9e1c3b9042ef34913fc8c82db68a0f82db",
   "files": [
     {
       "path": "LICENSES.md",
-      "sha256": "07253ea7e4933123a87ca49fd700e8e2aae22579f196265781b1ae9b9332d8d8",
-      "size_bytes": 84
+      "sha256": "332a50009ff37e957e2281afa2eec99a9a3599df6263eb09eca665e20c6b1c6d",
+      "size_bytes": 83
     },
     {
       "path": "course.yaml",
-      "sha256": "8e5e5b9e4aabaae9b8ed96a7642f2c9c918c112d12148c4542cf1573cb4b7fa4",
-      "size_bytes": 536
+      "sha256": "aad1c32e6f28be2f1c73835dcb5188239258c7a3cec3753be6234606c3bb8931",
+      "size_bytes": 535
+    },
+    {
+      "path": "environments/python-basic/environment.yaml",
+      "sha256": "4fc74d645607ece29ecf947e072bb3d5d2dfac80c4a6bb5baf563428b4d1d15d",
+      "size_bytes": 54
     },
     {
       "path": "sources.yaml",
-      "sha256": "b210c03ff0169fe0fe79fc221b9c08c398651723afca8a681ba0b9666d17208e",
-      "size_bytes": 310
+      "sha256": "991d5f3a903d200b414e9e47d8b8242000e585b9bda7a6564dba4c4395e3355b",
+      "size_bytes": 309
     },
     {
       "path": "syllabus/objectives.yaml",
-      "sha256": "a73ccca90dd93d210ed6255a613c160918a9a81b5207484b4d233b642b9061b4",
-      "size_bytes": 66
+      "sha256": "27aec1b76f44bdf5f11477a5fb44b1b8b22793f3b35fe3c7fb2b55d806ef7122",
+      "size_bytes": 65
     },
     {
       "path": "syllabus/units.yaml",
-      "sha256": "0467e3e0847c932642a7f7c25b8fb50fd7165c67b6529dbf08096e517a265317",
-      "size_bytes": 58
+      "sha256": "a98a44ff7f92fb713b5fa0d874cc1853afd7157fc5d7755174e4ba94242e20e8",
+      "size_bytes": 57
+    },
+    {
+      "path": "tutor/policy.yaml",
+      "sha256": "9ebc93947c12c8b7abe80ceae2526e379f6bbe4080008e1043c788c799139879",
+      "size_bytes": 85
     }
   ],
   "protected_material_ids": [],
-  "grader_version": "m0-fixture",
+  "grader_version": "content-sha256:049c3c4604f6b72de196048c7c14fd9e1c3b9042ef34913fc8c82db68a0f82db",
   "environment_digests": [],
-  "lock_hash": "0dffeef1c4ac8a928c498c22f6229071d799d6898784a4a6af00ffef0af1bf23"
+  "lock_hash": "2841a8acba7fac1b6772a72511b50fc80ecb28bf50044087dd5e6400fa2b0307"
 }

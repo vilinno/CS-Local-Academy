@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "package": {
+    "id": "local.cs106a.u0-sample",
+    "version": "0.1.0",
+    "title": "CS106A 本地适配：U0 真实样例",
+    "description": "用于验证课程包整理、锁定、打包与导入边界的单单元样例；不包含 Stanford 教材正文。",
+    "maintainers": [
+      {
+        "name": "CS Academy Local authoring"
+      }
+    ]
+  },
+  "content_hash": "d0ecb9a97ddea5dd34071af559aef1773f97a06d57a38c055c96dcc796f8fe33",
+  "files": [
+    {
+      "path": "LICENSES.md",
+      "sha256": "0918ca1f1e638fd2e650a2bf39f6bb43a43954aff307d218dbf2ab7e02baca99",
+      "size_bytes": 912
+    },
+    {
+      "path": "README.md",
+      "sha256": "6c9fb172a9d50dd59f53267faf288718c7939bfd4df190fc6e5c7edb3a491562",
+      "size_bytes": 1233
+    },
+    {
+      "path": "course.yaml",
+      "sha256": "1889b591bde2f78e745b28ba471bab017cc606a4e797362a992a96796611eedf",
+      "size_bytes": 1209
+    },
+    {
+      "path": "environments/python-basic/Dockerfile",
+      "sha256": "b00207cce9af4fd4b7b7e27c41eb2ec5e011e67ac7469d41b73d2fc3da4d80ea",
+      "size_bytes": 137
+    },
+    {
+      "path": "environments/python-basic/environment.yaml",
+      "sha256": "8be819c690609f5c1216724013a07be7bff39631006afaab28510cabb3686323",
+      "size_bytes": 553
+    },
+    {
+      "path": "labs/u00-environment-check/lab.yaml",
+      "sha256": "04e1e99b0727a112b78477eb0486303928f7510fa05551e9a050675d84ed9edb",
+      "size_bytes": 1386
+    },
+    {
+      "path": "labs/u00-environment-check/starter/README.md",
+      "sha256": "2ee4f97e2a88ced18c411671c38e7e3ebfeb65d0aa5d426d769439cacc284595",
+      "size_bytes": 384
+    },
+    {
+      "path": "labs/u00-environment-check/starter/diagnose.py",
+      "sha256": "6a1aaf55240c2ceff5101562fbad3da6e99bf68755321a61a1258a7f8fd4c2cd",
+      "size_bytes": 233
+    },
+    {
+      "path": "labs/u00-environment-check/tests/test_diagnose.py",
+      "sha256": "589b1638282cc152e1783edc8049395896f3b23f676651eb9f4341f7e693325d",
+      "size_bytes": 310
+    },
+    {
+      "path": "lessons/u00/l01/assessments.yaml",
+      "sha256": "fd3f3fa1d1b5648d20cf6a06e3802d184fbba36b0697a6a9156b0e854aec8958",
+      "size_bytes": 746
+    },
+    {
+      "path": "lessons/u00/l01/guide.zh-CN.md",
+      "sha256": "32cfa4675b54c49b64abb423bed4481770ce50010445af4c85b746ac96b26b79",
+      "size_bytes": 939
+    },
+    {
+      "path": "lessons/u00/l01/lesson.yaml",
+      "sha256": "8f36790a86b405298db6b38e85c0bdfb8e96f54379a8f653ffb14dfe5d0f68da",
+      "size_bytes": 1021
+    },
+    {
+      "path": "lessons/u00/l01/reflection.zh-CN.md",
+      "sha256": "bac437ce60e71dea7246966dcd7a90c2b141162f92f8ba5ff3eb8ef1a63efa46",
+      "size_bytes": 420
+    },
+    {
+      "path": "lessons/u00/l01/resources.yaml",
+      "sha256": "b56593e0be1e50ed7303d4027152a53dd5c393a4ad61603e9532c00002b589e9",
+      "size_bytes": 752
+    },
+    {
+      "path": "lessons/u00/l01/retrieval.zh-CN.md",
+      "sha256": "ea52509e69eec389ce43a0359b9657b5051a9b5360710f6e0994e3e37ffaea82",
+      "size_bytes": 338
+    },
+    {
+      "path": "rubrics/u00-readiness.yaml",
+      "sha256": "900fd0b4c997f2d512327cb818173a34430535be0f2d51f94cc26f4ed161c6ea",
+      "size_bytes": 481
+    },
+    {
+      "path": "sources.yaml",
+      "sha256": "b4ec48261579be0d0b9c418259f77a9a13cd05dc2b7ed01443304e254e46c8bf",
+      "size_bytes": 1451
+    },
+    {
+      "path": "syllabus/objectives.yaml",
+      "sha256": "01ced148a2cce8df0bf0db8f6433507a485c9ef2826b029b508235be1cfef9b4",
+      "size_bytes": 1156
+    },
+    {
+      "path": "syllabus/prerequisites.yaml",
+      "sha256": "0a5f55200f0541d381b860bc36788eb79744c67482de348bcb9531e15250baea",
+      "size_bytes": 226
+    },
+    {
+      "path": "syllabus/units.yaml",
+      "sha256": "13c438067894d2a158215d0db5370fd03f494f5ca14d9ea880efe126e965544f",
+      "size_bytes": 661
+    },
+    {
+      "path": "tutor/policy.yaml",
+      "sha256": "4a83ab78f8d6971b85da05a9dcc6199ea9967309e09d405e00819b29fcc7ae3b",
+      "size_bytes": 694
+    }
+  ],
+  "protected_material_ids": [],
+  "grader_version": "content-sha256:d0ecb9a97ddea5dd34071af559aef1773f97a06d57a38c055c96dcc796f8fe33",
+  "environment_digests": [
+    "docker.io/library/python@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf"
+  ],
+  "lock_hash": "b834fdfc462f5694e195b2033a352bb32c5fd02734e7d7df2cbe224d1e6fbaca"
+}
