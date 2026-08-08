@@ -1,0 +1,91 @@
+{
+  "projectRoot": "E:\\CS Academy Local",
+  "batchFiles": [
+    {
+      "path": "docs/specs/01-技术预研与选型报告_V1.1.md",
+      "language": "markdown",
+      "sizeLines": 222,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "language": "markdown",
+      "sizeLines": 362,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "language": "markdown",
+      "sizeLines": 282,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/04-本地API接口规范_V1.1.md",
+      "language": "markdown",
+      "sizeLines": 377,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "language": "markdown",
+      "sizeLines": 164,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/06-实验运行器安全设计_V1.0.md",
+      "language": "markdown",
+      "sizeLines": 175,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "language": "markdown",
+      "sizeLines": 125,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "language": "markdown",
+      "sizeLines": 160,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/09-课程包制作操作手册_MVP.md",
+      "language": "markdown",
+      "sizeLines": 146,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/10-测试与验收用例_MVP.md",
+      "language": "markdown",
+      "sizeLines": 161,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "language": "markdown",
+      "sizeLines": 53,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "language": "markdown",
+      "sizeLines": 119,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "docs/specs/01-技术预研与选型报告_V1.1.md": [],
+    "docs/specs/02-课程包Schema详细规范_V1.1.md": [],
+    "docs/specs/03-数据库设计与迁移方案_V1.1.md": [],
+    "docs/specs/04-本地API接口规范_V1.1.md": [],
+    "docs/specs/05-AI私教策略与提示词规范_V1.0.md": [],
+    "docs/specs/06-实验运行器安全设计_V1.0.md": [],
+    "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md": [],
+    "docs/specs/08-V1任务分解与开发顺序_V1.0.md": [],
+    "docs/specs/09-课程包制作操作手册_MVP.md": [],
+    "docs/specs/10-测试与验收用例_MVP.md": [],
+    "docs/specs/11-需求设计追踪矩阵_MVP.md": [],
+    "docs/specs/12-桌面信息架构与关键交互_MVP.md": []
+  }
+}

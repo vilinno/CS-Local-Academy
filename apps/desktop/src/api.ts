@@ -98,6 +98,8 @@ export type LearningTask = {
   reason: string;
   estimated_minutes: number;
   status: string;
+  target_definition_id?: string | null;
+  definition_hash?: string | null;
 };
 
 export type TodayPlan = {
@@ -149,11 +151,71 @@ export type LearningSession = {
   id: string;
   task_id: string;
   status: "active" | "completed";
-  current_stage: "teaching" | "practice" | "reflection";
+  current_stage:
+    | "resume"
+    | "retrieval"
+    | "instruction"
+    | "teaching"
+    | "practice"
+    | "lab"
+    | "assessment"
+    | "reflection"
+    | "review";
   task_title: string;
   task_kind: string;
   task_reason: string;
   resume: Record<string, unknown>;
+  delivery: {
+    lesson_id: string;
+    lesson_key: string;
+    title: string;
+    definition_hash: string;
+    stages: Array<{
+      key: string;
+      estimated_minutes: number;
+      status: "completed" | "current" | "locked";
+    }>;
+    current: {
+      key: string;
+      estimated_minutes: number;
+      resources: Array<{
+        id: string;
+        resource_key: string;
+        resource_type: "markdown" | "prompt" | "external_link";
+        title: string;
+        content_text: string | null;
+        external_url: string | null;
+      }>;
+      assessment_group: {
+        id: string;
+        title: string;
+        required: boolean;
+        items: Array<{
+          id: string;
+          item_key: string;
+          type: "single_choice" | "multiple_choice" | "true_false" | "short_text" | "structured_text";
+          prompt: string;
+          config: {
+            options?: Array<{ id: string; label: string }>;
+            minimum_characters?: number;
+          };
+          latest_outcome: "correct" | "incorrect" | "submitted" | "rejected" | null;
+          latest_feedback: { message: string; retry_allowed: boolean } | null;
+        }>;
+      } | null;
+      lab_definition_id: string | null;
+      is_final: boolean;
+    };
+  } | null;
+};
+
+export type AssessmentAttempt = {
+  id: string;
+  session_id: string;
+  assessment_item_id: string;
+  outcome: "correct" | "incorrect" | "submitted" | "rejected";
+  feedback: { message: string; retry_allowed: boolean };
+  created_at: string;
 };
 
 export type QuickNote = {
@@ -161,6 +223,60 @@ export type QuickNote = {
   session_id: string | null;
   body: string;
   created_at: string;
+};
+
+export type UserDocument = {
+  id: string;
+  course_id: string | null;
+  course_title: string | null;
+  title: string;
+  source_name: string;
+  mime_type: "application/pdf" | "text/markdown" | "text/plain";
+  status: "ready" | "text_unavailable";
+  page_count: number | null;
+  locator_count: number;
+  sha256: string;
+  size_bytes: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DocumentLocator = {
+  id: string;
+  document_id: string;
+  locator_type: "page" | "section" | "line_range";
+  label: string;
+  position_start: number;
+  position_end: number;
+  content_text: string;
+  content_hash: string;
+  sort_order: number;
+  created_at: string;
+};
+
+export type LearningNote = {
+  id: string;
+  title: string;
+  body_markdown: string;
+  course_id: string | null;
+  course_title: string | null;
+  unit_key: string | null;
+  objective_key: string | null;
+  session_id: string | null;
+  workspace_id: string | null;
+  version: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LearningNoteInput = {
+  title: string;
+  body_markdown: string;
+  course_id?: string | null;
+  unit_key?: string | null;
+  objective_key?: string | null;
+  session_id?: string | null;
+  workspace_id?: string | null;
 };
 
 export type ReviewTask = {
@@ -177,6 +293,8 @@ export type LabDefinition = {
   title: string;
   summary: string;
   runner_type: "python_project" | "notebook";
+  source_kind?: "built_in" | "course_package";
+  learning_task_id?: string | null;
   workspace_id: string | null;
   workspace_status: "ready" | "running" | "needs_attention" | null;
 };
@@ -188,7 +306,10 @@ export type LabWorkspace = {
   lab_title: string;
   lab_summary: string;
   runner_type: "python_project" | "notebook";
+  source_kind?: "built_in" | "course_package";
+  learning_task_id?: string | null;
   editable_files: string[];
+  snapshot_files?: string[];
   created_at: string;
   updated_at: string;
 };
@@ -211,6 +332,7 @@ export type TestRun = {
   status: string;
   score: number | null;
   max_score: number | null;
+  runner_image_digest?: string | null;
   summary: { message?: string; passed?: boolean };
   error_code: string | null;
   events_path: string;
@@ -519,6 +641,30 @@ export function saveSession(
   });
 }
 
+export function completeSessionStage(
+  id: string,
+  stage: LearningSession["current_stage"],
+  response: Record<string, unknown>,
+): Promise<LearningSession> {
+  return request<LearningSession>(`/api/v1/study-sessions/${id}/stages/${stage}/complete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ response }),
+  });
+}
+
+export function submitAssessmentAttempt(
+  sessionId: string,
+  assessmentItemId: string,
+  answer: string | string[] | boolean,
+): Promise<AssessmentAttempt> {
+  return request<AssessmentAttempt>(`/api/v1/assessment-items/${assessmentItemId}/attempts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, answer }),
+  });
+}
+
 export function completeSession(id: string, reflection: string): Promise<LearningSession> {
   return request<LearningSession>(`/api/v1/study-sessions/${id}/complete`, {
     method: "POST",
@@ -536,6 +682,67 @@ export function createNote(body: string, sessionId?: string): Promise<QuickNote>
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ body, session_id: sessionId ?? null }),
+  });
+}
+
+export function getUserDocuments(query = ""): Promise<{ items: UserDocument[] }> {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("query", query.trim());
+  const suffix = params.size ? `?${params.toString()}` : "";
+  return request<{ items: UserDocument[] }>(`/api/v1/user-documents${suffix}`);
+}
+
+export function importUserDocument(
+  fileHandleId: string,
+  courseId?: string | null,
+): Promise<{ status: string; document: UserDocument }> {
+  return request("/api/v1/user-documents/import-jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      file_handle_id: fileHandleId,
+      course_id: courseId || null,
+    }),
+  });
+}
+
+export function getDocumentLocators(
+  documentId: string,
+  query = "",
+  offset = 0,
+  limit = 100,
+): Promise<{ items: DocumentLocator[] }> {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("query", query.trim());
+  if (offset) params.set("offset", String(offset));
+  params.set("limit", String(limit));
+  const suffix = params.size ? `?${params.toString()}` : "";
+  return request<{ items: DocumentLocator[] }>(
+    `/api/v1/user-documents/${documentId}/locators${suffix}`,
+  );
+}
+
+export function getLearningNotes(): Promise<{ items: LearningNote[] }> {
+  return request<{ items: LearningNote[] }>("/api/v1/learning-notes");
+}
+
+export function createLearningNote(payload: LearningNoteInput): Promise<LearningNote> {
+  return request<LearningNote>("/api/v1/learning-notes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateLearningNote(
+  noteId: string,
+  expectedVersion: number,
+  payload: LearningNoteInput,
+): Promise<LearningNote> {
+  return request<LearningNote>(`/api/v1/learning-notes/${noteId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, expected_version: expectedVersion }),
   });
 }
 
@@ -656,6 +863,7 @@ export function validateBackup(backupId: string): Promise<{
   database_integrity: "ok";
   foreign_key_issues: number;
   snapshot_reference_count: number;
+  document_reference_count: number;
   file_count: number;
 }> {
   return request("/api/v1/restore-validation-jobs", {

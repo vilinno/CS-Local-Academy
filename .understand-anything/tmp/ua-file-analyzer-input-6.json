@@ -1,0 +1,42 @@
+{
+  "projectRoot": "E:\\CS Academy Local",
+  "batchFiles": [
+    {
+      "path": "docs/00-设计治理与ADR规范.md",
+      "language": "markdown",
+      "sizeLines": 625,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "language": "markdown",
+      "sizeLines": 1050,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/02-评审意见修订追踪表.md",
+      "language": "markdown",
+      "sizeLines": 86,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/03-开发前文档评审记录.md",
+      "language": "markdown",
+      "sizeLines": 116,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/README.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "docs/00-设计治理与ADR规范.md": [],
+    "docs/01-CS_Academy_Local_PRD_V1.1.md": [],
+    "docs/02-评审意见修订追踪表.md": [],
+    "docs/03-开发前文档评审记录.md": [],
+    "docs/README.md": []
+  }
+}

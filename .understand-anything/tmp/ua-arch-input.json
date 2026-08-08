@@ -1,0 +1,1819 @@
+{
+  "fileNodes": [
+    {
+      "id": "file:services/academy-core/academy_core/auth.py",
+      "type": "file",
+      "name": "auth.py",
+      "filePath": "services/academy-core/academy_core/auth.py",
+      "summary": "提供 loopback HTTP 请求的 Bearer Token 提取、恒定时间比较与来源白名单检查，是 UI/Core 双 Token 安全边界的基础工具。",
+      "tags": [
+        "认证",
+        "安全边界",
+        "token-校验"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/config.py",
+      "type": "file",
+      "name": "config.py",
+      "filePath": "services/academy-core/academy_core/config.py",
+      "summary": "集中定义 Sidecar 运行设置，并从环境变量解析数据目录、双 Token、来源白名单、租约时限和测试模式。",
+      "tags": [
+        "配置",
+        "环境变量",
+        "sidecar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/database.py",
+      "type": "file",
+      "name": "database.py",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "summary": "负责 SQLite 版本门、WAL 安全判定、SQLAlchemy 引擎初始化与 Alembic 升级，并返回实际数据库运行信息。",
+      "tags": [
+        "数据库",
+        "sqlite",
+        "migration",
+        "版本门"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/errors.py",
+      "type": "file",
+      "name": "errors.py",
+      "filePath": "services/academy-core/academy_core/errors.py",
+      "summary": "构造统一且可追踪的 API 错误响应，封装错误码、消息、请求 ID、详情和建议动作。",
+      "tags": [
+        "错误处理",
+        "api-响应",
+        "可观测性"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/jobs.py",
+      "type": "file",
+      "name": "jobs.py",
+      "filePath": "services/academy-core/academy_core/jobs.py",
+      "summary": "实现 M0 探针任务服务，覆盖幂等创建、异步执行、事件追加、取消、重试和 SSE 事件帧序列化。",
+      "tags": [
+        "任务服务",
+        "异步任务",
+        "sse",
+        "幂等"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/main.py",
+      "type": "file",
+      "name": "main.py",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "summary": "FastAPI Sidecar 主入口，装配认证中间件、运行时依赖、健康与任务 API、凭据租约、文件 handle 和不可变发送预览端点。",
+      "tags": [
+        "入口点",
+        "fastapi",
+        "api-handler",
+        "安全边界"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "file",
+      "name": "runtime.py",
+      "filePath": "services/academy-core/academy_core/storage/runtime.py",
+      "summary": "以原子 JSON 文件维护 M0 任务、事件和发送预览运行时账本，并在重启时将遗留运行任务对账为中断状态。",
+      "tags": [
+        "运行时存储",
+        "原子写入",
+        "恢复",
+        "任务账本"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/transfers.py",
+      "type": "file",
+      "name": "transfers.py",
+      "filePath": "services/academy-core/academy_core/transfers.py",
+      "summary": "实现云端发送预览的暂存、内容哈希、过期校验、显式批准和一次性消费，确保批准绑定不可变快照。",
+      "tags": [
+        "隐私",
+        "不可变快照",
+        "一次性批准",
+        "安全"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/commands.rs",
+      "type": "file",
+      "name": "commands.rs",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "summary": "实现窄化的 Tauri 高权限命令，包括文件选择 handle、Credential Manager 操作、凭据租约桥接、固定工作区编辑器启动、通知和退出。",
+      "tags": [
+        "tauri-command",
+        "安全边界",
+        "桌面桥接",
+        "windows"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/credential.rs",
+      "type": "file",
+      "name": "credential.rs",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "summary": "封装 Provider 密钥存取，在 Windows 使用 Credential Manager，并为非 Windows 构建提供进程内回退实现。",
+      "tags": [
+        "凭据存储",
+        "credential-manager",
+        "安全",
+        "windows"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "通过 cfg 条件编译隔离 Windows Credential API 与非 Windows 回退路径。"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/main.rs",
+      "type": "file",
+      "name": "main.rs",
+      "filePath": "apps/desktop/src-tauri/src/main.rs",
+      "summary": "Tauri 桌面应用入口，生成 UI/Core Token、启动 Python Sidecar、注册窄化命令，并把运行时连接信息注入 WebView。",
+      "tags": [
+        "入口点",
+        "tauri",
+        "sidecar",
+        "依赖装配"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "type": "file",
+      "name": "sidecar.rs",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "summary": "管理 FastAPI Sidecar 子进程生命周期，传入双 Token 与数据目录，读取 ready 消息，并在停止或析构时清理进程。",
+      "tags": [
+        "sidecar",
+        "进程管理",
+        "ready-协议",
+        "生命周期"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src/App.tsx",
+      "type": "file",
+      "name": "App.tsx",
+      "filePath": "apps/desktop/src/App.tsx",
+      "summary": "M0 React 技术壳页面，展示 Sidecar 健康与系统状态，并支持创建、轮询和取消安全探针任务。",
+      "tags": [
+        "react-component",
+        "m0-界面",
+        "任务状态",
+        "健康检查"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src/api.ts",
+      "type": "file",
+      "name": "api.ts",
+      "filePath": "apps/desktop/src/api.ts",
+      "summary": "封装前端到本地 FastAPI Sidecar 的 HTTP 客户端，读取 Tauri 注入配置并为业务请求附加 UI Token。",
+      "tags": [
+        "api-client",
+        "ui-token",
+        "loopback-http",
+        "类型定义"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src/main.tsx",
+      "type": "file",
+      "name": "main.tsx",
+      "filePath": "apps/desktop/src/main.tsx",
+      "summary": "React 前端入口，将 App 组件挂载到根 DOM 节点并启用 StrictMode。",
+      "tags": [
+        "入口点",
+        "react",
+        "strict-mode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "summary": "仓库级智能体长期约束，规定文档优先级、M0 范围门、架构与安全边界、修改质量规则及完成交接标准。",
+      "tags": [
+        "项目治理",
+        "安全约束",
+        "范围门",
+        "智能体规范"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:HANDOVER.md",
+      "type": "document",
+      "name": "HANDOVER.md",
+      "filePath": "HANDOVER.md",
+      "summary": "项目当前事实快照，记录 M0 已实现和已验证内容、尚未验证项、Docker 阻塞、冻结决策及下一步最小任务。",
+      "tags": [
+        "项目交接",
+        "m0",
+        "验证状态",
+        "风险记录"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "仓库开发入口，简述单用户本地学习系统定位、M0 当前实现范围以及 Python、合约和前端检查命令。",
+      "tags": [
+        "documentation",
+        "入口点",
+        "m0",
+        "开发指南"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "package.json",
+      "summary": "定义 Node workspace、项目元数据，以及合约生成、Python 测试、桌面类型检查和构建脚本。",
+      "tags": [
+        "configuration",
+        "npm-workspace",
+        "build-system",
+        "脚本"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:pyproject.toml",
+      "type": "config",
+      "name": "pyproject.toml",
+      "filePath": "pyproject.toml",
+      "summary": "定义 Python 3.12 项目、FastAPI/SQLAlchemy/Alembic 等 M0 依赖、setuptools 包发现规则和 pytest 配置。",
+      "tags": [
+        "configuration",
+        "python",
+        "依赖管理",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:requirements.txt",
+      "type": "document",
+      "name": "requirements.txt",
+      "filePath": "requirements.txt",
+      "summary": "开发与测试环境的最小安装入口，通过可编辑安装复用 pyproject 依赖并额外固定 pytest 版本范围。",
+      "tags": [
+        "依赖清单",
+        "python",
+        "测试环境"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "apps/desktop/index.html",
+      "summary": "桌面前端的 HTML 启动页，设置中文语言、最小 CSP 和 React 挂载节点，并从 main.tsx 启动模块脚本。",
+      "tags": [
+        "entry-point",
+        "html-shell",
+        "content-security-policy"
+      ],
+      "complexity": "simple",
+      "languageNotes": "通过 meta CSP 将资源限制在本地来源，并仅允许连接 loopback HTTP 服务。"
+    },
+    {
+      "id": "config:apps/desktop/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "apps/desktop/package.json",
+      "summary": "定义 Tauri 2、React 19 与 Vite 桌面前端的依赖，以及开发、类型检查和桌面构建命令。",
+      "tags": [
+        "configuration",
+        "build-system",
+        "desktop-frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "apps/desktop/tsconfig.json",
+      "summary": "为桌面 React 源码启用严格 TypeScript、ES2022、Bundler 模块解析和无输出类型检查。",
+      "tags": [
+        "configuration",
+        "typescript",
+        "type-checking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/00-设计治理与ADR规范.md",
+      "type": "document",
+      "name": "00-设计治理与ADR规范.md",
+      "filePath": "docs/00-设计治理与ADR规范.md",
+      "summary": "规定产品宪章、PRD、ADR、详细规范、机器契约与实现测试的分层优先级，并定义版本、变更、开放问题和联动评审流程。",
+      "tags": [
+        "documentation",
+        "design-governance",
+        "architecture-decision"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "document",
+      "name": "01-CS_Academy_Local_PRD_V1.1.md",
+      "filePath": "docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "summary": "定义 CS Academy Local V1 的产品定位、课程制度、信任模型、学习闭环、AI 与隐私边界，以及工程验收和产品有效性标准。",
+      "tags": [
+        "documentation",
+        "product-requirements",
+        "scope-baseline"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/02-评审意见修订追踪表.md",
+      "type": "document",
+      "name": "02-评审意见修订追踪表.md",
+      "filePath": "docs/02-评审意见修订追踪表.md",
+      "summary": "追踪开发前评审意见的分批处理、联动复审和最小文档补齐情况，为缺陷关闭提供可审计记录。",
+      "tags": [
+        "documentation",
+        "review-tracking",
+        "change-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/03-开发前文档评审记录.md",
+      "type": "document",
+      "name": "03-开发前文档评审记录.md",
+      "filePath": "docs/03-开发前文档评审记录.md",
+      "summary": "记录两轮开发前文档评审的准则、问题修订、一致性与安全检查，并确认文档包仅为 conditionally_approved。",
+      "tags": [
+        "documentation",
+        "review-record",
+        "quality-gate"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/README.md",
+      "summary": "索引正式开发前最小文档包，说明基线文件、阅读顺序、M0 开发门和历史文档地位。",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "document-index"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "type": "document",
+      "name": "ADR-0001-tauri-python-sidecar.md",
+      "filePath": "docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "summary": "决定桌面层采用 Tauri 2，并以 Python Sidecar 承载教学核心，同时规定生命周期、风险验证和回滚条件。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "desktop-sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "type": "document",
+      "name": "ADR-0002-loopback-http-business-api.md",
+      "filePath": "docs/adr/ADR-0002-loopback-http-business-api.md",
+      "summary": "决定普通业务通信采用受认证的 loopback HTTP，并明确令牌、安全边界、验证方式与回滚条件。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "loopback-http"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "type": "document",
+      "name": "ADR-0003-privileged-tauri-command-surface.md",
+      "filePath": "docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "summary": "将凭据、文件选择、通知和外部工具启动等高权限能力限制在窄化的 Tauri Command Surface 中。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "privilege-boundary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "type": "document",
+      "name": "ADR-0004-paused-primary-does-not-release-slot.md",
+      "filePath": "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "summary": "确立主线课程暂停时仍占用唯一主线名额，只有正式退课完成后才能释放名额。",
+      "tags": [
+        "documentation",
+        "product-decision",
+        "enrollment-policy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "type": "document",
+      "name": "ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "filePath": "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "summary": "区分 V1 工程发布验收与真实学习效果验证，防止以技术完成替代产品有效性证据。",
+      "tags": [
+        "documentation",
+        "product-decision",
+        "acceptance-gate"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "type": "document",
+      "name": "ADR-0006-untrusted-course-package-lifecycle.md",
+      "filePath": "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "summary": "规定不可信课程包必须经过导入、验证、显式信任与执行授权等门控后才能激活使用。",
+      "tags": [
+        "documentation",
+        "security-decision",
+        "course-package-trust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "type": "document",
+      "name": "ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "filePath": "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "summary": "要求每次云端发送批准绑定不可变内容快照，并以一次性消费阻止源内容变化后的授权重放。",
+      "tags": [
+        "documentation",
+        "privacy-decision",
+        "immutable-snapshot"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "document",
+      "name": "ADR-0008-active-enrollment-pins-course-content.md",
+      "filePath": "docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "summary": "要求活动课程固定课程包版本、内容哈希与相关执行摘要，使学习和评分证据保持可追溯。",
+      "tags": [
+        "documentation",
+        "data-integrity",
+        "content-pinning"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "document",
+      "name": "ADR-0009-rich-content-is-untrusted.md",
+      "filePath": "docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "summary": "将课程和模型产生的 Markdown、HTML、SVG 与 Notebook 输出视为不可信内容并要求清洗与能力隔离。",
+      "tags": [
+        "documentation",
+        "security-decision",
+        "content-sanitization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+      "type": "document",
+      "name": "ADR-0010-fetch-stream-sse.md",
+      "filePath": "docs/adr/ADR-0010-fetch-stream-sse.md",
+      "summary": "决定长任务事件使用可携带认证头的 fetch 流读取 SSE，并规定断线、取消和事件序号语义。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "streaming-events"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "type": "document",
+      "name": "ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "filePath": "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "summary": "决定本地持久化采用 SQLite、SQLAlchemy 2.x 与 Alembic，并约束版本门、迁移和恢复验证。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "database-migration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "type": "document",
+      "name": "01-技术预研与选型报告_V1.1.md",
+      "filePath": "docs/specs/01-技术预研与选型报告_V1.1.md",
+      "summary": "给出 Tauri、FastAPI、loopback HTTP、Worker、SQLite 与安全桥接的技术选型，并定义 M0 风险验证与降级路径。",
+      "tags": [
+        "documentation",
+        "technical-architecture",
+        "m0-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "type": "document",
+      "name": "02-课程包Schema详细规范_V1.1.md",
+      "filePath": "docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "summary": "定义课程包目录、CourseRef、教学实体、条件 DSL、实验环境、锁文件、信任授权和机器契约。",
+      "tags": [
+        "documentation",
+        "course-schema",
+        "contract-definition"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "type": "document",
+      "name": "03-数据库设计与迁移方案_V1.1.md",
+      "filePath": "docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "summary": "规定 SQLite 表结构、文件记录、学习证据、云端快照、Job 事件、事务、备份恢复和 Alembic 迁移策略。",
+      "tags": [
+        "documentation",
+        "database-design",
+        "migration-strategy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "document",
+      "name": "04-本地API接口规范_V1.1.md",
+      "filePath": "docs/specs/04-本地API接口规范_V1.1.md",
+      "summary": "定义本地 API 的认证、错误、幂等、SSE、课程包、Enrollment、实验、Tutor、备份和 OpenAPI 契约。",
+      "tags": [
+        "documentation",
+        "api-contract",
+        "security-boundary"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "type": "document",
+      "name": "05-AI私教策略与提示词规范_V1.0.md",
+      "filePath": "docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "summary": "约束 AI 私教的苏格拉底式提示层级、输入输出 Schema、泄漏检查、强制解锁补偿、审计与隐私。",
+      "tags": [
+        "documentation",
+        "ai-tutoring",
+        "answer-leakage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "document",
+      "name": "06-实验运行器安全设计_V1.0.md",
+      "filePath": "docs/specs/06-实验运行器安全设计_V1.0.md",
+      "summary": "定义实验 Runner 的信任门、Docker 隔离、快照、隐藏测试、评分、资源限制、取消恢复与日志脱敏。",
+      "tags": [
+        "documentation",
+        "sandbox-security",
+        "experiment-runner"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "type": "document",
+      "name": "07-CS106A课程资源调查与适配计划_V1.0.md",
+      "filePath": "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "summary": "说明 CS106A 官方资源、许可边界、课程结构、实验与评分映射，以及首批本地适配顺序。",
+      "tags": [
+        "documentation",
+        "course-adaptation",
+        "content-licensing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "type": "document",
+      "name": "08-V1任务分解与开发顺序_V1.0.md",
+      "filePath": "docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "summary": "将 V1 拆分为 M0 至 M8 的顺序里程碑，规定 Definition of Done、范围门和首个 M0 纵向切片。",
+      "tags": [
+        "documentation",
+        "delivery-plan",
+        "milestone-gate"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/09-课程包制作操作手册_MVP.md",
+      "type": "document",
+      "name": "09-课程包制作操作手册_MVP.md",
+      "filePath": "docs/specs/09-课程包制作操作手册_MVP.md",
+      "summary": "提供课程包从目录、来源、目标、课时和实验编写到验证、锁定、试学与发布检查的操作流程。",
+      "tags": [
+        "documentation",
+        "authoring-guide",
+        "course-package"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "type": "document",
+      "name": "10-测试与验收用例_MVP.md",
+      "filePath": "docs/specs/10-测试与验收用例_MVP.md",
+      "summary": "定义 M0 阻塞用例、课程制度、实验评分、AI 隐私、备份迁移和端到端场景的测试与验收门。",
+      "tags": [
+        "documentation",
+        "test-plan",
+        "acceptance-criteria"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "type": "document",
+      "name": "11-需求设计追踪矩阵_MVP.md",
+      "filePath": "docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "summary": "把核心需求和非功能需求映射到设计规范、测试用例与里程碑，提供需求覆盖的追踪入口。",
+      "tags": [
+        "documentation",
+        "traceability-matrix",
+        "requirements-coverage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "type": "document",
+      "name": "12-桌面信息架构与关键交互_MVP.md",
+      "filePath": "docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "summary": "定义桌面应用的主导航、托盘通知、今日页、学习会话、实验工作台、AI 私教和恢复流程。",
+      "tags": [
+        "documentation",
+        "information-architecture",
+        "desktop-interaction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "type": "document",
+      "name": "LICENSES.md",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "summary": "说明该最小课程 fixture 仅用于本地自动测试，且不包含第三方课程材料。",
+      "tags": [
+        "文档",
+        "许可",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "type": "config",
+      "name": "course.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "summary": "定义最小探索课程包的标识、双语设置、内容入口、严格苏格拉底式私教策略、Python 运行环境和完成条件。",
+      "tags": [
+        "配置",
+        "课程包",
+        "探索课程",
+        "安全策略"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "type": "config",
+      "name": "sources.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "summary": "记录最小 fixture 的本地创作来源、审查时间和仅限测试的许可结论。",
+      "tags": [
+        "配置",
+        "来源追踪",
+        "许可",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.understand-anything/.understandignore",
+      "type": "file",
+      "name": ".understandignore",
+      "filePath": ".understand-anything/.understandignore",
+      "summary": "规定代码知识图谱扫描的排除范围，过滤本地数据、编辑器目录、生成物和历史评审产物，同时保留测试、脚本与正式文档。",
+      "tags": [
+        "配置",
+        "代码分析",
+        "排除规则"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.understand-anything/config.json",
+      "type": "config",
+      "name": "config.json",
+      "filePath": ".understand-anything/config.json",
+      "summary": "将 Understand Anything 的文本输出语言固定为简体中文。",
+      "tags": [
+        "配置",
+        "知识图谱",
+        "本地化"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.understand-anything/tmp/ua-scan-files.stderr.txt",
+      "type": "document",
+      "name": "ua-scan-files.stderr.txt",
+      "filePath": ".understand-anything/tmp/ua-scan-files.stderr.txt",
+      "summary": "保存项目扫描器的标准错误诊断，记录扫描文件数、忽略数量、复杂度以及 PowerShell 对原生错误流的包装信息。",
+      "tags": [
+        "诊断",
+        "扫描日志",
+        "临时文件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/build.rs",
+      "type": "file",
+      "name": "build.rs",
+      "filePath": "apps/desktop/src-tauri/build.rs",
+      "summary": "Tauri 桌面壳的 Rust 构建脚本，委托 tauri-build 生成编译期资源与配置。",
+      "tags": [
+        "构建脚本",
+        "tauri",
+        "rust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/capabilities/default.json",
+      "type": "config",
+      "name": "default.json",
+      "filePath": "apps/desktop/src-tauri/capabilities/default.json",
+      "summary": "为主窗口声明 M0 最小 Tauri capability，仅授予 core 默认权限。",
+      "tags": [
+        "配置",
+        "tauri",
+        "capability",
+        "最小权限"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "apps/desktop/src-tauri/Cargo.toml",
+      "summary": "定义 Windows Tauri 桌面壳的 Rust 包、构建依赖以及 HTTP、序列化、随机数、UUID 和 Credential Manager 所需依赖。",
+      "tags": [
+        "配置",
+        "rust",
+        "tauri",
+        "依赖管理"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "type": "config",
+      "name": "ic_launcher.xml",
+      "filePath": "apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "summary": "定义 Android 自适应启动图标的前景资源与背景颜色引用。",
+      "tags": [
+        "配置",
+        "图标",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "type": "config",
+      "name": "ic_launcher_background.xml",
+      "filePath": "apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "summary": "为 Android 启动图标提供白色背景颜色资源。",
+      "tags": [
+        "配置",
+        "图标",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/icons/icon.icns",
+      "type": "file",
+      "name": "icon.icns",
+      "filePath": "apps/desktop/src-tauri/icons/icon.icns",
+      "summary": "保存 Tauri 脚手架中的 ICNS 应用图标二进制资源；V1 桌面验收目标仍为 Windows。",
+      "tags": [
+        "图标",
+        "二进制资源",
+        "tauri"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/tauri.conf.json",
+      "type": "config",
+      "name": "tauri.conf.json",
+      "filePath": "apps/desktop/src-tauri/tauri.conf.json",
+      "summary": "配置 CS Academy Local 主窗口、Vite 开发地址、前端产物和限制 loopback 连接的 CSP，并在 M0 中关闭安装包构建。",
+      "tags": [
+        "配置",
+        "tauri",
+        "csp",
+        "桌面窗口"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src/styles.css",
+      "type": "file",
+      "name": "styles.css",
+      "filePath": "apps/desktop/src/styles.css",
+      "summary": "定义 M0 技术壳的响应式布局、状态卡片、探针操作区和健康状态视觉反馈。",
+      "tags": [
+        "样式",
+        "响应式",
+        "状态界面",
+        "m0"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "使用 CSS Grid、Flexbox、clamp 与媒体查询实现无额外设计系统的最小响应式界面。"
+    },
+    {
+      "id": "file:apps/desktop/src/vite-env.d.ts",
+      "type": "file",
+      "name": "vite-env.d.ts",
+      "filePath": "apps/desktop/src/vite-env.d.ts",
+      "summary": "引入 Vite 客户端类型声明，使桌面前端获得构建环境类型支持。",
+      "tags": [
+        "类型声明",
+        "vite",
+        "typescript"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/vite.config.ts",
+      "type": "file",
+      "name": "vite.config.ts",
+      "filePath": "apps/desktop/vite.config.ts",
+      "summary": "启用 React 插件并将 Vite 开发服务器固定在 127.0.0.1:1420，端口冲突时直接失败。",
+      "tags": [
+        "配置",
+        "vite",
+        "react",
+        "loopback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/contracts/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "packages/contracts/package.json",
+      "summary": "声明私有 ESM 契约包，并将包根导出指向 TypeScript 入口。",
+      "tags": [
+        "配置",
+        "契约",
+        "typescript",
+        "包清单"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packages/contracts/src/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "packages/contracts/src/index.ts",
+      "summary": "作为契约包入口，从 OpenAPI 生成物重新导出 ApiPath 类型。",
+      "tags": [
+        "入口点",
+        "barrel",
+        "契约",
+        "类型定义"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "type": "config",
+      "name": "course.yaml",
+      "filePath": "packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "summary": "为路径穿越防护测试提供最小非法课程包元数据，配合恶意压缩包 fixture 验证 zip-slip 拒绝逻辑。",
+      "tags": [
+        "配置",
+        "非法-fixture",
+        "路径安全",
+        "测试"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "type": "config",
+      "name": "objectives.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "summary": "定义最小探索课程的单个学习目标：解释循环条件。",
+      "tags": [
+        "配置",
+        "课程目标",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "type": "config",
+      "name": "units.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "summary": "定义最小探索课程的首个 exploration 单元及其顺序。",
+      "tags": [
+        "配置",
+        "课程单元",
+        "探索课程",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:packages/course-schema/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "packages/course-schema/README.md",
+      "summary": "说明课程包 JSON Schema 是机器契约单一来源，并限定 M0 仅验证 fixture、路径安全、压缩包安全与信任生命周期。",
+      "tags": [
+        "文档",
+        "课程包",
+        "schema",
+        "m0范围"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "type": "config",
+      "name": "course.schema.json",
+      "filePath": "packages/course-schema/schema/1.0/course.schema.json",
+      "summary": "以 JSON Schema 2020-12 定义课程包 1.0 的必填结构、包标识与版本格式、语言模式、内容引用、策略、运行环境和完成条件。",
+      "tags": [
+        "配置",
+        "json-schema",
+        "课程包",
+        "契约"
+      ],
+      "complexity": "simple",
+      "languageNotes": "采用 additionalProperties 分层控制：根对象封闭，子对象允许兼容性扩展。"
+    },
+    {
+      "id": "document:packages/runner/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "packages/runner/README.md",
+      "summary": "界定 M0 Runner 只生成并检查受限 Docker 参数，不执行课程代码，同时保留正式 Runner 的信任、快照、资源、取消和清理边界。",
+      "tags": [
+        "文档",
+        "runner",
+        "docker",
+        "安全边界"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/course_cli.py",
+      "type": "file",
+      "name": "course_cli.py",
+      "filePath": "scripts/course_cli.py",
+      "summary": "提供课程包 validate、inspect、lock 和 pack 命令，执行 Schema 校验、安全路径检查、确定性内容哈希和规范化锁文件生成。",
+      "tags": [
+        "命令行",
+        "课程包",
+        "validation",
+        "打包"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/generate_contracts.py",
+      "type": "file",
+      "name": "generate_contracts.py",
+      "filePath": "scripts/generate_contracts.py",
+      "summary": "从 FastAPI OpenAPI 单一事实来源生成 openapi.json、TypeScript 接口和 API 路径联合类型。",
+      "tags": [
+        "代码生成",
+        "openapi",
+        "typescript",
+        "契约"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/m0_verify.py",
+      "type": "file",
+      "name": "m0_verify.py",
+      "filePath": "scripts/m0_verify.py",
+      "summary": "汇总 Python 测试、契约生成和 Docker daemon 检查的可重复 M0 证据，并区分严格模式下的 Docker 专用失败码。",
+      "tags": [
+        "验证脚本",
+        "m0",
+        "docker",
+        "测试"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/windows_m0.ps1",
+      "type": "file",
+      "name": "windows_m0.ps1",
+      "filePath": "scripts/windows_m0.ps1",
+      "summary": "串联严格 M0 验证、前端类型与构建、Rust 检查及 Tauri release 生命周期烟测，并检查 FastAPI Sidecar 子进程。",
+      "tags": [
+        "powershell",
+        "windows",
+        "m0-gate",
+        "生命周期"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "使用 try/finally 保证目录栈与桌面进程清理，并通过参数化进程 API 避免 Shell 拼接。"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "services/academy-core/academy_core/__init__.py",
+      "summary": "标记 academy_core 为 Python 包并声明 M0 教学核心包说明。",
+      "tags": [
+        "包入口",
+        "python",
+        "教学核心"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/course_packages.py",
+      "type": "file",
+      "name": "course_packages.py",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "summary": "实现课程包安全路径、ZIP 防护、确定性内容哈希和 Imported 到 Active 的显式信任生命周期门控。",
+      "tags": [
+        "课程包",
+        "路径安全",
+        "状态机",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/db_models.py",
+      "type": "file",
+      "name": "db_models.py",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "summary": "声明 M0 所需的 SQLAlchemy 用户配置、应用设置、文件记录和课程包索引模型，作为 Alembic metadata 来源。",
+      "tags": [
+        "sqlalchemy",
+        "数据模型",
+        "sqlite",
+        "m0"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/runner.py",
+      "type": "file",
+      "name": "runner.py",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "summary": "定义 M0 Docker 执行默认限制与安全策略，探测 daemon，并以参数列表构造摘要固定的受限容器命令。",
+      "tags": [
+        "docker",
+        "runner",
+        "安全策略",
+        "资源限制"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/security/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "services/academy-core/academy_core/security/__init__.py",
+      "summary": "标记教学核心的安全处理模块为 Python 子包。",
+      "tags": [
+        "包入口",
+        "安全",
+        "python"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/security/sanitize.py",
+      "type": "file",
+      "name": "sanitize.py",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "summary": "对不可信 HTML、SVG、Mermaid 与 Notebook 输出执行白名单清洗或拒绝，并返回删除项目与阻断状态。",
+      "tags": [
+        "内容清洗",
+        "不可信内容",
+        "html",
+        "notebook"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/storage/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "services/academy-core/academy_core/storage/__init__.py",
+      "summary": "标记教学核心存储能力的 Python 子包边界。",
+      "tags": [
+        "包入口",
+        "存储",
+        "python"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:services/academy-core/alembic.ini",
+      "type": "config",
+      "name": "alembic.ini",
+      "filePath": "services/academy-core/alembic.ini",
+      "summary": "配置 Alembic migration 目录、M0 SQLite URL 和控制台日志级别。",
+      "tags": [
+        "配置",
+        "alembic",
+        "sqlite",
+        "migration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/migrations/env.py",
+      "type": "file",
+      "name": "env.py",
+      "filePath": "services/academy-core/migrations/env.py",
+      "summary": "连接 Alembic 配置与 SQLAlchemy Base.metadata，并按运行模式执行离线或在线 migration。",
+      "tags": [
+        "alembic",
+        "migration",
+        "sqlalchemy",
+        "入口点"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "type": "file",
+      "name": "0001_profile_files_packages.py",
+      "filePath": "services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "summary": "首个 Alembic migration，建立用户配置、应用设置、文件记录和课程包索引四张 M0 表，并提供逆序回滚。",
+      "tags": [
+        "alembic",
+        "migration",
+        "sqlite",
+        "m0"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/conftest.py",
+      "type": "file",
+      "name": "conftest.py",
+      "filePath": "tests/conftest.py",
+      "summary": "提供隔离数据目录的 FastAPI 应用、TestClient 以及 UI/Core 双 Token pytest fixtures。",
+      "tags": [
+        "test",
+        "pytest",
+        "fixture",
+        "fastapi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/e2e/test_m0_gate.py",
+      "type": "file",
+      "name": "test_m0_gate.py",
+      "filePath": "tests/e2e/test_m0_gate.py",
+      "summary": "以非阻塞端到端检查记录 Docker daemon 是否可用，保留本地依赖状态证据。",
+      "tags": [
+        "test",
+        "e2e",
+        "m0-gate",
+        "docker"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/integration/test_api_m0.py",
+      "type": "file",
+      "name": "test_api_m0.py",
+      "filePath": "tests/integration/test_api_m0.py",
+      "summary": "集成验证匿名健康检查、双 Token 边界、CORS、OpenAPI 安全方案、固定工作区、Job SSE、凭据租约及不可变发送预览。",
+      "tags": [
+        "test",
+        "integration",
+        "api",
+        "安全边界"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/unit/test_database_gate.py",
+      "type": "file",
+      "name": "test_database_gate.py",
+      "filePath": "tests/unit/test_database_gate.py",
+      "summary": "单元验证 SQLite 版本解析、已修复 WAL 版本白名单和运行时版本可见性。",
+      "tags": [
+        "test",
+        "sqlite",
+        "版本门",
+        "wal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/unit/test_security.py",
+      "type": "file",
+      "name": "test_security.py",
+      "filePath": "tests/unit/test_security.py",
+      "summary": "覆盖富内容清洗、Windows 路径、课程信任生命周期、ZIP 攻击、Docker 参数策略和发送快照单次消费的安全回归。",
+      "tags": [
+        "test",
+        "security",
+        "内容清洗",
+        "docker"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "importEdges": [
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/auth.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/errors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/jobs.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/transfers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/commands.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/credential.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "file:apps/desktop/src/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "file:apps/desktop/src/styles.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/main.tsx",
+      "target": "file:apps/desktop/src/App.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "file:services/academy-core/academy_core/db_models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ],
+  "allEdges": [
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/auth.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/errors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/jobs.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/transfers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/commands.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/credential.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "file:apps/desktop/src/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "file:apps/desktop/src/styles.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/main.tsx",
+      "target": "file:apps/desktop/src/App.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:AGENTS.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:HANDOVER.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:HANDOVER.md",
+      "target": "document:AGENTS.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:requirements.txt",
+      "target": "config:pyproject.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:pyproject.toml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:apps/desktop/package.json",
+      "target": "file:apps/desktop/index.html",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/tsconfig.json",
+      "target": "config:apps/desktop/package.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/00-设计治理与ADR规范.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/02-评审意见修订追踪表.md",
+      "target": "document:docs/03-开发前文档评审记录.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/03-开发前文档评审记录.md",
+      "target": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/00-设计治理与ADR规范.md",
+      "target": "document:docs/02-评审意见修订追踪表.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "target": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "target": "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "target": "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "target": "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "target": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "target": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "target": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "target": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "target": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "target": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "target": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "target": "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "target": "document:docs/specs/09-课程包制作操作手册_MVP.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "target": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "target": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "target": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "target": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "target": "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "target": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/Cargo.toml",
+      "target": "file:apps/desktop/src-tauri/build.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/capabilities/default.json",
+      "target": "config:apps/desktop/src-tauri/tauri.conf.json",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "target": "config:apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/tauri.conf.json",
+      "target": "file:apps/desktop/vite.config.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:apps/desktop/src/styles.css",
+      "target": "file:apps/desktop/src/App.tsx",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/contracts/package.json",
+      "target": "file:packages/contracts/src/index.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:packages/course-schema/README.md",
+      "target": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "target": "config:packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "type": "validates",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/m0_verify.py",
+      "target": "file:scripts/generate_contracts.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "file:services/academy-core/academy_core/db_models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

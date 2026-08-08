@@ -6,7 +6,7 @@
 > owner：项目所有者  
 > reviewers：开发前一致性自审（2026-07-17）  
 > approved_at：2026-07-24
-> last_reviewed_at：2026-07-27
+> last_reviewed_at：2026-07-31
 
 ## 1. 核心追踪
 
@@ -58,8 +58,12 @@ M5—M6 可行切片增加 `E2E-LOCAL-03`：M5 对应 ADR-0007、TUTOR 4—7/12�
 
 M6 增加 `E2E-LOCAL-06`：对应 RUNNER 9/19、DB 10/12、API 10/12/14 和 `0006_notebook_recovery_reports`，覆盖 Notebook 旧输出清除、全新 kernel、断网受限容器、主动 MIME 清洗、恢复原因持久化、确定性诊断、允许动作应用、无机械任务债务、掌握证据摘要和本地聚合报告。当前数据目录原子恢复切换、Notebook artifact/图片、真实恢复使用证据仍未覆盖。
 
-M7 课程制作与信任门增加 `E2E-LOCAL-04`：对应 SCHEMA 3—5/12—16、API 8、ADR-0006/0008 和 `0005_course_package_lifecycle`，覆盖真实 `.academy-course` 的锁定、ZIP 安全检查、ID/CourseRef 语义验证、一次性文件句柄、四项显式信任、独立执行策略审计、课程索引和 Trial package/lock/grader/environment 固定。正式 U0—U9、课程包自定义 Runner、四类示范单元与真实试学仍需后续完成。
+M7 课程制作与信任门增加 `E2E-LOCAL-04`：对应 SCHEMA 3—6/12—16/20、API 8/12/21、ADR-0006/0008、`0005_course_package_lifecycle` 和 `0007_course_learning_delivery`，覆盖真实 `.academy-course` 的锁定、ZIP 安全检查、ID/CourseRef 语义验证、一次性文件句柄、四项显式信任、独立执行策略审计、课程索引和 Trial package/lock/grader/environment 固定；同时覆盖 U0 的提取、原创导读、确定性练习、开放解释、反思门、延迟复测，以及只暴露 starter 的课程包 Docker 微实验。正式 U0—U9、protected bundle lease、四类示范单元与项目所有者真实试学仍需后续完成。
 
-M8 工程发布链增加 `E2E-LOCAL-05`，并由 `E2E-LOCAL-06` 补充真实 `0005 → 0006` 跨 migration 覆盖升级：对应 ADR-0001、TECH 12—14 和 Candidate Windows 安装门，覆盖 PyInstaller onedir Sidecar、Tauri NSIS、临时目录静默安装、不同安装包升级、数据库完整性、数据保留、打包 Sidecar 启停和卸载。它不覆盖四周真实使用、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次真实恢复，因此当前状态仍不是 `V1 Candidate`。
+M8 工程发布链增加 `E2E-LOCAL-05`，并由 `E2E-LOCAL-06` 与 `E2E-LOCAL-04` 补充真实 `0005 → 0006 → 0007` 跨 migration 覆盖升级：对应 ADR-0001、TECH 12—14 和 Candidate Windows 安装门，覆盖 PyInstaller onedir Sidecar、Tauri NSIS、临时目录静默安装、不同安装包升级、数据库完整性、数据保留、打包 Sidecar 启停和卸载。它不覆盖四周真实使用、12 次会话、3 个实验、1 个大型实验、3 次复测和 1 次真实恢复，因此当前状态仍不是 `V1 Candidate`。
+
+M3 本地资料补齐增加 `E2E-LOCAL-07`：对应 PRD 9、DB 4/5/10、API 11/22、UX 2/10 和 `0008_local_materials_notes`，覆盖 PDF/Markdown/纯文本一次性 handle 导入、原文件 SHA-256、页/章节/行定位、本机正文检索、普通 API 路径脱敏、课程关联 Markdown 笔记、乐观锁更新，以及教材文件随核心备份进入 manifest 和隔离恢复引用校验。教材/笔记选择后进入真实 Provider 发送清单仍未覆盖。
+
+课程包真实学习结构增加 `E2E-LOCAL-08`：对应 SCHEMA 3—6/12—16、COURSE-ADAPT 4—6、AUTHORING 3/5/6 和 `scripts/course_learning_audit.py`，覆盖每个要求单元的目标、提取/教学/练习/反思阶段、确定性练习、延迟复测和核心实验执行材料；`pack --learning-gate` 阻止缺少这些证据的课程包归档。该门不替代真实试学，也不代表 U1—U9 已制作。
 
 任何新增 P0 需求必须先增加追踪行；没有设计、契约和测试三者之一，不得进入开发。

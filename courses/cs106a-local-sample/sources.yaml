@@ -3,7 +3,7 @@ sources:
     type: "course_archive"
     title: "Stanford CS106A: Programming Methodology, Autumn 2025"
     url: "https://web.stanford.edu/class/archive/cs/cs106a/cs106a.1262/"
-    accessed_at: "2026-07-24"
+    accessed_at: "2026-07-31"
     license:
       status: "link_only"
       evidence: "页面标注 © Stanford 2025，未发现允许重新分发课程正文的开放许可证。"
@@ -12,7 +12,7 @@ sources:
     type: "syllabus"
     title: "CS106A Syllabus, Autumn 2025"
     url: "https://web.stanford.edu/class/archive/cs/cs106a/cs106a.1262/handouts_w2021/syllabus-cs106a.html"
-    accessed_at: "2026-07-24"
+    accessed_at: "2026-07-31"
     license:
       status: "link_only"
       evidence: "与课程归档同站点，未发现允许重新分发正文的开放许可证。"

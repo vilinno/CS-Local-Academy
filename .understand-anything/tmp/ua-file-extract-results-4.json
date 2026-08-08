@@ -1,0 +1,365 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 6,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 164,
+      "nonEmptyLines": 118,
+      "sections": [
+        {
+          "heading": "CS Academy Local 智能体长期约束",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 使用本文件",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "2. 文档与决策优先级",
+          "level": 2,
+          "line": 21
+        },
+        {
+          "heading": "3. 不可偏离的产品约束",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "3.1 产品定位",
+          "level": 3,
+          "line": 39
+        },
+        {
+          "heading": "3.2 课程制度",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "3.3 V1 明确不做",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "4. 当前开发阶段与范围门",
+          "level": 2,
+          "line": 65
+        },
+        {
+          "heading": "5. 架构边界",
+          "level": 2,
+          "line": 80
+        },
+        {
+          "heading": "6. 安全与隐私约束",
+          "level": 2,
+          "line": 91
+        },
+        {
+          "heading": "6.1 不可信内容",
+          "level": 3,
+          "line": 93
+        },
+        {
+          "heading": "6.2 实验执行",
+          "level": 3,
+          "line": 103
+        },
+        {
+          "heading": "6.3 数据与云端发送",
+          "level": 3,
+          "line": 110
+        },
+        {
+          "heading": "7. AI 私教约束",
+          "level": 2,
+          "line": 119
+        },
+        {
+          "heading": "8. 数据、课程包与版本约束",
+          "level": 2,
+          "line": 131
+        },
+        {
+          "heading": "9. 修改与质量规则",
+          "level": 2,
+          "line": 142
+        },
+        {
+          "heading": "10. 完成与交接",
+          "level": 2,
+          "line": 153
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 17
+      }
+    },
+    {
+      "path": "HANDOVER.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 258,
+      "nonEmptyLines": 194,
+      "sections": [
+        {
+          "heading": "CS Academy Local 项目交接",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 一分钟了解项目",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "2. 当前仓库状态",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "2.1 已有内容",
+          "level": 3,
+          "line": 18
+        },
+        {
+          "heading": "2.2 文档状态",
+          "level": 3,
+          "line": 47
+        },
+        {
+          "heading": "3. 已完成的文档工作",
+          "level": 2,
+          "line": 58
+        },
+        {
+          "heading": "3.1 治理与产品基线",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "3.2 架构与安全",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "3.3 可实现契约",
+          "level": 3,
+          "line": 76
+        },
+        {
+          "heading": "3.4 最近修复的评审问题",
+          "level": 3,
+          "line": 83
+        },
+        {
+          "heading": "4. 已冻结的关键决策",
+          "level": 2,
+          "line": 96
+        },
+        {
+          "heading": "5. 下一位智能体的阅读顺序",
+          "level": 2,
+          "line": 114
+        },
+        {
+          "heading": "6. 下一步：完成 M0 实机验证后再进入 M1",
+          "level": 2,
+          "line": 132
+        },
+        {
+          "heading": "6.1 前置动作",
+          "level": 3,
+          "line": 134
+        },
+        {
+          "heading": "6.2 首个开发迭代（已实现，待实机收口）",
+          "level": 3,
+          "line": 141
+        },
+        {
+          "heading": "6.3 M0 必须验证的风险",
+          "level": 3,
+          "line": 155
+        },
+        {
+          "heading": "7. 非阻塞待测项",
+          "level": 2,
+          "line": 169
+        },
+        {
+          "heading": "8. 已知风险与注意事项",
+          "level": 2,
+          "line": 182
+        },
+        {
+          "heading": "9. 交接更新模板",
+          "level": 2,
+          "line": 192
+        },
+        {
+          "heading": "10. 2026-07-18 M0 实现批次",
+          "level": 2,
+          "line": 217
+        },
+        {
+          "heading": "已完成并验证",
+          "level": 3,
+          "line": 219
+        },
+        {
+          "heading": "已完成但未验证",
+          "level": 3,
+          "line": 237
+        },
+        {
+          "heading": "阻塞项",
+          "level": 3,
+          "line": 244
+        },
+        {
+          "heading": "下一步最小任务",
+          "level": 3,
+          "line": 249
+        },
+        {
+          "heading": "明确不做",
+          "level": 3,
+          "line": 256
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 25
+      }
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 24,
+      "nonEmptyLines": 17,
+      "sections": [
+        {
+          "heading": "CS Academy Local",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "当前实现范围",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "本地检查",
+          "level": 2,
+          "line": 16
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 15,
+      "nonEmptyLines": 15,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "private",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "workspaces",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "scripts",
+          "level": 1,
+          "line": 9
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "toml",
+      "fileCategory": "config",
+      "totalLines": 27,
+      "nonEmptyLines": 24,
+      "sections": [
+        {
+          "heading": "build-system",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "project",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "tool.pytest.ini_options",
+          "level": 3,
+          "line": 21
+        },
+        {
+          "heading": "tool.setuptools.packages.find",
+          "level": 4,
+          "line": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "requirements.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "totalLines": 2,
+      "nonEmptyLines": 2,
+      "metrics": {}
+    }
+  ]
+}

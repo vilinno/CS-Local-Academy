@@ -1,0 +1,1942 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "apps/desktop/src-tauri/src/commands.rs",
+      "language": "rust",
+      "fileCategory": "code",
+      "totalLines": 230,
+      "nonEmptyLines": 215,
+      "functions": [
+        {
+          "name": "fixed_workspace_roots",
+          "startLine": 24,
+          "endLine": 46,
+          "params": []
+        },
+        {
+          "name": "opaque_id",
+          "startLine": 48,
+          "endLine": 51,
+          "params": []
+        },
+        {
+          "name": "pick_course_package",
+          "startLine": 54,
+          "endLine": 67,
+          "params": [
+            "state"
+          ]
+        },
+        {
+          "name": "pick_user_document",
+          "startLine": 70,
+          "endLine": 83,
+          "params": [
+            "state"
+          ]
+        },
+        {
+          "name": "store_provider_secret",
+          "startLine": 86,
+          "endLine": 93,
+          "params": [
+            "state",
+            "provider_id",
+            "secret"
+          ]
+        },
+        {
+          "name": "delete_provider_secret",
+          "startLine": 96,
+          "endLine": 101,
+          "params": [
+            "state",
+            "provider_id"
+          ]
+        },
+        {
+          "name": "prepare_provider_lease",
+          "startLine": 104,
+          "endLine": 131,
+          "params": [
+            "state",
+            "provider_id",
+            "job_id"
+          ]
+        },
+        {
+          "name": "open_workspace_editor",
+          "startLine": 134,
+          "endLine": 188,
+          "params": [
+            "state",
+            "workspace_id"
+          ]
+        },
+        {
+          "name": "find_vs_code_executable",
+          "startLine": 191,
+          "endLine": 206,
+          "params": []
+        },
+        {
+          "name": "show_notification",
+          "startLine": 209,
+          "endLine": 214,
+          "params": [
+            "notification_intent_id"
+          ]
+        },
+        {
+          "name": "quit_application",
+          "startLine": 217,
+          "endLine": 219,
+          "params": [
+            "app"
+          ]
+        },
+        {
+          "name": "ready_message",
+          "startLine": 222,
+          "endLine": 229,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "OpaqueFileHandle",
+          "startLine": 10,
+          "endLine": 15,
+          "methods": [],
+          "properties": [
+            "file_handle_id",
+            "category",
+            "display_name",
+            "expires_in_seconds"
+          ]
+        },
+        {
+          "name": "DesktopState",
+          "startLine": 17,
+          "endLine": 22,
+          "methods": [
+            "ready_message"
+          ],
+          "properties": [
+            "handles",
+            "credentials",
+            "sidecar",
+            "workspace_roots"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "OpaqueFileHandle",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "DesktopState",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "fixed_workspace_roots",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "pick_course_package",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "pick_user_document",
+          "line": 70,
+          "isDefault": false
+        },
+        {
+          "name": "store_provider_secret",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "delete_provider_secret",
+          "line": 96,
+          "isDefault": false
+        },
+        {
+          "name": "prepare_provider_lease",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "open_workspace_editor",
+          "line": 134,
+          "isDefault": false
+        },
+        {
+          "name": "show_notification",
+          "line": 209,
+          "isDefault": false
+        },
+        {
+          "name": "quit_application",
+          "line": 217,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "env::var(\"ACADEMY_DATA_DIR\")\n        .map(PathBuf::from).unwrap_or_else",
+          "lineNumber": 25
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "env::var(\"ACADEMY_DATA_DIR\").map",
+          "lineNumber": 25
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "env::var",
+          "lineNumber": 25
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "PathBuf::from",
+          "lineNumber": 27
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "configured.is_absolute",
+          "lineNumber": 28
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "env::current_dir()\n            .map_err(|_| \"unable to resolve application data directory\".to_string())?.join",
+          "lineNumber": 31
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "env::current_dir().map_err",
+          "lineNumber": 31
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "env::current_dir",
+          "lineNumber": 31
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "\"unable to resolve application data directory\".to_string",
+          "lineNumber": 32
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "data_dir.join(\"workspaces\").join",
+          "lineNumber": 35
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "data_dir.join",
+          "lineNumber": 35
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "std::fs::create_dir_all(&workspace).map_err",
+          "lineNumber": 36
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "std::fs::create_dir_all",
+          "lineNumber": 36
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "\"unable to create fixed workspace\".to_string",
+          "lineNumber": 37
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "HashMap::new",
+          "lineNumber": 38
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "roots.insert",
+          "lineNumber": 39
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "\"m0-fixed\".to_string",
+          "lineNumber": 40
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "workspace\n            .canonicalize().map_err",
+          "lineNumber": 41
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "workspace.canonicalize",
+          "lineNumber": 41
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "\"unable to resolve fixed workspace\".to_string",
+          "lineNumber": 43
+        },
+        {
+          "caller": "fixed_workspace_roots",
+          "callee": "Ok",
+          "lineNumber": 45
+        },
+        {
+          "caller": "opaque_id",
+          "callee": "rand::random",
+          "lineNumber": 49
+        },
+        {
+          "caller": "opaque_id",
+          "callee": "URL_SAFE_NO_PAD.encode",
+          "lineNumber": 50
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "opaque_id",
+          "lineNumber": 56
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "\"course_package\".to_string",
+          "lineNumber": 57
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "\"用户选择的课程包\".to_string",
+          "lineNumber": 58
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "state\n        .handles\n        .lock()\n        .map_err(|_| \"handle lock poisoned\")?.push",
+          "lineNumber": 61
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "state\n        .handles\n        .lock().map_err",
+          "lineNumber": 61
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "state\n        .handles.lock",
+          "lineNumber": 61
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "value.clone",
+          "lineNumber": 65
+        },
+        {
+          "caller": "pick_course_package",
+          "callee": "Ok",
+          "lineNumber": 66
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "opaque_id",
+          "lineNumber": 72
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "\"user_document\".to_string",
+          "lineNumber": 73
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "\"用户选择的教材\".to_string",
+          "lineNumber": 74
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "state\n        .handles\n        .lock()\n        .map_err(|_| \"handle lock poisoned\")?.push",
+          "lineNumber": 77
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "state\n        .handles\n        .lock().map_err",
+          "lineNumber": 77
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "state\n        .handles.lock",
+          "lineNumber": 77
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "value.clone",
+          "lineNumber": 81
+        },
+        {
+          "caller": "pick_user_document",
+          "callee": "Ok",
+          "lineNumber": 82
+        },
+        {
+          "caller": "store_provider_secret",
+          "callee": "state.credentials.write",
+          "lineNumber": 91
+        },
+        {
+          "caller": "store_provider_secret",
+          "callee": "Ok",
+          "lineNumber": 92
+        },
+        {
+          "caller": "delete_provider_secret",
+          "callee": "state.credentials.delete",
+          "lineNumber": 100
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "state.credentials.read",
+          "lineNumber": 109
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "state.ready_message",
+          "lineNumber": 110
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "reqwest::blocking::Client::new()\n        .post(url)\n        .bearer_auth(&state.sidecar.core_token)\n        .json(&serde_json::json!({\"provider_id\": provider_id, \"job_id\": job_id, \"secret\": secret, \"expires_in_seconds\": 300}))\n        .send().map_err",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "reqwest::blocking::Client::new()\n        .post(url)\n        .bearer_auth(&state.sidecar.core_token)\n        .json(&serde_json::json!({\"provider_id\": provider_id, \"job_id\": job_id, \"secret\": secret, \"expires_in_seconds\": 300})).send",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "reqwest::blocking::Client::new()\n        .post(url)\n        .bearer_auth(&state.sidecar.core_token).json",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "reqwest::blocking::Client::new()\n        .post(url).bearer_auth",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "reqwest::blocking::Client::new().post",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "reqwest::blocking::Client::new",
+          "lineNumber": 115
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "response.status().is_success",
+          "lineNumber": 121
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "response.status",
+          "lineNumber": 121
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "Err",
+          "lineNumber": 122
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "\"credential lease rejected\".to_string",
+          "lineNumber": 122
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "response\n        .json().map_err",
+          "lineNumber": 124
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "response.json",
+          "lineNumber": 124
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "body.get(\"lease_id\")\n        .and_then(|value| value.as_str())\n        .map(ToString::to_string).ok_or_else",
+          "lineNumber": 127
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "body.get(\"lease_id\")\n        .and_then(|value| value.as_str()).map",
+          "lineNumber": 127
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "body.get(\"lease_id\").and_then",
+          "lineNumber": 127
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "body.get",
+          "lineNumber": 127
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "value.as_str",
+          "lineNumber": 128
+        },
+        {
+          "caller": "prepare_provider_lease",
+          "callee": "\"lease id missing\".to_string",
+          "lineNumber": 130
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "workspace_id.is_empty",
+          "lineNumber": 138
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "workspace_id.len",
+          "lineNumber": 139
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "workspace_id\n            .chars().all",
+          "lineNumber": 140
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "workspace_id.chars",
+          "lineNumber": 140
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "c.is_ascii_alphanumeric",
+          "lineNumber": 142
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"-_\".contains",
+          "lineNumber": 142
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Err",
+          "lineNumber": 144
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"invalid workspace id\".to_string",
+          "lineNumber": 144
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "state\n        .workspace_roots\n        .lock()\n        .map_err(|_| \"workspace lock poisoned\".to_string())?\n        .get(&workspace_id)\n        .cloned().ok_or_else",
+          "lineNumber": 146
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "state\n        .workspace_roots\n        .lock()\n        .map_err(|_| \"workspace lock poisoned\".to_string())?\n        .get(&workspace_id).cloned",
+          "lineNumber": 146
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "state\n        .workspace_roots\n        .lock()\n        .map_err(|_| \"workspace lock poisoned\".to_string())?.get",
+          "lineNumber": 146
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "state\n        .workspace_roots\n        .lock().map_err",
+          "lineNumber": 146
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "state\n        .workspace_roots.lock",
+          "lineNumber": 146
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"workspace lock poisoned\".to_string",
+          "lineNumber": 149
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"workspace is not registered\".to_string",
+          "lineNumber": 152
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "state.ready_message",
+          "lineNumber": 153
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "reqwest::blocking::Client::new()\n        .get(intent_url)\n        .bearer_auth(&state.sidecar.core_token)\n        .send().map_err",
+          "lineNumber": 158
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "reqwest::blocking::Client::new()\n        .get(intent_url)\n        .bearer_auth(&state.sidecar.core_token).send",
+          "lineNumber": 158
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "reqwest::blocking::Client::new()\n        .get(intent_url).bearer_auth",
+          "lineNumber": 158
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "reqwest::blocking::Client::new().get",
+          "lineNumber": 158
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "reqwest::blocking::Client::new",
+          "lineNumber": 158
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"workspace editor intent request failed\".to_string",
+          "lineNumber": 162
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "response.status().is_success",
+          "lineNumber": 163
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "response.status",
+          "lineNumber": 163
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Err",
+          "lineNumber": 164
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"workspace editor intent rejected\".to_string",
+          "lineNumber": 164
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "response\n        .json().map_err",
+          "lineNumber": 166
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "response.json",
+          "lineNumber": 166
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"invalid workspace editor intent\".to_string",
+          "lineNumber": 168
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "intent.get(\"program\").and_then",
+          "lineNumber": 169
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "intent.get",
+          "lineNumber": 169
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "value.as_str",
+          "lineNumber": 169
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Some",
+          "lineNumber": 169
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Err",
+          "lineNumber": 170
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"unsupported workspace editor\".to_string",
+          "lineNumber": 170
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "find_vs_code_executable",
+          "lineNumber": 175
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Command::new(executable)\n            .arg(\"--reuse-window\")\n            .arg(workspace_path)\n            .spawn().map_err",
+          "lineNumber": 176
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Command::new(executable)\n            .arg(\"--reuse-window\")\n            .arg(workspace_path).spawn",
+          "lineNumber": 176
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Command::new(executable)\n            .arg(\"--reuse-window\").arg",
+          "lineNumber": 176
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Command::new(executable).arg",
+          "lineNumber": 176
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Command::new",
+          "lineNumber": 176
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"VS Code launch failed\".to_string",
+          "lineNumber": 180
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Ok",
+          "lineNumber": 181
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "Err",
+          "lineNumber": 186
+        },
+        {
+          "caller": "open_workspace_editor",
+          "callee": "\"VS Code opening is supported only on Windows\".to_string",
+          "lineNumber": 186
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "Vec::new",
+          "lineNumber": 192
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "env::var_os",
+          "lineNumber": 194
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "candidates.push",
+          "lineNumber": 195
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "PathBuf::from(root)\n                    .join(\"Microsoft VS Code\").join",
+          "lineNumber": 196
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "PathBuf::from(root).join",
+          "lineNumber": 196
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "PathBuf::from",
+          "lineNumber": 196
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "candidates\n        .into_iter()\n        .find(|candidate| candidate.is_file()).ok_or_else",
+          "lineNumber": 202
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "candidates\n        .into_iter().find",
+          "lineNumber": 202
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "candidates.into_iter",
+          "lineNumber": 202
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "candidate.is_file",
+          "lineNumber": 204
+        },
+        {
+          "caller": "find_vs_code_executable",
+          "callee": "\"VS Code is not installed in an approved location\".to_string",
+          "lineNumber": 205
+        },
+        {
+          "caller": "show_notification",
+          "callee": "notification_intent_id.is_empty",
+          "lineNumber": 210
+        },
+        {
+          "caller": "show_notification",
+          "callee": "notification_intent_id.len",
+          "lineNumber": 210
+        },
+        {
+          "caller": "show_notification",
+          "callee": "Err",
+          "lineNumber": 211
+        },
+        {
+          "caller": "show_notification",
+          "callee": "\"invalid notification intent\".to_string",
+          "lineNumber": 211
+        },
+        {
+          "caller": "show_notification",
+          "callee": "Ok",
+          "lineNumber": 213
+        },
+        {
+          "caller": "quit_application",
+          "callee": "app.exit",
+          "lineNumber": 218
+        },
+        {
+          "caller": "ready_message",
+          "callee": "self.sidecar\n            .ready\n            .lock()\n            .map_err(|_| \"ready lock poisoned\")?\n            .clone().ok_or_else",
+          "lineNumber": 223
+        },
+        {
+          "caller": "ready_message",
+          "callee": "self.sidecar\n            .ready\n            .lock()\n            .map_err(|_| \"ready lock poisoned\")?.clone",
+          "lineNumber": 223
+        },
+        {
+          "caller": "ready_message",
+          "callee": "self.sidecar\n            .ready\n            .lock().map_err",
+          "lineNumber": 223
+        },
+        {
+          "caller": "ready_message",
+          "callee": "self.sidecar\n            .ready.lock",
+          "lineNumber": 223
+        },
+        {
+          "caller": "ready_message",
+          "callee": "\"sidecar is not ready\".to_string",
+          "lineNumber": 228
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 11,
+        "functionCount": 12,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/credential.rs",
+      "language": "rust",
+      "fileCategory": "code",
+      "totalLines": 157,
+      "nonEmptyLines": 146,
+      "functions": [
+        {
+          "name": "new",
+          "startLine": 13,
+          "endLine": 15,
+          "params": []
+        },
+        {
+          "name": "write",
+          "startLine": 17,
+          "endLine": 32,
+          "params": [
+            "provider_id",
+            "secret"
+          ]
+        },
+        {
+          "name": "read",
+          "startLine": 34,
+          "endLine": 51,
+          "params": [
+            "provider_id"
+          ]
+        },
+        {
+          "name": "delete",
+          "startLine": 53,
+          "endLine": 68,
+          "params": [
+            "provider_id"
+          ]
+        },
+        {
+          "name": "validate_provider_id",
+          "startLine": 71,
+          "endLine": 82,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "CredentialStore",
+          "startLine": 7,
+          "endLine": 10,
+          "methods": [
+            "new",
+            "write",
+            "read",
+            "delete"
+          ],
+          "properties": [
+            "fallback"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "CredentialStore",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "new",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "write",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "read",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "delete",
+          "line": 53,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "new",
+          "callee": "Self::default",
+          "lineNumber": 14
+        },
+        {
+          "caller": "write",
+          "callee": "validate_provider_id",
+          "lineNumber": 18
+        },
+        {
+          "caller": "write",
+          "callee": "windows_store::write",
+          "lineNumber": 21
+        },
+        {
+          "caller": "write",
+          "callee": "self\n                .fallback\n                .lock().map_err",
+          "lineNumber": 25
+        },
+        {
+          "caller": "write",
+          "callee": "self\n                .fallback.lock",
+          "lineNumber": 25
+        },
+        {
+          "caller": "write",
+          "callee": "values.insert",
+          "lineNumber": 29
+        },
+        {
+          "caller": "write",
+          "callee": "provider_id.to_string",
+          "lineNumber": 29
+        },
+        {
+          "caller": "write",
+          "callee": "secret.to_string",
+          "lineNumber": 29
+        },
+        {
+          "caller": "write",
+          "callee": "Ok",
+          "lineNumber": 31
+        },
+        {
+          "caller": "read",
+          "callee": "validate_provider_id",
+          "lineNumber": 35
+        },
+        {
+          "caller": "read",
+          "callee": "windows_store::read",
+          "lineNumber": 38
+        },
+        {
+          "caller": "read",
+          "callee": "self\n                .fallback\n                .lock().map_err",
+          "lineNumber": 42
+        },
+        {
+          "caller": "read",
+          "callee": "self\n                .fallback.lock",
+          "lineNumber": 42
+        },
+        {
+          "caller": "read",
+          "callee": "values\n                .get(provider_id)\n                .cloned().ok_or_else",
+          "lineNumber": 46
+        },
+        {
+          "caller": "read",
+          "callee": "values\n                .get(provider_id).cloned",
+          "lineNumber": 46
+        },
+        {
+          "caller": "read",
+          "callee": "values.get",
+          "lineNumber": 46
+        },
+        {
+          "caller": "read",
+          "callee": "\"credential not found\".to_string",
+          "lineNumber": 49
+        },
+        {
+          "caller": "delete",
+          "callee": "validate_provider_id",
+          "lineNumber": 54
+        },
+        {
+          "caller": "delete",
+          "callee": "windows_store::delete",
+          "lineNumber": 57
+        },
+        {
+          "caller": "delete",
+          "callee": "self\n                .fallback\n                .lock().map_err",
+          "lineNumber": 61
+        },
+        {
+          "caller": "delete",
+          "callee": "self\n                .fallback.lock",
+          "lineNumber": 61
+        },
+        {
+          "caller": "delete",
+          "callee": "values.remove",
+          "lineNumber": 65
+        },
+        {
+          "caller": "delete",
+          "callee": "Ok",
+          "lineNumber": 67
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "value.is_empty",
+          "lineNumber": 72
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "value.chars().all",
+          "lineNumber": 73
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "value.chars",
+          "lineNumber": 73
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "character.is_ascii_lowercase",
+          "lineNumber": 74
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "character.is_ascii_digit",
+          "lineNumber": 75
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "\".-_\".contains",
+          "lineNumber": 76
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "Err",
+          "lineNumber": 79
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "\"invalid provider id\".to_string",
+          "lineNumber": 79
+        },
+        {
+          "caller": "validate_provider_id",
+          "callee": "Ok",
+          "lineNumber": 81
+        },
+        {
+          "caller": "target",
+          "callee": "format!(\"CSAcademyLocal/provider/{provider_id}\")\n            .encode_utf16()\n            .chain([0]).collect",
+          "lineNumber": 93
+        },
+        {
+          "caller": "target",
+          "callee": "format!(\"CSAcademyLocal/provider/{provider_id}\")\n            .encode_utf16().chain",
+          "lineNumber": 93
+        },
+        {
+          "caller": "target",
+          "callee": "format!(\"CSAcademyLocal/provider/{provider_id}\").encode_utf16",
+          "lineNumber": 93
+        },
+        {
+          "caller": "write",
+          "callee": "target",
+          "lineNumber": 100
+        },
+        {
+          "caller": "write",
+          "callee": "secret.as_bytes().to_vec",
+          "lineNumber": 101
+        },
+        {
+          "caller": "write",
+          "callee": "secret.as_bytes",
+          "lineNumber": 101
+        },
+        {
+          "caller": "write",
+          "callee": "target_name.as_ptr",
+          "lineNumber": 105
+        },
+        {
+          "caller": "write",
+          "callee": "null_mut",
+          "lineNumber": 106
+        },
+        {
+          "caller": "write",
+          "callee": "blob.len",
+          "lineNumber": 111
+        },
+        {
+          "caller": "write",
+          "callee": "blob.as_mut_ptr",
+          "lineNumber": 112
+        },
+        {
+          "caller": "write",
+          "callee": "null_mut",
+          "lineNumber": 115
+        },
+        {
+          "caller": "write",
+          "callee": "null_mut",
+          "lineNumber": 116
+        },
+        {
+          "caller": "write",
+          "callee": "null_mut",
+          "lineNumber": 117
+        },
+        {
+          "caller": "write",
+          "callee": "CredWriteW",
+          "lineNumber": 119
+        },
+        {
+          "caller": "write",
+          "callee": "blob.fill",
+          "lineNumber": 120
+        },
+        {
+          "caller": "write",
+          "callee": "Err",
+          "lineNumber": 122
+        },
+        {
+          "caller": "write",
+          "callee": "Ok",
+          "lineNumber": 126
+        },
+        {
+          "caller": "read",
+          "callee": "target",
+          "lineNumber": 131
+        },
+        {
+          "caller": "read",
+          "callee": "null_mut",
+          "lineNumber": 132
+        },
+        {
+          "caller": "read",
+          "callee": "CredReadW",
+          "lineNumber": 134
+        },
+        {
+          "caller": "read",
+          "callee": "target_name.as_ptr",
+          "lineNumber": 134
+        },
+        {
+          "caller": "read",
+          "callee": "credential.is_null",
+          "lineNumber": 135
+        },
+        {
+          "caller": "read",
+          "callee": "Err",
+          "lineNumber": 136
+        },
+        {
+          "caller": "read",
+          "callee": "\"credential not found\".to_string",
+          "lineNumber": 136
+        },
+        {
+          "caller": "read",
+          "callee": "std::slice::from_raw_parts",
+          "lineNumber": 141
+        },
+        {
+          "caller": "read",
+          "callee": "String::from_utf8(bytes.to_vec()).map_err",
+          "lineNumber": 142
+        },
+        {
+          "caller": "read",
+          "callee": "String::from_utf8",
+          "lineNumber": 142
+        },
+        {
+          "caller": "read",
+          "callee": "bytes.to_vec",
+          "lineNumber": 142
+        },
+        {
+          "caller": "read",
+          "callee": "\"credential is not UTF-8\".to_string",
+          "lineNumber": 142
+        },
+        {
+          "caller": "read",
+          "callee": "windows_sys::Win32::Security::Credentials::CredFree",
+          "lineNumber": 144
+        },
+        {
+          "caller": "delete",
+          "callee": "target",
+          "lineNumber": 149
+        },
+        {
+          "caller": "delete",
+          "callee": "CredDeleteW",
+          "lineNumber": 150
+        },
+        {
+          "caller": "delete",
+          "callee": "target_name.as_ptr",
+          "lineNumber": 150
+        },
+        {
+          "caller": "delete",
+          "callee": "Err",
+          "lineNumber": 152
+        },
+        {
+          "caller": "delete",
+          "callee": "\"credential delete failed\".to_string",
+          "lineNumber": 152
+        },
+        {
+          "caller": "delete",
+          "callee": "Ok",
+          "lineNumber": 154
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/main.rs",
+      "language": "rust",
+      "fileCategory": "code",
+      "totalLines": 78,
+      "nonEmptyLines": 73,
+      "functions": [
+        {
+          "name": "token",
+          "startLine": 12,
+          "endLine": 16,
+          "params": []
+        },
+        {
+          "name": "hex_encode",
+          "startLine": 18,
+          "endLine": 20,
+          "params": [
+            "bytes"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 22,
+          "endLine": 78,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "token",
+          "callee": "rand::rngs::OsRng.fill_bytes",
+          "lineNumber": 14
+        },
+        {
+          "caller": "token",
+          "callee": "hex_encode",
+          "lineNumber": 15
+        },
+        {
+          "caller": "hex_encode",
+          "callee": "bytes.iter().map(|byte| format!(\"{byte:02x}\")).collect",
+          "lineNumber": 19
+        },
+        {
+          "caller": "hex_encode",
+          "callee": "bytes.iter().map",
+          "lineNumber": 19
+        },
+        {
+          "caller": "hex_encode",
+          "callee": "bytes.iter",
+          "lineNumber": 19
+        },
+        {
+          "caller": "main",
+          "callee": "SidecarState::new",
+          "lineNumber": 23
+        },
+        {
+          "caller": "main",
+          "callee": "token",
+          "lineNumber": 23
+        },
+        {
+          "caller": "main",
+          "callee": "token",
+          "lineNumber": 23
+        },
+        {
+          "caller": "main",
+          "callee": "fixed_workspace_roots().unwrap_or_default",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "fixed_workspace_roots",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "std::sync::Mutex::new",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "Vec::new",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "credential::CredentialStore::new",
+          "lineNumber": 27
+        },
+        {
+          "caller": "main",
+          "callee": "std::sync::Mutex::new",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "desktop_state.sidecar.start",
+          "lineNumber": 31
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default()\n        .manage(desktop_state)\n        .invoke_handler(tauri::generate_handler![\n            commands::pick_course_package,\n            commands::pick_user_document,\n            commands::store_provider_secret,\n            commands::delete_provider_secret,\n            commands::prepare_provider_lease,\n            commands::open_workspace_editor,\n            commands::show_notification,\n            quit_application,\n        ])\n        .setup(|app| {\n            if let Some(window) = app.get_webview_window(\"main\") {\n                let state = app.state::<DesktopState>();\n                let ready_slot = state.sidecar.ready.clone();\n                let ui_token = state.sidecar.ui_token.clone();\n                std::thread::spawn(move || {\n                    for _ in 0..100 {\n                        let message = ready_slot.lock().ok().and_then(|ready| ready.clone());\n                        if let Some(message) = message {\n                            let _ready_metadata =\n                                (&message.pid, &message.api_version, &message.app_version);\n                            let config = serde_json::json!({\n                                \"apiBaseUrl\": format!(\"http://127.0.0.1:{}\", message.port),\n                                \"uiToken\": ui_token,\n                            });\n                            let script = format!(\"window.__ACADEMY_RUNTIME__ = {};\", config);\n                            let _ = window.eval(&script);\n                            break;\n                        }\n                        std::thread::sleep(std::time::Duration::from_millis(100));\n                    }\n                });\n            }\n            Ok(())\n        })\n        .build(tauri::generate_context!())\n        .expect(\"error while building tauri application\").run",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default()\n        .manage(desktop_state)\n        .invoke_handler(tauri::generate_handler![\n            commands::pick_course_package,\n            commands::pick_user_document,\n            commands::store_provider_secret,\n            commands::delete_provider_secret,\n            commands::prepare_provider_lease,\n            commands::open_workspace_editor,\n            commands::show_notification,\n            quit_application,\n        ])\n        .setup(|app| {\n            if let Some(window) = app.get_webview_window(\"main\") {\n                let state = app.state::<DesktopState>();\n                let ready_slot = state.sidecar.ready.clone();\n                let ui_token = state.sidecar.ui_token.clone();\n                std::thread::spawn(move || {\n                    for _ in 0..100 {\n                        let message = ready_slot.lock().ok().and_then(|ready| ready.clone());\n                        if let Some(message) = message {\n                            let _ready_metadata =\n                                (&message.pid, &message.api_version, &message.app_version);\n                            let config = serde_json::json!({\n                                \"apiBaseUrl\": format!(\"http://127.0.0.1:{}\", message.port),\n                                \"uiToken\": ui_token,\n                            });\n                            let script = format!(\"window.__ACADEMY_RUNTIME__ = {};\", config);\n                            let _ = window.eval(&script);\n                            break;\n                        }\n                        std::thread::sleep(std::time::Duration::from_millis(100));\n                    }\n                });\n            }\n            Ok(())\n        })\n        .build(tauri::generate_context!()).expect",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default()\n        .manage(desktop_state)\n        .invoke_handler(tauri::generate_handler![\n            commands::pick_course_package,\n            commands::pick_user_document,\n            commands::store_provider_secret,\n            commands::delete_provider_secret,\n            commands::prepare_provider_lease,\n            commands::open_workspace_editor,\n            commands::show_notification,\n            quit_application,\n        ])\n        .setup(|app| {\n            if let Some(window) = app.get_webview_window(\"main\") {\n                let state = app.state::<DesktopState>();\n                let ready_slot = state.sidecar.ready.clone();\n                let ui_token = state.sidecar.ui_token.clone();\n                std::thread::spawn(move || {\n                    for _ in 0..100 {\n                        let message = ready_slot.lock().ok().and_then(|ready| ready.clone());\n                        if let Some(message) = message {\n                            let _ready_metadata =\n                                (&message.pid, &message.api_version, &message.app_version);\n                            let config = serde_json::json!({\n                                \"apiBaseUrl\": format!(\"http://127.0.0.1:{}\", message.port),\n                                \"uiToken\": ui_token,\n                            });\n                            let script = format!(\"window.__ACADEMY_RUNTIME__ = {};\", config);\n                            let _ = window.eval(&script);\n                            break;\n                        }\n                        std::thread::sleep(std::time::Duration::from_millis(100));\n                    }\n                });\n            }\n            Ok(())\n        }).build",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default()\n        .manage(desktop_state)\n        .invoke_handler(tauri::generate_handler![\n            commands::pick_course_package,\n            commands::pick_user_document,\n            commands::store_provider_secret,\n            commands::delete_provider_secret,\n            commands::prepare_provider_lease,\n            commands::open_workspace_editor,\n            commands::show_notification,\n            quit_application,\n        ]).setup",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default()\n        .manage(desktop_state).invoke_handler",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default().manage",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "tauri::Builder::default",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "app.get_webview_window",
+          "lineNumber": 45
+        },
+        {
+          "caller": "main",
+          "callee": "app.state::<DesktopState>",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "state.sidecar.ready.clone",
+          "lineNumber": 47
+        },
+        {
+          "caller": "main",
+          "callee": "state.sidecar.ui_token.clone",
+          "lineNumber": 48
+        },
+        {
+          "caller": "main",
+          "callee": "std::thread::spawn",
+          "lineNumber": 49
+        },
+        {
+          "caller": "main",
+          "callee": "ready_slot.lock().ok().and_then",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "ready_slot.lock().ok",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "ready_slot.lock",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "ready.clone",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "window.eval",
+          "lineNumber": 60
+        },
+        {
+          "caller": "main",
+          "callee": "std::thread::sleep",
+          "lineNumber": 63
+        },
+        {
+          "caller": "main",
+          "callee": "std::time::Duration::from_millis",
+          "lineNumber": 63
+        },
+        {
+          "caller": "main",
+          "callee": "Ok",
+          "lineNumber": 67
+        },
+        {
+          "caller": "main",
+          "callee": "app_handle.try_state::<DesktopState>",
+          "lineNumber": 73
+        },
+        {
+          "caller": "main",
+          "callee": "state.sidecar.stop",
+          "lineNumber": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 0,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/sidecar.rs",
+      "language": "rust",
+      "fileCategory": "code",
+      "totalLines": 115,
+      "nonEmptyLines": 109,
+      "functions": [
+        {
+          "name": "new",
+          "startLine": 25,
+          "endLine": 32,
+          "params": [
+            "ui_token",
+            "core_token"
+          ]
+        },
+        {
+          "name": "start",
+          "startLine": 34,
+          "endLine": 99,
+          "params": []
+        },
+        {
+          "name": "stop",
+          "startLine": 101,
+          "endLine": 108,
+          "params": []
+        },
+        {
+          "name": "drop",
+          "startLine": 112,
+          "endLine": 114,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "ReadyMessage",
+          "startLine": 9,
+          "endLine": 15,
+          "methods": [],
+          "properties": [
+            "event",
+            "port",
+            "pid",
+            "api_version",
+            "app_version"
+          ]
+        },
+        {
+          "name": "SidecarState",
+          "startLine": 17,
+          "endLine": 22,
+          "methods": [
+            "new",
+            "start",
+            "stop",
+            "drop"
+          ],
+          "properties": [
+            "child",
+            "ready",
+            "ui_token",
+            "core_token"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "ReadyMessage",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "SidecarState",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "new",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "start",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "stop",
+          "line": 101,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "new",
+          "callee": "Arc::new",
+          "lineNumber": 27
+        },
+        {
+          "caller": "new",
+          "callee": "Mutex::new",
+          "lineNumber": 27
+        },
+        {
+          "caller": "new",
+          "callee": "Arc::new",
+          "lineNumber": 28
+        },
+        {
+          "caller": "new",
+          "callee": "Mutex::new",
+          "lineNumber": 28
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_DISABLE_SIDECAR\").ok().as_deref",
+          "lineNumber": 35
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_DISABLE_SIDECAR\").ok",
+          "lineNumber": 35
+        },
+        {
+          "caller": "start",
+          "callee": "env::var",
+          "lineNumber": 35
+        },
+        {
+          "caller": "start",
+          "callee": "Some",
+          "lineNumber": 35
+        },
+        {
+          "caller": "start",
+          "callee": "Ok",
+          "lineNumber": 36
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_PYTHON\").unwrap_or_else",
+          "lineNumber": 38
+        },
+        {
+          "caller": "start",
+          "callee": "env::var",
+          "lineNumber": 38
+        },
+        {
+          "caller": "start",
+          "callee": "\"python\".to_string",
+          "lineNumber": 38
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_SERVICE_ROOT\")\n            .map(PathBuf::from).unwrap_or_else",
+          "lineNumber": 39
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_SERVICE_ROOT\").map",
+          "lineNumber": 39
+        },
+        {
+          "caller": "start",
+          "callee": "env::var",
+          "lineNumber": 39
+        },
+        {
+          "caller": "start",
+          "callee": "PathBuf::from(env!(\"CARGO_MANIFEST_DIR\"))\n                    .join(\"../../../services/academy-core\")\n                    .canonicalize().unwrap_or_else",
+          "lineNumber": 42
+        },
+        {
+          "caller": "start",
+          "callee": "PathBuf::from(env!(\"CARGO_MANIFEST_DIR\"))\n                    .join(\"../../../services/academy-core\").canonicalize",
+          "lineNumber": 42
+        },
+        {
+          "caller": "start",
+          "callee": "PathBuf::from(env!(\"CARGO_MANIFEST_DIR\")).join",
+          "lineNumber": 42
+        },
+        {
+          "caller": "start",
+          "callee": "PathBuf::from",
+          "lineNumber": 42
+        },
+        {
+          "caller": "start",
+          "callee": "PathBuf::from",
+          "lineNumber": 45
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_DATA_DIR\")\n            .map(PathBuf::from).unwrap_or_else",
+          "lineNumber": 47
+        },
+        {
+          "caller": "start",
+          "callee": "env::var(\"ACADEMY_DATA_DIR\").map",
+          "lineNumber": 47
+        },
+        {
+          "caller": "start",
+          "callee": "env::var",
+          "lineNumber": 47
+        },
+        {
+          "caller": "start",
+          "callee": "PathBuf::from",
+          "lineNumber": 49
+        },
+        {
+          "caller": "start",
+          "callee": "configured_data_dir.is_absolute",
+          "lineNumber": 50
+        },
+        {
+          "caller": "start",
+          "callee": "env::current_dir()\n                .map_err(|_| \"unable to resolve application data directory\".to_string())?.join",
+          "lineNumber": 53
+        },
+        {
+          "caller": "start",
+          "callee": "env::current_dir().map_err",
+          "lineNumber": 53
+        },
+        {
+          "caller": "start",
+          "callee": "env::current_dir",
+          "lineNumber": 53
+        },
+        {
+          "caller": "start",
+          "callee": "\"unable to resolve application data directory\".to_string",
+          "lineNumber": 54
+        },
+        {
+          "caller": "start",
+          "callee": "Command::new",
+          "lineNumber": 57
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root)\n            .env(\"PYTHONPATH\", &service_root)\n            .env(\"ACADEMY_UI_TOKEN\", &self.ui_token)\n            .env(\"ACADEMY_CORE_TOKEN\", &self.core_token)\n            .env(\"ACADEMY_DATA_DIR\", &data_dir)\n            .env(\"ACADEMY_EMIT_READY\", \"1\")\n            .stdout(Stdio::piped()).stderr",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root)\n            .env(\"PYTHONPATH\", &service_root)\n            .env(\"ACADEMY_UI_TOKEN\", &self.ui_token)\n            .env(\"ACADEMY_CORE_TOKEN\", &self.core_token)\n            .env(\"ACADEMY_DATA_DIR\", &data_dir)\n            .env(\"ACADEMY_EMIT_READY\", \"1\").stdout",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root)\n            .env(\"PYTHONPATH\", &service_root)\n            .env(\"ACADEMY_UI_TOKEN\", &self.ui_token)\n            .env(\"ACADEMY_CORE_TOKEN\", &self.core_token)\n            .env(\"ACADEMY_DATA_DIR\", &data_dir).env",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root)\n            .env(\"PYTHONPATH\", &service_root)\n            .env(\"ACADEMY_UI_TOKEN\", &self.ui_token)\n            .env(\"ACADEMY_CORE_TOKEN\", &self.core_token).env",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root)\n            .env(\"PYTHONPATH\", &service_root)\n            .env(\"ACADEMY_UI_TOKEN\", &self.ui_token).env",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root)\n            .env(\"PYTHONPATH\", &service_root).env",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"])\n            .current_dir(&service_root).env",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .args([\"-m\", \"academy_core.main\"]).current_dir",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "command.args",
+          "lineNumber": 58
+        },
+        {
+          "caller": "start",
+          "callee": "Stdio::piped",
+          "lineNumber": 66
+        },
+        {
+          "caller": "start",
+          "callee": "Stdio::piped",
+          "lineNumber": 67
+        },
+        {
+          "caller": "start",
+          "callee": "command\n            .spawn().map_err",
+          "lineNumber": 68
+        },
+        {
+          "caller": "start",
+          "callee": "command.spawn",
+          "lineNumber": 68
+        },
+        {
+          "caller": "start",
+          "callee": "child\n            .stdout\n            .take().ok_or_else",
+          "lineNumber": 71
+        },
+        {
+          "caller": "start",
+          "callee": "child\n            .stdout.take",
+          "lineNumber": 71
+        },
+        {
+          "caller": "start",
+          "callee": "\"sidecar stdout unavailable\".to_string",
+          "lineNumber": 74
+        },
+        {
+          "caller": "start",
+          "callee": "child.stderr.take",
+          "lineNumber": 75
+        },
+        {
+          "caller": "start",
+          "callee": "std::thread::spawn",
+          "lineNumber": 76
+        },
+        {
+          "caller": "start",
+          "callee": "BufReader::new(stderr).lines().flatten",
+          "lineNumber": 78
+        },
+        {
+          "caller": "start",
+          "callee": "BufReader::new(stderr).lines",
+          "lineNumber": 78
+        },
+        {
+          "caller": "start",
+          "callee": "BufReader::new",
+          "lineNumber": 78
+        },
+        {
+          "caller": "start",
+          "callee": "self.ready.clone",
+          "lineNumber": 82
+        },
+        {
+          "caller": "start",
+          "callee": "std::thread::spawn",
+          "lineNumber": 83
+        },
+        {
+          "caller": "start",
+          "callee": "BufReader::new(stdout).lines().flatten",
+          "lineNumber": 84
+        },
+        {
+          "caller": "start",
+          "callee": "BufReader::new(stdout).lines",
+          "lineNumber": 84
+        },
+        {
+          "caller": "start",
+          "callee": "BufReader::new",
+          "lineNumber": 84
+        },
+        {
+          "caller": "start",
+          "callee": "serde_json::from_str::<ReadyMessage>",
+          "lineNumber": 85
+        },
+        {
+          "caller": "start",
+          "callee": "ready_slot.lock",
+          "lineNumber": 87
+        },
+        {
+          "caller": "start",
+          "callee": "Some",
+          "lineNumber": 88
+        },
+        {
+          "caller": "start",
+          "callee": "self.child.lock",
+          "lineNumber": 95
+        },
+        {
+          "caller": "start",
+          "callee": "Some",
+          "lineNumber": 96
+        },
+        {
+          "caller": "start",
+          "callee": "Ok",
+          "lineNumber": 98
+        },
+        {
+          "caller": "stop",
+          "callee": "self.child.lock",
+          "lineNumber": 102
+        },
+        {
+          "caller": "stop",
+          "callee": "slot.as_mut",
+          "lineNumber": 103
+        },
+        {
+          "caller": "stop",
+          "callee": "child.kill",
+          "lineNumber": 104
+        },
+        {
+          "caller": "drop",
+          "callee": "self.stop",
+          "lineNumber": 113
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 4,
+        "classCount": 2
+      }
+    }
+  ]
+}

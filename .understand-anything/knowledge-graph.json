@@ -1,0 +1,5839 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "cs-academy-local",
+    "languages": [
+      "config",
+      "css",
+      "html",
+      "icns",
+      "json",
+      "markdown",
+      "powershell",
+      "python",
+      "rust",
+      "toml",
+      "txt",
+      "typescript",
+      "unknown",
+      "xml",
+      "yaml"
+    ],
+    "frameworks": [
+      "Alembic",
+      "FastAPI",
+      "Pydantic",
+      "pytest",
+      "React",
+      "SQLAlchemy",
+      "Tauri",
+      "Uvicorn",
+      "Vite"
+    ],
+    "description": "CS Academy Local 是面向单个用户的本地常驻计算机科学学习系统；当前仓库聚焦 M0 技术风险验证，正式文档状态仍为 conditionally_approved。",
+    "analyzedAt": "2026-07-19T09:09:13.807Z",
+    "gitCommitHash": "5d19641d1e132fdea7873b0a0deadc1b924c5163"
+  },
+  "nodes": [
+    {
+      "id": "file:services/academy-core/academy_core/auth.py",
+      "type": "file",
+      "name": "auth.py",
+      "filePath": "services/academy-core/academy_core/auth.py",
+      "summary": "提供 loopback HTTP 请求的 Bearer Token 提取、恒定时间比较与来源白名单检查，是 UI/Core 双 Token 安全边界的基础工具。",
+      "tags": [
+        "认证",
+        "安全边界",
+        "token-校验"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/config.py",
+      "type": "file",
+      "name": "config.py",
+      "filePath": "services/academy-core/academy_core/config.py",
+      "summary": "集中定义 Sidecar 运行设置，并从环境变量解析数据目录、双 Token、来源白名单、租约时限和测试模式。",
+      "tags": [
+        "配置",
+        "环境变量",
+        "sidecar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/database.py",
+      "type": "file",
+      "name": "database.py",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "summary": "负责 SQLite 版本门、WAL 安全判定、SQLAlchemy 引擎初始化与 Alembic 升级，并返回实际数据库运行信息。",
+      "tags": [
+        "数据库",
+        "sqlite",
+        "migration",
+        "版本门"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/errors.py",
+      "type": "file",
+      "name": "errors.py",
+      "filePath": "services/academy-core/academy_core/errors.py",
+      "summary": "构造统一且可追踪的 API 错误响应，封装错误码、消息、请求 ID、详情和建议动作。",
+      "tags": [
+        "错误处理",
+        "api-响应",
+        "可观测性"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/jobs.py",
+      "type": "file",
+      "name": "jobs.py",
+      "filePath": "services/academy-core/academy_core/jobs.py",
+      "summary": "实现 M0 探针任务服务，覆盖幂等创建、异步执行、事件追加、取消、重试和 SSE 事件帧序列化。",
+      "tags": [
+        "任务服务",
+        "异步任务",
+        "sse",
+        "幂等"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/main.py",
+      "type": "file",
+      "name": "main.py",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "summary": "FastAPI Sidecar 主入口，装配认证中间件、运行时依赖、健康与任务 API、凭据租约、文件 handle 和不可变发送预览端点。",
+      "tags": [
+        "入口点",
+        "fastapi",
+        "api-handler",
+        "安全边界"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "file",
+      "name": "runtime.py",
+      "filePath": "services/academy-core/academy_core/storage/runtime.py",
+      "summary": "以原子 JSON 文件维护 M0 任务、事件和发送预览运行时账本，并在重启时将遗留运行任务对账为中断状态。",
+      "tags": [
+        "运行时存储",
+        "原子写入",
+        "恢复",
+        "任务账本"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/transfers.py",
+      "type": "file",
+      "name": "transfers.py",
+      "filePath": "services/academy-core/academy_core/transfers.py",
+      "summary": "实现云端发送预览的暂存、内容哈希、过期校验、显式批准和一次性消费，确保批准绑定不可变快照。",
+      "tags": [
+        "隐私",
+        "不可变快照",
+        "一次性批准",
+        "安全"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/auth.py:bearer_token",
+      "type": "function",
+      "name": "bearer_token",
+      "filePath": "services/academy-core/academy_core/auth.py",
+      "lineRange": [
+        8,
+        13
+      ],
+      "summary": "从请求头解析 Bearer Token，并拒绝非 Bearer 认证方案。",
+      "tags": [
+        "认证",
+        "请求头",
+        "token"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/auth.py:token_matches",
+      "type": "function",
+      "name": "token_matches",
+      "filePath": "services/academy-core/academy_core/auth.py",
+      "lineRange": [
+        16,
+        19
+      ],
+      "summary": "使用恒定时间字节比较验证提供的 Token，降低时序侧信道风险。",
+      "tags": [
+        "认证",
+        "恒定时间",
+        "安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/auth.py:request_origin_allowed",
+      "type": "function",
+      "name": "request_origin_allowed",
+      "filePath": "services/academy-core/academy_core/auth.py",
+      "lineRange": [
+        22,
+        28
+      ],
+      "summary": "根据测试模式和允许来源集合判断请求 Origin 是否可接受。",
+      "tags": [
+        "cors",
+        "来源校验",
+        "安全边界"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/config.py:Settings",
+      "type": "class",
+      "name": "Settings",
+      "filePath": "services/academy-core/academy_core/config.py",
+      "lineRange": [
+        10,
+        60
+      ],
+      "summary": "描述 Sidecar 的不可变运行设置，并提供受约束的环境变量加载入口。",
+      "tags": [
+        "配置模型",
+        "环境变量",
+        "dataclass"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/database.py:sqlite_version_tuple",
+      "type": "function",
+      "name": "sqlite_version_tuple",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "lineRange": [
+        16,
+        20
+      ],
+      "summary": "把 SQLite 版本字符串规范化为三段整数元组，供版本门比较使用。",
+      "tags": [
+        "sqlite",
+        "版本解析",
+        "工具函数"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/database.py:wal_supported",
+      "type": "function",
+      "name": "wal_supported",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "lineRange": [
+        23,
+        25
+      ],
+      "summary": "依据修复版本下限判断当前 SQLite 是否可安全启用 WAL。",
+      "tags": [
+        "sqlite",
+        "wal",
+        "版本门"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/database.py:DatabaseInfo",
+      "type": "class",
+      "name": "DatabaseInfo",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "lineRange": [
+        29,
+        33
+      ],
+      "summary": "承载数据库路径、SQLite 实际版本、journal mode 与 WAL 支持状态。",
+      "tags": [
+        "数据库",
+        "运行信息",
+        "dataclass"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/database.py:_alembic_config",
+      "type": "function",
+      "name": "_alembic_config",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "lineRange": [
+        36,
+        41
+      ],
+      "summary": "为指定 SQLite 文件构造 Alembic 配置并绑定迁移脚本目录。",
+      "tags": [
+        "alembic",
+        "migration",
+        "配置"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/database.py:initialize_database",
+      "type": "function",
+      "name": "initialize_database",
+      "filePath": "services/academy-core/academy_core/database.py",
+      "lineRange": [
+        44,
+        69
+      ],
+      "summary": "创建数据库目录与引擎，执行版本门和迁移，并按安全判定设置 journal mode。",
+      "tags": [
+        "数据库初始化",
+        "sqlite",
+        "migration",
+        "wal"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/errors.py:error_response",
+      "type": "function",
+      "name": "error_response",
+      "filePath": "services/academy-core/academy_core/errors.py",
+      "lineRange": [
+        9,
+        29
+      ],
+      "summary": "生成结构化 JSON 错误响应，并透传或补充请求追踪标识。",
+      "tags": [
+        "错误处理",
+        "json-response",
+        "请求追踪"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/jobs.py:request_hash",
+      "type": "function",
+      "name": "request_hash",
+      "filePath": "services/academy-core/academy_core/jobs.py",
+      "lineRange": [
+        20,
+        23
+      ],
+      "summary": "对规范化任务载荷计算 SHA-256，支持幂等请求一致性检查。",
+      "tags": [
+        "幂等",
+        "哈希",
+        "序列化"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/jobs.py:DemoJobService",
+      "type": "class",
+      "name": "DemoJobService",
+      "filePath": "services/academy-core/academy_core/jobs.py",
+      "lineRange": [
+        26,
+        90
+      ],
+      "summary": "协调 M0 演示任务的持久化状态、后台执行、进度事件、取消与重试。",
+      "tags": [
+        "任务服务",
+        "异步执行",
+        "状态机",
+        "sse"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/jobs.py:event_frame",
+      "type": "function",
+      "name": "event_frame",
+      "filePath": "services/academy-core/academy_core/jobs.py",
+      "lineRange": [
+        93,
+        95
+      ],
+      "summary": "把任务事件编码为带序号的 SSE 数据帧。",
+      "tags": [
+        "sse",
+        "事件序列化",
+        "流式传输"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/main.py:JobRequest",
+      "type": "class",
+      "name": "JobRequest",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        29,
+        31
+      ],
+      "summary": "定义创建探针任务的请求体契约。",
+      "tags": [
+        "请求模型",
+        "pydantic",
+        "任务"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/main.py:CredentialLeaseRequest",
+      "type": "class",
+      "name": "CredentialLeaseRequest",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        34,
+        38
+      ],
+      "summary": "定义凭据租约创建请求中的 Provider、任务与密钥材料字段。",
+      "tags": [
+        "请求模型",
+        "凭据租约",
+        "安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/main.py:FileHandleRequest",
+      "type": "class",
+      "name": "FileHandleRequest",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        41,
+        44
+      ],
+      "summary": "定义一次性文件 handle 的用途与显示标签请求契约。",
+      "tags": [
+        "请求模型",
+        "文件-handle",
+        "能力收窄"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/main.py:TransferPreviewRequest",
+      "type": "class",
+      "name": "TransferPreviewRequest",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        47,
+        51
+      ],
+      "summary": "定义不可变发送预览的 Provider、用途和源项目清单。",
+      "tags": [
+        "请求模型",
+        "发送预览",
+        "隐私"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/main.py:TransferConsumeRequest",
+      "type": "class",
+      "name": "TransferConsumeRequest",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        54,
+        57
+      ],
+      "summary": "定义消费已批准发送快照所需的一次性批准令牌。",
+      "tags": [
+        "请求模型",
+        "一次性令牌",
+        "隐私"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/main.py:Runtime",
+      "type": "class",
+      "name": "Runtime",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        60,
+        77
+      ],
+      "summary": "装配数据库、运行时账本、任务服务、发送预览管理器和固定工作区的 Sidecar 运行时容器。",
+      "tags": [
+        "依赖装配",
+        "运行时",
+        "sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/main.py:_free_port",
+      "type": "function",
+      "name": "_free_port",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        80,
+        83
+      ],
+      "summary": "在指定 loopback 主机上申请一个可用端口供 Sidecar 启动。",
+      "tags": [
+        "网络",
+        "loopback",
+        "工具函数"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/main.py:_safe_token_for_test",
+      "type": "function",
+      "name": "_safe_token_for_test",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        86,
+        87
+      ],
+      "summary": "仅在测试模式下暴露受控 Token 值，生产模式返回空值。",
+      "tags": [
+        "测试支持",
+        "token",
+        "安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/main.py:create_app",
+      "type": "function",
+      "name": "create_app",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        90,
+        372
+      ],
+      "summary": "创建并配置 FastAPI 应用，集中实现认证中间件、OpenAPI 安全契约以及 M0 全部业务与核心桥端点。",
+      "tags": [
+        "应用工厂",
+        "fastapi",
+        "api-handler",
+        "安全边界"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/main.py:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "services/academy-core/academy_core/main.py",
+      "lineRange": [
+        378,
+        383
+      ],
+      "summary": "从环境加载设置、选择端口并启动 Uvicorn Sidecar。",
+      "tags": [
+        "入口点",
+        "uvicorn",
+        "sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/storage/runtime.py:utc_now",
+      "type": "function",
+      "name": "utc_now",
+      "filePath": "services/academy-core/academy_core/storage/runtime.py",
+      "lineRange": [
+        13,
+        14
+      ],
+      "summary": "生成规范化 UTC ISO 时间戳供运行时证据记录使用。",
+      "tags": [
+        "时间戳",
+        "utc",
+        "工具函数"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/storage/runtime.py:RuntimeStore",
+      "type": "class",
+      "name": "RuntimeStore",
+      "filePath": "services/academy-core/academy_core/storage/runtime.py",
+      "lineRange": [
+        17,
+        164
+      ],
+      "summary": "线程安全地维护任务、事件、幂等索引和发送预览，并通过临时文件替换实现原子持久化与重启对账。",
+      "tags": [
+        "运行时存储",
+        "线程安全",
+        "原子写入",
+        "恢复"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/transfers.py:_now",
+      "type": "function",
+      "name": "_now",
+      "filePath": "services/academy-core/academy_core/transfers.py",
+      "lineRange": [
+        13,
+        14
+      ],
+      "summary": "返回带时区的当前 UTC 时间，用于预览生命周期判定。",
+      "tags": [
+        "时间戳",
+        "utc",
+        "工具函数"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/transfers.py:TransferItem",
+      "type": "class",
+      "name": "TransferItem",
+      "filePath": "services/academy-core/academy_core/transfers.py",
+      "lineRange": [
+        18,
+        23
+      ],
+      "summary": "描述单个待发送项目的类型、来源引用和原始内容。",
+      "tags": [
+        "数据模型",
+        "发送清单",
+        "dataclass"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/transfers.py:TransferPreviewManager",
+      "type": "class",
+      "name": "TransferPreviewManager",
+      "filePath": "services/academy-core/academy_core/transfers.py",
+      "lineRange": [
+        26,
+        129
+      ],
+      "summary": "管理发送内容暂存、清单哈希、过期检查、批准与一次性消费，防止源内容变化后复用批准。",
+      "tags": [
+        "发送预览",
+        "不可变快照",
+        "一次性批准",
+        "隐私"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/commands.rs",
+      "type": "file",
+      "name": "commands.rs",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "summary": "实现窄化的 Tauri 高权限命令，包括文件选择 handle、Credential Manager 操作、凭据租约桥接、固定工作区编辑器启动、通知和退出。",
+      "tags": [
+        "tauri-command",
+        "安全边界",
+        "桌面桥接",
+        "windows"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/credential.rs",
+      "type": "file",
+      "name": "credential.rs",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "summary": "封装 Provider 密钥存取，在 Windows 使用 Credential Manager，并为非 Windows 构建提供进程内回退实现。",
+      "tags": [
+        "凭据存储",
+        "credential-manager",
+        "安全",
+        "windows"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "通过 cfg 条件编译隔离 Windows Credential API 与非 Windows 回退路径。"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/main.rs",
+      "type": "file",
+      "name": "main.rs",
+      "filePath": "apps/desktop/src-tauri/src/main.rs",
+      "summary": "Tauri 桌面应用入口，生成 UI/Core Token、启动 Python Sidecar、注册窄化命令，并把运行时连接信息注入 WebView。",
+      "tags": [
+        "入口点",
+        "tauri",
+        "sidecar",
+        "依赖装配"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "type": "file",
+      "name": "sidecar.rs",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "summary": "管理 FastAPI Sidecar 子进程生命周期，传入双 Token 与数据目录，读取 ready 消息，并在停止或析构时清理进程。",
+      "tags": [
+        "sidecar",
+        "进程管理",
+        "ready-协议",
+        "生命周期"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:apps/desktop/src-tauri/src/commands.rs:OpaqueFileHandle",
+      "type": "class",
+      "name": "OpaqueFileHandle",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        10,
+        15
+      ],
+      "summary": "向 WebView 暴露不含绝对路径的一次性文件选择结果。",
+      "tags": [
+        "文件-handle",
+        "数据模型",
+        "安全边界"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:apps/desktop/src-tauri/src/commands.rs:DesktopState",
+      "type": "class",
+      "name": "DesktopState",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        17,
+        22
+      ],
+      "summary": "聚合 Sidecar、文件 handle、凭据存储和固定工作区映射的 Tauri 托管状态。",
+      "tags": [
+        "应用状态",
+        "tauri",
+        "依赖容器"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:fixed_workspace_roots",
+      "type": "function",
+      "name": "fixed_workspace_roots",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        24,
+        46
+      ],
+      "summary": "解析数据目录并只登记固定的 m0-fixed 工作区，返回规范化路径映射。",
+      "tags": [
+        "工作区",
+        "路径安全",
+        "固定白名单"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:pick_course_package",
+      "type": "function",
+      "name": "pick_course_package",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        54,
+        67
+      ],
+      "summary": "为课程包文件选择生成不透明 handle，并仅把标识与显示信息返回前端。",
+      "tags": [
+        "文件选择",
+        "课程包",
+        "不透明-handle"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:pick_user_document",
+      "type": "function",
+      "name": "pick_user_document",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        70,
+        83
+      ],
+      "summary": "为用户教材文件选择生成不透明 handle，避免向 WebView 暴露长期绝对路径。",
+      "tags": [
+        "文件选择",
+        "用户文档",
+        "不透明-handle"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:store_provider_secret",
+      "type": "function",
+      "name": "store_provider_secret",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        86,
+        93
+      ],
+      "summary": "把指定 Provider 的 API 密钥写入受保护凭据存储。",
+      "tags": [
+        "凭据",
+        "provider",
+        "安全命令"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:delete_provider_secret",
+      "type": "function",
+      "name": "delete_provider_secret",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        96,
+        101
+      ],
+      "summary": "从受保护凭据存储删除指定 Provider 的密钥。",
+      "tags": [
+        "凭据",
+        "删除",
+        "安全命令"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:prepare_provider_lease",
+      "type": "function",
+      "name": "prepare_provider_lease",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        104,
+        131
+      ],
+      "summary": "读取 Provider 密钥并通过 Core Token 调用 Sidecar，创建绑定任务的一次性凭据租约。",
+      "tags": [
+        "凭据租约",
+        "core-token",
+        "sidecar-桥接",
+        "安全"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:open_workspace_editor",
+      "type": "function",
+      "name": "open_workspace_editor",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        134,
+        188
+      ],
+      "summary": "校验工作区 ID 与 Sidecar 编辑器意图后，仅从批准位置启动 VS Code 打开固定路径。",
+      "tags": [
+        "vscode",
+        "工作区",
+        "意图校验",
+        "路径安全"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:find_vs_code_executable",
+      "type": "function",
+      "name": "find_vs_code_executable",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        191,
+        206
+      ],
+      "summary": "在 Windows 受信安装位置列表中查找 VS Code 可执行文件。",
+      "tags": [
+        "vscode",
+        "windows",
+        "可执行文件白名单"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:show_notification",
+      "type": "function",
+      "name": "show_notification",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        209,
+        214
+      ],
+      "summary": "验证通知意图标识的基本约束，为后续窄化通知能力保留入口。",
+      "tags": [
+        "通知",
+        "意图校验",
+        "tauri-command"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/commands.rs:quit_application",
+      "type": "function",
+      "name": "quit_application",
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "lineRange": [
+        217,
+        219
+      ],
+      "summary": "通过 Tauri AppHandle 请求应用正常退出。",
+      "tags": [
+        "应用退出",
+        "生命周期",
+        "tauri-command"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:apps/desktop/src-tauri/src/credential.rs:CredentialStore",
+      "type": "class",
+      "name": "CredentialStore",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "lineRange": [
+        7,
+        10
+      ],
+      "summary": "提供 Provider 凭据的统一写入、读取和删除接口。",
+      "tags": [
+        "凭据存储",
+        "抽象接口",
+        "安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/credential.rs:new",
+      "type": "function",
+      "name": "new",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "lineRange": [
+        13,
+        15
+      ],
+      "summary": "创建空的凭据存储实例。",
+      "tags": [
+        "构造函数",
+        "凭据存储",
+        "初始化"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/credential.rs:write",
+      "type": "function",
+      "name": "write",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "lineRange": [
+        17,
+        32
+      ],
+      "summary": "校验 Provider ID 后将密钥写入 Windows Credential Manager 或受控回退存储。",
+      "tags": [
+        "凭据写入",
+        "输入校验",
+        "credential-manager"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/credential.rs:read",
+      "type": "function",
+      "name": "read",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "lineRange": [
+        34,
+        51
+      ],
+      "summary": "校验 Provider ID 后读取受保护密钥，并处理不存在或编码错误。",
+      "tags": [
+        "凭据读取",
+        "输入校验",
+        "credential-manager"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/credential.rs:delete",
+      "type": "function",
+      "name": "delete",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "lineRange": [
+        53,
+        68
+      ],
+      "summary": "校验 Provider ID 后删除对应的受保护凭据。",
+      "tags": [
+        "凭据删除",
+        "输入校验",
+        "credential-manager"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/credential.rs:validate_provider_id",
+      "type": "function",
+      "name": "validate_provider_id",
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "lineRange": [
+        71,
+        82
+      ],
+      "summary": "将 Provider ID 限制为小写字母、数字及少量安全分隔符。",
+      "tags": [
+        "输入校验",
+        "provider",
+        "安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/main.rs:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "apps/desktop/src-tauri/src/main.rs",
+      "lineRange": [
+        22,
+        78
+      ],
+      "summary": "装配桌面状态、启动 Sidecar、注册 Tauri 命令并在 ready 后向 WebView 注入 API 地址和 UI Token。",
+      "tags": [
+        "入口点",
+        "tauri",
+        "sidecar",
+        "运行时注入"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:apps/desktop/src-tauri/src/sidecar.rs:ReadyMessage",
+      "type": "class",
+      "name": "ReadyMessage",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "lineRange": [
+        9,
+        15
+      ],
+      "summary": "表示 Python Sidecar 启动完成后输出的端口、进程与版本元数据。",
+      "tags": [
+        "ready-协议",
+        "数据模型",
+        "sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:apps/desktop/src-tauri/src/sidecar.rs:SidecarState",
+      "type": "class",
+      "name": "SidecarState",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "lineRange": [
+        17,
+        22
+      ],
+      "summary": "保存双 Token、ready 槽位和子进程句柄，负责 Sidecar 生命周期。",
+      "tags": [
+        "进程状态",
+        "sidecar",
+        "生命周期"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/sidecar.rs:new",
+      "type": "function",
+      "name": "new",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "lineRange": [
+        25,
+        32
+      ],
+      "summary": "使用独立 UI/Core Token 初始化 Sidecar 状态及线程安全槽位。",
+      "tags": [
+        "构造函数",
+        "双-token",
+        "进程状态"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/sidecar.rs:start",
+      "type": "function",
+      "name": "start",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "lineRange": [
+        34,
+        99
+      ],
+      "summary": "配置并启动 Python FastAPI 子进程，安全传递环境变量，异步读取日志和 ready 消息。",
+      "tags": [
+        "进程启动",
+        "sidecar",
+        "ready-协议",
+        "环境隔离"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:apps/desktop/src-tauri/src/sidecar.rs:stop",
+      "type": "function",
+      "name": "stop",
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "lineRange": [
+        101,
+        108
+      ],
+      "summary": "取得子进程句柄并请求终止，确保桌面退出时不遗留 Sidecar。",
+      "tags": [
+        "进程清理",
+        "生命周期",
+        "sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src/App.tsx",
+      "type": "file",
+      "name": "App.tsx",
+      "filePath": "apps/desktop/src/App.tsx",
+      "summary": "M0 React 技术壳页面，展示 Sidecar 健康与系统状态，并支持创建、轮询和取消安全探针任务。",
+      "tags": [
+        "react-component",
+        "m0-界面",
+        "任务状态",
+        "健康检查"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src/api.ts",
+      "type": "file",
+      "name": "api.ts",
+      "filePath": "apps/desktop/src/api.ts",
+      "summary": "封装前端到本地 FastAPI Sidecar 的 HTTP 客户端，读取 Tauri 注入配置并为业务请求附加 UI Token。",
+      "tags": [
+        "api-client",
+        "ui-token",
+        "loopback-http",
+        "类型定义"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:apps/desktop/src/main.tsx",
+      "type": "file",
+      "name": "main.tsx",
+      "filePath": "apps/desktop/src/main.tsx",
+      "summary": "React 前端入口，将 App 组件挂载到根 DOM 节点并启用 StrictMode。",
+      "tags": [
+        "入口点",
+        "react",
+        "strict-mode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src/App.tsx:App",
+      "type": "function",
+      "name": "App",
+      "filePath": "apps/desktop/src/App.tsx",
+      "lineRange": [
+        9,
+        129
+      ],
+      "summary": "协调健康状态刷新、任务轮询及创建/取消交互，并渲染 M0 桌面状态面板。",
+      "tags": [
+        "react-component",
+        "状态管理",
+        "任务轮询",
+        "事件处理"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "使用 React hooks 管理定时轮询，并在终态或卸载时清理 interval。"
+    },
+    {
+      "id": "function:apps/desktop/src/api.ts:request",
+      "type": "function",
+      "name": "request",
+      "filePath": "apps/desktop/src/api.ts",
+      "lineRange": [
+        54,
+        65
+      ],
+      "summary": "构造带 UI Token 的业务请求，统一解析 JSON 响应并把错误载荷转换为异常。",
+      "tags": [
+        "http-client",
+        "认证",
+        "错误处理"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src/api.ts:getHealth",
+      "type": "function",
+      "name": "getHealth",
+      "filePath": "apps/desktop/src/api.ts",
+      "lineRange": [
+        67,
+        72
+      ],
+      "summary": "调用无需业务 Token 的 healthz 端点并返回 Sidecar 健康信息。",
+      "tags": [
+        "健康检查",
+        "api-client",
+        "sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src/api.ts:getSystemStatus",
+      "type": "function",
+      "name": "getSystemStatus",
+      "filePath": "apps/desktop/src/api.ts",
+      "lineRange": [
+        74,
+        76
+      ],
+      "summary": "读取经 UI Token 认证的系统运行状态。",
+      "tags": [
+        "系统状态",
+        "api-client",
+        "认证"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src/api.ts:createProbeJob",
+      "type": "function",
+      "name": "createProbeJob",
+      "filePath": "apps/desktop/src/api.ts",
+      "lineRange": [
+        78,
+        84
+      ],
+      "summary": "使用随机幂等键创建 M0 安全探针任务。",
+      "tags": [
+        "任务创建",
+        "幂等",
+        "api-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src/api.ts:getJob",
+      "type": "function",
+      "name": "getJob",
+      "filePath": "apps/desktop/src/api.ts",
+      "lineRange": [
+        86,
+        88
+      ],
+      "summary": "按任务 ID 获取最新任务状态与进度。",
+      "tags": [
+        "任务查询",
+        "api-client",
+        "轮询"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:apps/desktop/src/api.ts:cancelJob",
+      "type": "function",
+      "name": "cancelJob",
+      "filePath": "apps/desktop/src/api.ts",
+      "lineRange": [
+        90,
+        92
+      ],
+      "summary": "向 Sidecar 请求取消指定任务。",
+      "tags": [
+        "任务取消",
+        "api-client",
+        "状态机"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "summary": "仓库级智能体长期约束，规定文档优先级、M0 范围门、架构与安全边界、修改质量规则及完成交接标准。",
+      "tags": [
+        "项目治理",
+        "安全约束",
+        "范围门",
+        "智能体规范"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:HANDOVER.md",
+      "type": "document",
+      "name": "HANDOVER.md",
+      "filePath": "HANDOVER.md",
+      "summary": "项目当前事实快照，记录 M0 已实现和已验证内容、尚未验证项、Docker 阻塞、冻结决策及下一步最小任务。",
+      "tags": [
+        "项目交接",
+        "m0",
+        "验证状态",
+        "风险记录"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "仓库开发入口，简述单用户本地学习系统定位、M0 当前实现范围以及 Python、合约和前端检查命令。",
+      "tags": [
+        "documentation",
+        "入口点",
+        "m0",
+        "开发指南"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "package.json",
+      "summary": "定义 Node workspace、项目元数据，以及合约生成、Python 测试、桌面类型检查和构建脚本。",
+      "tags": [
+        "configuration",
+        "npm-workspace",
+        "build-system",
+        "脚本"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:pyproject.toml",
+      "type": "config",
+      "name": "pyproject.toml",
+      "filePath": "pyproject.toml",
+      "summary": "定义 Python 3.12 项目、FastAPI/SQLAlchemy/Alembic 等 M0 依赖、setuptools 包发现规则和 pytest 配置。",
+      "tags": [
+        "configuration",
+        "python",
+        "依赖管理",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:requirements.txt",
+      "type": "document",
+      "name": "requirements.txt",
+      "filePath": "requirements.txt",
+      "summary": "开发与测试环境的最小安装入口，通过可编辑安装复用 pyproject 依赖并额外固定 pytest 版本范围。",
+      "tags": [
+        "依赖清单",
+        "python",
+        "测试环境"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "apps/desktop/index.html",
+      "summary": "桌面前端的 HTML 启动页，设置中文语言、最小 CSP 和 React 挂载节点，并从 main.tsx 启动模块脚本。",
+      "tags": [
+        "entry-point",
+        "html-shell",
+        "content-security-policy"
+      ],
+      "complexity": "simple",
+      "languageNotes": "通过 meta CSP 将资源限制在本地来源，并仅允许连接 loopback HTTP 服务。"
+    },
+    {
+      "id": "config:apps/desktop/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "apps/desktop/package.json",
+      "summary": "定义 Tauri 2、React 19 与 Vite 桌面前端的依赖，以及开发、类型检查和桌面构建命令。",
+      "tags": [
+        "configuration",
+        "build-system",
+        "desktop-frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "apps/desktop/tsconfig.json",
+      "summary": "为桌面 React 源码启用严格 TypeScript、ES2022、Bundler 模块解析和无输出类型检查。",
+      "tags": [
+        "configuration",
+        "typescript",
+        "type-checking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/00-设计治理与ADR规范.md",
+      "type": "document",
+      "name": "00-设计治理与ADR规范.md",
+      "filePath": "docs/00-设计治理与ADR规范.md",
+      "summary": "规定产品宪章、PRD、ADR、详细规范、机器契约与实现测试的分层优先级，并定义版本、变更、开放问题和联动评审流程。",
+      "tags": [
+        "documentation",
+        "design-governance",
+        "architecture-decision"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "document",
+      "name": "01-CS_Academy_Local_PRD_V1.1.md",
+      "filePath": "docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "summary": "定义 CS Academy Local V1 的产品定位、课程制度、信任模型、学习闭环、AI 与隐私边界，以及工程验收和产品有效性标准。",
+      "tags": [
+        "documentation",
+        "product-requirements",
+        "scope-baseline"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/02-评审意见修订追踪表.md",
+      "type": "document",
+      "name": "02-评审意见修订追踪表.md",
+      "filePath": "docs/02-评审意见修订追踪表.md",
+      "summary": "追踪开发前评审意见的分批处理、联动复审和最小文档补齐情况，为缺陷关闭提供可审计记录。",
+      "tags": [
+        "documentation",
+        "review-tracking",
+        "change-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/03-开发前文档评审记录.md",
+      "type": "document",
+      "name": "03-开发前文档评审记录.md",
+      "filePath": "docs/03-开发前文档评审记录.md",
+      "summary": "记录两轮开发前文档评审的准则、问题修订、一致性与安全检查，并确认文档包仅为 conditionally_approved。",
+      "tags": [
+        "documentation",
+        "review-record",
+        "quality-gate"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/README.md",
+      "summary": "索引正式开发前最小文档包，说明基线文件、阅读顺序、M0 开发门和历史文档地位。",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "document-index"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "type": "document",
+      "name": "ADR-0001-tauri-python-sidecar.md",
+      "filePath": "docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "summary": "决定桌面层采用 Tauri 2，并以 Python Sidecar 承载教学核心，同时规定生命周期、风险验证和回滚条件。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "desktop-sidecar"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "type": "document",
+      "name": "ADR-0002-loopback-http-business-api.md",
+      "filePath": "docs/adr/ADR-0002-loopback-http-business-api.md",
+      "summary": "决定普通业务通信采用受认证的 loopback HTTP，并明确令牌、安全边界、验证方式与回滚条件。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "loopback-http"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "type": "document",
+      "name": "ADR-0003-privileged-tauri-command-surface.md",
+      "filePath": "docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "summary": "将凭据、文件选择、通知和外部工具启动等高权限能力限制在窄化的 Tauri Command Surface 中。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "privilege-boundary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "type": "document",
+      "name": "ADR-0004-paused-primary-does-not-release-slot.md",
+      "filePath": "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "summary": "确立主线课程暂停时仍占用唯一主线名额，只有正式退课完成后才能释放名额。",
+      "tags": [
+        "documentation",
+        "product-decision",
+        "enrollment-policy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "type": "document",
+      "name": "ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "filePath": "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "summary": "区分 V1 工程发布验收与真实学习效果验证，防止以技术完成替代产品有效性证据。",
+      "tags": [
+        "documentation",
+        "product-decision",
+        "acceptance-gate"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "type": "document",
+      "name": "ADR-0006-untrusted-course-package-lifecycle.md",
+      "filePath": "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "summary": "规定不可信课程包必须经过导入、验证、显式信任与执行授权等门控后才能激活使用。",
+      "tags": [
+        "documentation",
+        "security-decision",
+        "course-package-trust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "type": "document",
+      "name": "ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "filePath": "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "summary": "要求每次云端发送批准绑定不可变内容快照，并以一次性消费阻止源内容变化后的授权重放。",
+      "tags": [
+        "documentation",
+        "privacy-decision",
+        "immutable-snapshot"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "document",
+      "name": "ADR-0008-active-enrollment-pins-course-content.md",
+      "filePath": "docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "summary": "要求活动课程固定课程包版本、内容哈希与相关执行摘要，使学习和评分证据保持可追溯。",
+      "tags": [
+        "documentation",
+        "data-integrity",
+        "content-pinning"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "document",
+      "name": "ADR-0009-rich-content-is-untrusted.md",
+      "filePath": "docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "summary": "将课程和模型产生的 Markdown、HTML、SVG 与 Notebook 输出视为不可信内容并要求清洗与能力隔离。",
+      "tags": [
+        "documentation",
+        "security-decision",
+        "content-sanitization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+      "type": "document",
+      "name": "ADR-0010-fetch-stream-sse.md",
+      "filePath": "docs/adr/ADR-0010-fetch-stream-sse.md",
+      "summary": "决定长任务事件使用可携带认证头的 fetch 流读取 SSE，并规定断线、取消和事件序号语义。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "streaming-events"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "type": "document",
+      "name": "ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "filePath": "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "summary": "决定本地持久化采用 SQLite、SQLAlchemy 2.x 与 Alembic，并约束版本门、迁移和恢复验证。",
+      "tags": [
+        "documentation",
+        "architecture-decision",
+        "database-migration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "type": "document",
+      "name": "01-技术预研与选型报告_V1.1.md",
+      "filePath": "docs/specs/01-技术预研与选型报告_V1.1.md",
+      "summary": "给出 Tauri、FastAPI、loopback HTTP、Worker、SQLite 与安全桥接的技术选型，并定义 M0 风险验证与降级路径。",
+      "tags": [
+        "documentation",
+        "technical-architecture",
+        "m0-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "type": "document",
+      "name": "02-课程包Schema详细规范_V1.1.md",
+      "filePath": "docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "summary": "定义课程包目录、CourseRef、教学实体、条件 DSL、实验环境、锁文件、信任授权和机器契约。",
+      "tags": [
+        "documentation",
+        "course-schema",
+        "contract-definition"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "type": "document",
+      "name": "03-数据库设计与迁移方案_V1.1.md",
+      "filePath": "docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "summary": "规定 SQLite 表结构、文件记录、学习证据、云端快照、Job 事件、事务、备份恢复和 Alembic 迁移策略。",
+      "tags": [
+        "documentation",
+        "database-design",
+        "migration-strategy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "document",
+      "name": "04-本地API接口规范_V1.1.md",
+      "filePath": "docs/specs/04-本地API接口规范_V1.1.md",
+      "summary": "定义本地 API 的认证、错误、幂等、SSE、课程包、Enrollment、实验、Tutor、备份和 OpenAPI 契约。",
+      "tags": [
+        "documentation",
+        "api-contract",
+        "security-boundary"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "type": "document",
+      "name": "05-AI私教策略与提示词规范_V1.0.md",
+      "filePath": "docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "summary": "约束 AI 私教的苏格拉底式提示层级、输入输出 Schema、泄漏检查、强制解锁补偿、审计与隐私。",
+      "tags": [
+        "documentation",
+        "ai-tutoring",
+        "answer-leakage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "document",
+      "name": "06-实验运行器安全设计_V1.0.md",
+      "filePath": "docs/specs/06-实验运行器安全设计_V1.0.md",
+      "summary": "定义实验 Runner 的信任门、Docker 隔离、快照、隐藏测试、评分、资源限制、取消恢复与日志脱敏。",
+      "tags": [
+        "documentation",
+        "sandbox-security",
+        "experiment-runner"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "type": "document",
+      "name": "07-CS106A课程资源调查与适配计划_V1.0.md",
+      "filePath": "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "summary": "说明 CS106A 官方资源、许可边界、课程结构、实验与评分映射，以及首批本地适配顺序。",
+      "tags": [
+        "documentation",
+        "course-adaptation",
+        "content-licensing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "type": "document",
+      "name": "08-V1任务分解与开发顺序_V1.0.md",
+      "filePath": "docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "summary": "将 V1 拆分为 M0 至 M8 的顺序里程碑，规定 Definition of Done、范围门和首个 M0 纵向切片。",
+      "tags": [
+        "documentation",
+        "delivery-plan",
+        "milestone-gate"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/09-课程包制作操作手册_MVP.md",
+      "type": "document",
+      "name": "09-课程包制作操作手册_MVP.md",
+      "filePath": "docs/specs/09-课程包制作操作手册_MVP.md",
+      "summary": "提供课程包从目录、来源、目标、课时和实验编写到验证、锁定、试学与发布检查的操作流程。",
+      "tags": [
+        "documentation",
+        "authoring-guide",
+        "course-package"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "type": "document",
+      "name": "10-测试与验收用例_MVP.md",
+      "filePath": "docs/specs/10-测试与验收用例_MVP.md",
+      "summary": "定义 M0 阻塞用例、课程制度、实验评分、AI 隐私、备份迁移和端到端场景的测试与验收门。",
+      "tags": [
+        "documentation",
+        "test-plan",
+        "acceptance-criteria"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "type": "document",
+      "name": "11-需求设计追踪矩阵_MVP.md",
+      "filePath": "docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "summary": "把核心需求和非功能需求映射到设计规范、测试用例与里程碑，提供需求覆盖的追踪入口。",
+      "tags": [
+        "documentation",
+        "traceability-matrix",
+        "requirements-coverage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "type": "document",
+      "name": "12-桌面信息架构与关键交互_MVP.md",
+      "filePath": "docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "summary": "定义桌面应用的主导航、托盘通知、今日页、学习会话、实验工作台、AI 私教和恢复流程。",
+      "tags": [
+        "documentation",
+        "information-architecture",
+        "desktop-interaction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "type": "document",
+      "name": "LICENSES.md",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "summary": "说明该最小课程 fixture 仅用于本地自动测试，且不包含第三方课程材料。",
+      "tags": [
+        "文档",
+        "许可",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "type": "config",
+      "name": "course.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "summary": "定义最小探索课程包的标识、双语设置、内容入口、严格苏格拉底式私教策略、Python 运行环境和完成条件。",
+      "tags": [
+        "配置",
+        "课程包",
+        "探索课程",
+        "安全策略"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "type": "config",
+      "name": "sources.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "summary": "记录最小 fixture 的本地创作来源、审查时间和仅限测试的许可结论。",
+      "tags": [
+        "配置",
+        "来源追踪",
+        "许可",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.understand-anything/.understandignore",
+      "type": "file",
+      "name": ".understandignore",
+      "filePath": ".understand-anything/.understandignore",
+      "summary": "规定代码知识图谱扫描的排除范围，过滤本地数据、编辑器目录、生成物和历史评审产物，同时保留测试、脚本与正式文档。",
+      "tags": [
+        "配置",
+        "代码分析",
+        "排除规则"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.understand-anything/config.json",
+      "type": "config",
+      "name": "config.json",
+      "filePath": ".understand-anything/config.json",
+      "summary": "将 Understand Anything 的文本输出语言固定为简体中文。",
+      "tags": [
+        "配置",
+        "知识图谱",
+        "本地化"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.understand-anything/tmp/ua-scan-files.stderr.txt",
+      "type": "document",
+      "name": "ua-scan-files.stderr.txt",
+      "filePath": ".understand-anything/tmp/ua-scan-files.stderr.txt",
+      "summary": "保存项目扫描器的标准错误诊断，记录扫描文件数、忽略数量、复杂度以及 PowerShell 对原生错误流的包装信息。",
+      "tags": [
+        "诊断",
+        "扫描日志",
+        "临时文件"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/build.rs",
+      "type": "file",
+      "name": "build.rs",
+      "filePath": "apps/desktop/src-tauri/build.rs",
+      "summary": "Tauri 桌面壳的 Rust 构建脚本，委托 tauri-build 生成编译期资源与配置。",
+      "tags": [
+        "构建脚本",
+        "tauri",
+        "rust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/capabilities/default.json",
+      "type": "config",
+      "name": "default.json",
+      "filePath": "apps/desktop/src-tauri/capabilities/default.json",
+      "summary": "为主窗口声明 M0 最小 Tauri capability，仅授予 core 默认权限。",
+      "tags": [
+        "配置",
+        "tauri",
+        "capability",
+        "最小权限"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "apps/desktop/src-tauri/Cargo.toml",
+      "summary": "定义 Windows Tauri 桌面壳的 Rust 包、构建依赖以及 HTTP、序列化、随机数、UUID 和 Credential Manager 所需依赖。",
+      "tags": [
+        "配置",
+        "rust",
+        "tauri",
+        "依赖管理"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "type": "config",
+      "name": "ic_launcher.xml",
+      "filePath": "apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "summary": "定义 Android 自适应启动图标的前景资源与背景颜色引用。",
+      "tags": [
+        "配置",
+        "图标",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "type": "config",
+      "name": "ic_launcher_background.xml",
+      "filePath": "apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "summary": "为 Android 启动图标提供白色背景颜色资源。",
+      "tags": [
+        "配置",
+        "图标",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src-tauri/icons/icon.icns",
+      "type": "file",
+      "name": "icon.icns",
+      "filePath": "apps/desktop/src-tauri/icons/icon.icns",
+      "summary": "保存 Tauri 脚手架中的 ICNS 应用图标二进制资源；V1 桌面验收目标仍为 Windows。",
+      "tags": [
+        "图标",
+        "二进制资源",
+        "tauri"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/src-tauri/tauri.conf.json",
+      "type": "config",
+      "name": "tauri.conf.json",
+      "filePath": "apps/desktop/src-tauri/tauri.conf.json",
+      "summary": "配置 CS Academy Local 主窗口、Vite 开发地址、前端产物和限制 loopback 连接的 CSP，并在 M0 中关闭安装包构建。",
+      "tags": [
+        "配置",
+        "tauri",
+        "csp",
+        "桌面窗口"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/src/styles.css",
+      "type": "file",
+      "name": "styles.css",
+      "filePath": "apps/desktop/src/styles.css",
+      "summary": "定义 M0 技术壳的响应式布局、状态卡片、探针操作区和健康状态视觉反馈。",
+      "tags": [
+        "样式",
+        "响应式",
+        "状态界面",
+        "m0"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "使用 CSS Grid、Flexbox、clamp 与媒体查询实现无额外设计系统的最小响应式界面。"
+    },
+    {
+      "id": "file:apps/desktop/src/vite-env.d.ts",
+      "type": "file",
+      "name": "vite-env.d.ts",
+      "filePath": "apps/desktop/src/vite-env.d.ts",
+      "summary": "引入 Vite 客户端类型声明，使桌面前端获得构建环境类型支持。",
+      "tags": [
+        "类型声明",
+        "vite",
+        "typescript"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:apps/desktop/vite.config.ts",
+      "type": "file",
+      "name": "vite.config.ts",
+      "filePath": "apps/desktop/vite.config.ts",
+      "summary": "启用 React 插件并将 Vite 开发服务器固定在 127.0.0.1:1420，端口冲突时直接失败。",
+      "tags": [
+        "配置",
+        "vite",
+        "react",
+        "loopback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/contracts/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "packages/contracts/package.json",
+      "summary": "声明私有 ESM 契约包，并将包根导出指向 TypeScript 入口。",
+      "tags": [
+        "配置",
+        "契约",
+        "typescript",
+        "包清单"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:packages/contracts/src/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "packages/contracts/src/index.ts",
+      "summary": "作为契约包入口，从 OpenAPI 生成物重新导出 ApiPath 类型。",
+      "tags": [
+        "入口点",
+        "barrel",
+        "契约",
+        "类型定义"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "type": "config",
+      "name": "course.yaml",
+      "filePath": "packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "summary": "为路径穿越防护测试提供最小非法课程包元数据，配合恶意压缩包 fixture 验证 zip-slip 拒绝逻辑。",
+      "tags": [
+        "配置",
+        "非法-fixture",
+        "路径安全",
+        "测试"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "type": "config",
+      "name": "objectives.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "summary": "定义最小探索课程的单个学习目标：解释循环条件。",
+      "tags": [
+        "配置",
+        "课程目标",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "type": "config",
+      "name": "units.yaml",
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "summary": "定义最小探索课程的首个 exploration 单元及其顺序。",
+      "tags": [
+        "配置",
+        "课程单元",
+        "探索课程",
+        "测试-fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:packages/course-schema/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "packages/course-schema/README.md",
+      "summary": "说明课程包 JSON Schema 是机器契约单一来源，并限定 M0 仅验证 fixture、路径安全、压缩包安全与信任生命周期。",
+      "tags": [
+        "文档",
+        "课程包",
+        "schema",
+        "m0范围"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "type": "config",
+      "name": "course.schema.json",
+      "filePath": "packages/course-schema/schema/1.0/course.schema.json",
+      "summary": "以 JSON Schema 2020-12 定义课程包 1.0 的必填结构、包标识与版本格式、语言模式、内容引用、策略、运行环境和完成条件。",
+      "tags": [
+        "配置",
+        "json-schema",
+        "课程包",
+        "契约"
+      ],
+      "complexity": "simple",
+      "languageNotes": "采用 additionalProperties 分层控制：根对象封闭，子对象允许兼容性扩展。"
+    },
+    {
+      "id": "document:packages/runner/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "packages/runner/README.md",
+      "summary": "界定 M0 Runner 只生成并检查受限 Docker 参数，不执行课程代码，同时保留正式 Runner 的信任、快照、资源、取消和清理边界。",
+      "tags": [
+        "文档",
+        "runner",
+        "docker",
+        "安全边界"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/course_cli.py",
+      "type": "file",
+      "name": "course_cli.py",
+      "filePath": "scripts/course_cli.py",
+      "summary": "提供课程包 validate、inspect、lock 和 pack 命令，执行 Schema 校验、安全路径检查、确定性内容哈希和规范化锁文件生成。",
+      "tags": [
+        "命令行",
+        "课程包",
+        "validation",
+        "打包"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/course_cli.py:load_course",
+      "type": "function",
+      "name": "load_course",
+      "filePath": "scripts/course_cli.py",
+      "lineRange": [
+        21,
+        35
+      ],
+      "summary": "读取 course.yaml 与课程目录文件，排除 package.lock，并对每个相对路径执行安全校验。",
+      "tags": [
+        "文件读取",
+        "课程包",
+        "路径安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/course_cli.py:validate",
+      "type": "function",
+      "name": "validate",
+      "filePath": "scripts/course_cli.py",
+      "lineRange": [
+        38,
+        59
+      ],
+      "summary": "依据课程包 Schema 校验文档与内容引用，并生成包版本、内容哈希、文件数和锁文件警告。",
+      "tags": [
+        "validation",
+        "json-schema",
+        "课程包"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/course_cli.py:lock",
+      "type": "function",
+      "name": "lock",
+      "filePath": "scripts/course_cli.py",
+      "lineRange": [
+        62,
+        80
+      ],
+      "summary": "按稳定顺序生成文件摘要、内容哈希和 lock_hash，并写入 package.lock。",
+      "tags": [
+        "锁文件",
+        "哈希",
+        "序列化"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/course_cli.py:pack",
+      "type": "function",
+      "name": "pack",
+      "filePath": "scripts/course_cli.py",
+      "lineRange": [
+        83,
+        93
+      ],
+      "summary": "要求严格校验与现存锁文件后，将经过路径校验的课程目录打包为 ZIP。",
+      "tags": [
+        "打包",
+        "zip",
+        "路径安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/course_cli.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/course_cli.py",
+      "lineRange": [
+        96,
+        122
+      ],
+      "summary": "解析课程 CLI 子命令、调度对应操作，并以 JSON 或稳定退出码报告结果。",
+      "tags": [
+        "入口点",
+        "命令行",
+        "错误处理"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/generate_contracts.py",
+      "type": "file",
+      "name": "generate_contracts.py",
+      "filePath": "scripts/generate_contracts.py",
+      "summary": "从 FastAPI OpenAPI 单一事实来源生成 openapi.json、TypeScript 接口和 API 路径联合类型。",
+      "tags": [
+        "代码生成",
+        "openapi",
+        "typescript",
+        "契约"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/generate_contracts.py:ts_type",
+      "type": "function",
+      "name": "ts_type",
+      "filePath": "scripts/generate_contracts.py",
+      "lineRange": [
+        15,
+        37
+      ],
+      "summary": "将常见 OpenAPI Schema 结构递归映射为 TypeScript 类型表达式。",
+      "tags": [
+        "类型映射",
+        "openapi",
+        "typescript"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/generate_contracts.py:interface",
+      "type": "function",
+      "name": "interface",
+      "filePath": "scripts/generate_contracts.py",
+      "lineRange": [
+        40,
+        49
+      ],
+      "summary": "根据对象 Schema 的属性和必填集合生成 TypeScript interface 声明。",
+      "tags": [
+        "代码生成",
+        "interface",
+        "序列化"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/generate_contracts.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/generate_contracts.py",
+      "lineRange": [
+        52,
+        74
+      ],
+      "summary": "提取 FastAPI OpenAPI 文档并写出规范 JSON、接口声明和全部 API 路径类型。",
+      "tags": [
+        "入口点",
+        "代码生成",
+        "openapi"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/m0_verify.py",
+      "type": "file",
+      "name": "m0_verify.py",
+      "filePath": "scripts/m0_verify.py",
+      "summary": "汇总 Python 测试、契约生成和 Docker daemon 检查的可重复 M0 证据，并区分严格模式下的 Docker 专用失败码。",
+      "tags": [
+        "验证脚本",
+        "m0",
+        "docker",
+        "测试"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/m0_verify.py:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "scripts/m0_verify.py",
+      "lineRange": [
+        14,
+        22
+      ],
+      "summary": "以参数列表运行检查命令并捕获退出码及有限长度的标准输出和错误尾部。",
+      "tags": [
+        "子进程",
+        "诊断",
+        "命令执行"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/m0_verify.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/m0_verify.py",
+      "lineRange": [
+        25,
+        49
+      ],
+      "summary": "执行 M0 自动检查、输出 JSON 证据，并将仅 Docker daemon 缺失映射为严格模式退出码 2。",
+      "tags": [
+        "入口点",
+        "m0-gate",
+        "证据记录"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/windows_m0.ps1",
+      "type": "file",
+      "name": "windows_m0.ps1",
+      "filePath": "scripts/windows_m0.ps1",
+      "summary": "串联严格 M0 验证、前端类型与构建、Rust 检查及 Tauri release 生命周期烟测，并检查 FastAPI Sidecar 子进程。",
+      "tags": [
+        "powershell",
+        "windows",
+        "m0-gate",
+        "生命周期"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "使用 try/finally 保证目录栈与桌面进程清理，并通过参数化进程 API 避免 Shell 拼接。"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "services/academy-core/academy_core/__init__.py",
+      "summary": "标记 academy_core 为 Python 包并声明 M0 教学核心包说明。",
+      "tags": [
+        "包入口",
+        "python",
+        "教学核心"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/course_packages.py",
+      "type": "file",
+      "name": "course_packages.py",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "summary": "实现课程包安全路径、ZIP 防护、确定性内容哈希和 Imported 到 Active 的显式信任生命周期门控。",
+      "tags": [
+        "课程包",
+        "路径安全",
+        "状态机",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/course_packages.py:PackageLifecycle",
+      "type": "class",
+      "name": "PackageLifecycle",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        15,
+        21
+      ],
+      "summary": "枚举课程包从 Imported、Validated、Trusted、Executable 到 Active 或 Rejected 的生命周期状态。",
+      "tags": [
+        "枚举",
+        "状态机",
+        "课程包"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/course_packages.py:_normalized_collision_key",
+      "type": "function",
+      "name": "_normalized_collision_key",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        29,
+        30
+      ],
+      "summary": "通过 Unicode NFC 规范化与 casefold 生成 Windows 路径碰撞检测键。",
+      "tags": [
+        "路径安全",
+        "unicode",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/course_packages.py:validate_relative_path",
+      "type": "function",
+      "name": "validate_relative_path",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        33,
+        45
+      ],
+      "summary": "拒绝绝对路径、UNC、ADS、反斜杠、点段、Windows 保留名、尾随歧义字符和过长路径。",
+      "tags": [
+        "validation",
+        "路径安全",
+        "windows"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/course_packages.py:_is_symlink",
+      "type": "function",
+      "name": "_is_symlink",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        48,
+        49
+      ],
+      "summary": "根据 ZIP 条目的 Unix 文件模式判断其是否为符号链接。",
+      "tags": [
+        "zip",
+        "符号链接",
+        "安全检查"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/course_packages.py:PackageValidation",
+      "type": "class",
+      "name": "PackageValidation",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        53,
+        58
+      ],
+      "summary": "不可变地保存课程包 ID、生命周期、内容哈希、文件列表和验证警告。",
+      "tags": [
+        "数据模型",
+        "不可变",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/course_packages.py:package_content_hash",
+      "type": "function",
+      "name": "package_content_hash",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        61,
+        68
+      ],
+      "summary": "按 UTF-8 字节序组合文件路径与 SHA-256，排除 package.lock 后生成稳定内容哈希。",
+      "tags": [
+        "哈希",
+        "完整性",
+        "课程包"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/course_packages.py:inspect_zip",
+      "type": "function",
+      "name": "inspect_zip",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        71,
+        98
+      ],
+      "summary": "检查 ZIP 条目数量、路径、链接、单文件与展开大小、压缩比及 Unicode/大小写碰撞，阻止 zip-slip 和 zip bomb。",
+      "tags": [
+        "zip",
+        "validation",
+        "路径安全",
+        "资源限制"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/course_packages.py:CoursePackageGate",
+      "type": "class",
+      "name": "CoursePackageGate",
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "lineRange": [
+        101,
+        130
+      ],
+      "summary": "在内存中登记导入课程包并只允许经过审查的逐级生命周期转换，禁止跳过信任门。",
+      "tags": [
+        "状态机",
+        "信任门控",
+        "课程包"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/db_models.py",
+      "type": "file",
+      "name": "db_models.py",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "summary": "声明 M0 所需的 SQLAlchemy 用户配置、应用设置、文件记录和课程包索引模型，作为 Alembic metadata 来源。",
+      "tags": [
+        "sqlalchemy",
+        "数据模型",
+        "sqlite",
+        "m0"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/db_models.py:Base",
+      "type": "class",
+      "name": "Base",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "lineRange": [
+        9,
+        10
+      ],
+      "summary": "为所有 SQLAlchemy 2.x 声明式模型提供公共 metadata 基类。",
+      "tags": [
+        "sqlalchemy",
+        "声明式模型",
+        "基础类"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/db_models.py:UserProfile",
+      "type": "class",
+      "name": "UserProfile",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "lineRange": [
+        13,
+        20
+      ],
+      "summary": "映射单用户时区、语言区域及创建更新时间的 user_profile 表。",
+      "tags": [
+        "sqlalchemy",
+        "用户配置",
+        "数据模型"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/db_models.py:AppSetting",
+      "type": "class",
+      "name": "AppSetting",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "lineRange": [
+        23,
+        28
+      ],
+      "summary": "映射以键和 JSON 文本保存本地应用设置的 app_settings 表。",
+      "tags": [
+        "sqlalchemy",
+        "应用设置",
+        "数据模型"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/db_models.py:FileRecord",
+      "type": "class",
+      "name": "FileRecord",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "lineRange": [
+        31,
+        42
+      ],
+      "summary": "映射文件类别、受控相对路径、摘要、大小、MIME、分级和不可变标记等审计元数据。",
+      "tags": [
+        "sqlalchemy",
+        "文件索引",
+        "完整性",
+        "数据模型"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/db_models.py:CoursePackage",
+      "type": "class",
+      "name": "CoursePackage",
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "lineRange": [
+        45,
+        55
+      ],
+      "summary": "映射课程包版本、生命周期、内容与锁哈希及验证报告的本地索引记录。",
+      "tags": [
+        "sqlalchemy",
+        "课程包",
+        "生命周期",
+        "数据模型"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/runner.py",
+      "type": "file",
+      "name": "runner.py",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "summary": "定义 M0 Docker 执行默认限制与安全策略，探测 daemon，并以参数列表构造摘要固定的受限容器命令。",
+      "tags": [
+        "docker",
+        "runner",
+        "安全策略",
+        "资源限制"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/runner.py:RunnerLimits",
+      "type": "class",
+      "name": "RunnerLimits",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "lineRange": [
+        10,
+        15
+      ],
+      "summary": "不可变地声明任务超时、内存、CPU、进程数和输出字节上限。",
+      "tags": [
+        "资源限制",
+        "数据模型",
+        "runner"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/runner.py:DockerPolicy",
+      "type": "class",
+      "name": "DockerPolicy",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "lineRange": [
+        19,
+        25
+      ],
+      "summary": "定义默认断网、非特权、只读根文件系统、非 root、丢弃 capabilities 且无 Docker socket 的策略。",
+      "tags": [
+        "docker",
+        "安全策略",
+        "最小权限"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/runner.py:docker_available",
+      "type": "function",
+      "name": "docker_available",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "lineRange": [
+        28,
+        38
+      ],
+      "summary": "在五秒超时内运行 docker info，确认 CLI 与 daemon 均可用。",
+      "tags": [
+        "docker",
+        "依赖探测",
+        "诊断"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/runner.py:validate_policy",
+      "type": "function",
+      "name": "validate_policy",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "lineRange": [
+        41,
+        52
+      ],
+      "summary": "拒绝联网、特权、可写根文件系统、Docker socket、未丢弃 capabilities 或 root 用户等不安全策略。",
+      "tags": [
+        "validation",
+        "docker",
+        "安全边界"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/runner.py:build_run_command",
+      "type": "function",
+      "name": "build_run_command",
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "lineRange": [
+        55,
+        85
+      ],
+      "summary": "验证策略、镜像摘要和绝对工作区后，构造无 Shell 拼接的 docker run 参数列表及资源限制。",
+      "tags": [
+        "命令构造",
+        "docker",
+        "参数安全",
+        "资源限制"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/security/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "services/academy-core/academy_core/security/__init__.py",
+      "summary": "标记教学核心的安全处理模块为 Python 子包。",
+      "tags": [
+        "包入口",
+        "安全",
+        "python"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/security/sanitize.py",
+      "type": "file",
+      "name": "sanitize.py",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "summary": "对不可信 HTML、SVG、Mermaid 与 Notebook 输出执行白名单清洗或拒绝，并返回删除项目与阻断状态。",
+      "tags": [
+        "内容清洗",
+        "不可信内容",
+        "html",
+        "notebook"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/security/sanitize.py:SanitizationResult",
+      "type": "class",
+      "name": "SanitizationResult",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "lineRange": [
+        24,
+        27
+      ],
+      "summary": "不可变地承载清洗后的值、被移除元素和是否发生阻断。",
+      "tags": [
+        "数据模型",
+        "内容清洗",
+        "不可变"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:services/academy-core/academy_core/security/sanitize.py:_SafeHTMLParser",
+      "type": "class",
+      "name": "_SafeHTMLParser",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "lineRange": [
+        30,
+        81
+      ],
+      "summary": "基于 HTMLParser 的白名单解析器，丢弃主动内容、过滤危险属性与 URL，并重新转义文本和属性。",
+      "tags": [
+        "html-parser",
+        "白名单",
+        "xss防护",
+        "内容清洗"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_html",
+      "type": "function",
+      "name": "sanitize_html",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "lineRange": [
+        84,
+        88
+      ],
+      "summary": "运行安全 HTML 解析器并汇总清洗值、删除记录和阻断状态。",
+      "tags": [
+        "html",
+        "内容清洗",
+        "xss防护"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_svg",
+      "type": "function",
+      "name": "sanitize_svg",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "lineRange": [
+        91,
+        100
+      ],
+      "summary": "检测 SVG 主动内容，并在 M0 缺少已审查白名单时默认禁用全部 SVG 渲染。",
+      "tags": [
+        "svg",
+        "默认拒绝",
+        "内容安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_mermaid",
+      "type": "function",
+      "name": "sanitize_mermaid",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "lineRange": [
+        103,
+        112
+      ],
+      "summary": "拒绝 Mermaid 中的 HTML、javascript URL、click、linkStyle 与初始化指令，仅保留静态图文本。",
+      "tags": [
+        "mermaid",
+        "内容清洗",
+        "主动内容"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_notebook",
+      "type": "function",
+      "name": "sanitize_notebook",
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "lineRange": [
+        115,
+        157
+      ],
+      "summary": "深拷贝并校验 Notebook，逐输出过滤 MIME，仅保留文本与安全图片，并清理 HTML、JavaScript 和异常结构。",
+      "tags": [
+        "notebook",
+        "mime过滤",
+        "内容清洗",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:services/academy-core/academy_core/storage/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "services/academy-core/academy_core/storage/__init__.py",
+      "summary": "标记教学核心存储能力的 Python 子包边界。",
+      "tags": [
+        "包入口",
+        "存储",
+        "python"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:services/academy-core/alembic.ini",
+      "type": "config",
+      "name": "alembic.ini",
+      "filePath": "services/academy-core/alembic.ini",
+      "summary": "配置 Alembic migration 目录、M0 SQLite URL 和控制台日志级别。",
+      "tags": [
+        "配置",
+        "alembic",
+        "sqlite",
+        "migration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/migrations/env.py",
+      "type": "file",
+      "name": "env.py",
+      "filePath": "services/academy-core/migrations/env.py",
+      "summary": "连接 Alembic 配置与 SQLAlchemy Base.metadata，并按运行模式执行离线或在线 migration。",
+      "tags": [
+        "alembic",
+        "migration",
+        "sqlalchemy",
+        "入口点"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/migrations/env.py:run_migrations_offline",
+      "type": "function",
+      "name": "run_migrations_offline",
+      "filePath": "services/academy-core/migrations/env.py",
+      "lineRange": [
+        18,
+        22
+      ],
+      "summary": "以配置 URL 和 literal binds 在无数据库连接模式下生成或运行 migration。",
+      "tags": [
+        "alembic",
+        "离线迁移",
+        "数据库"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:services/academy-core/migrations/env.py:run_migrations_online",
+      "type": "function",
+      "name": "run_migrations_online",
+      "filePath": "services/academy-core/migrations/env.py",
+      "lineRange": [
+        25,
+        34
+      ],
+      "summary": "依据 Alembic 配置创建 NullPool 引擎连接，并在事务中执行在线 migration。",
+      "tags": [
+        "alembic",
+        "在线迁移",
+        "数据库"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "type": "file",
+      "name": "0001_profile_files_packages.py",
+      "filePath": "services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "summary": "首个 Alembic migration，建立用户配置、应用设置、文件记录和课程包索引四张 M0 表，并提供逆序回滚。",
+      "tags": [
+        "alembic",
+        "migration",
+        "sqlite",
+        "m0"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/migrations/versions/0001_profile_files_packages.py:upgrade",
+      "type": "function",
+      "name": "upgrade",
+      "filePath": "services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "lineRange": [
+        15,
+        52
+      ],
+      "summary": "创建 user_profile、app_settings、file_records 和 course_packages 表及其字段约束。",
+      "tags": [
+        "migration",
+        "建表",
+        "数据库"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:services/academy-core/migrations/versions/0001_profile_files_packages.py:downgrade",
+      "type": "function",
+      "name": "downgrade",
+      "filePath": "services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "lineRange": [
+        55,
+        59
+      ],
+      "summary": "按依赖安全的逆序删除 M0 的四张初始表。",
+      "tags": [
+        "migration",
+        "回滚",
+        "数据库"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/conftest.py",
+      "type": "file",
+      "name": "conftest.py",
+      "filePath": "tests/conftest.py",
+      "summary": "提供隔离数据目录的 FastAPI 应用、TestClient 以及 UI/Core 双 Token pytest fixtures。",
+      "tags": [
+        "test",
+        "pytest",
+        "fixture",
+        "fastapi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/conftest.py:app",
+      "type": "function",
+      "name": "app",
+      "filePath": "tests/conftest.py",
+      "lineRange": [
+        13,
+        14
+      ],
+      "summary": "在临时数据目录和测试模式下创建独立 FastAPI 应用。",
+      "tags": [
+        "pytest-fixture",
+        "fastapi",
+        "测试隔离"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/conftest.py:client",
+      "type": "function",
+      "name": "client",
+      "filePath": "tests/conftest.py",
+      "lineRange": [
+        18,
+        20
+      ],
+      "summary": "以上下文管理方式向测试提供 FastAPI TestClient。",
+      "tags": [
+        "pytest-fixture",
+        "test-client",
+        "fastapi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/conftest.py:tokens",
+      "type": "function",
+      "name": "tokens",
+      "filePath": "tests/conftest.py",
+      "lineRange": [
+        24,
+        26
+      ],
+      "summary": "从测试应用设置中提供彼此分离的 UI Token 与 Core Token。",
+      "tags": [
+        "pytest-fixture",
+        "认证",
+        "双-token"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/e2e/test_m0_gate.py",
+      "type": "file",
+      "name": "test_m0_gate.py",
+      "filePath": "tests/e2e/test_m0_gate.py",
+      "summary": "以非阻塞端到端检查记录 Docker daemon 是否可用，保留本地依赖状态证据。",
+      "tags": [
+        "test",
+        "e2e",
+        "m0-gate",
+        "docker"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/e2e/test_m0_gate.py:test_m0_environment_records_docker_as_dependency_state",
+      "type": "function",
+      "name": "test_m0_environment_records_docker_as_dependency_state",
+      "filePath": "tests/e2e/test_m0_gate.py",
+      "lineRange": [
+        7,
+        17
+      ],
+      "summary": "执行 docker info，并允许缺少 Python docker 包或 daemon 时以可诊断方式通过本地非严格测试。",
+      "tags": [
+        "test",
+        "docker",
+        "依赖探测"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/integration/test_api_m0.py",
+      "type": "file",
+      "name": "test_api_m0.py",
+      "filePath": "tests/integration/test_api_m0.py",
+      "summary": "集成验证匿名健康检查、双 Token 边界、CORS、OpenAPI 安全方案、固定工作区、Job SSE、凭据租约及不可变发送预览。",
+      "tags": [
+        "test",
+        "integration",
+        "api",
+        "安全边界"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:auth",
+      "type": "function",
+      "name": "auth",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        7,
+        8
+      ],
+      "summary": "为测试请求构造 Bearer Authorization 头。",
+      "tags": [
+        "test-utility",
+        "认证",
+        "http"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_health_is_anonymous_and_business_api_requires_ui_token",
+      "type": "function",
+      "name": "test_health_is_anonymous_and_business_api_requires_ui_token",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        11,
+        21
+      ],
+      "summary": "验证 healthz 匿名访问、业务 API 的 UI Token 要求及桥接 API 的 Core Token 隔离。",
+      "tags": [
+        "test",
+        "认证",
+        "双-token"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_authenticated_api_allows_cors_preflight_without_a_token",
+      "type": "function",
+      "name": "test_authenticated_api_allows_cors_preflight_without_a_token",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        24,
+        34
+      ],
+      "summary": "验证受认证业务端点仍允许可信 localhost 源在无令牌情况下完成 CORS 预检。",
+      "tags": [
+        "test",
+        "cors",
+        "认证"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_openapi_exposes_separate_ui_and_core_security_schemes",
+      "type": "function",
+      "name": "test_openapi_exposes_separate_ui_and_core_security_schemes",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        37,
+        42
+      ],
+      "summary": "验证 OpenAPI 分别声明 UiBearer 和 CoreBearer，并为普通 API 与桥接 API 绑定正确方案。",
+      "tags": [
+        "test",
+        "openapi",
+        "双-token"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+      "type": "function",
+      "name": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        45,
+        55
+      ],
+      "summary": "验证 Core 只能为固定登记工作区生成打开 VS Code 意图，未知工作区返回 404。",
+      "tags": [
+        "test",
+        "tauri-bridge",
+        "最小权限"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_job_progress_cancel_and_sse",
+      "type": "function",
+      "name": "test_job_progress_cancel_and_sse",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        58,
+        72
+      ],
+      "summary": "验证 Job 幂等创建、SSE queued/completed 事件流及最终完成状态。",
+      "tags": [
+        "test",
+        "sse",
+        "job",
+        "幂等"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_credential_lease_is_targeted_and_single_use",
+      "type": "function",
+      "name": "test_credential_lease_is_targeted_and_single_use",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        75,
+        89
+      ],
+      "summary": "验证凭据租约绑定 Provider 与 Job、消费响应不泄漏 secret 且只能消费一次。",
+      "tags": [
+        "test",
+        "凭据租约",
+        "隐私",
+        "单次消费"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/integration/test_api_m0.py:test_transfer_preview_approval_and_consume_are_hash_bound",
+      "type": "function",
+      "name": "test_transfer_preview_approval_and_consume_are_hash_bound",
+      "filePath": "tests/integration/test_api_m0.py",
+      "lineRange": [
+        92,
+        119
+      ],
+      "summary": "验证发送预览隐藏暂存路径、批准绑定 manifest_hash，并在首次消费后拒绝重放。",
+      "tags": [
+        "test",
+        "发送预览",
+        "不可变快照",
+        "单次消费"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/unit/test_database_gate.py",
+      "type": "file",
+      "name": "test_database_gate.py",
+      "filePath": "tests/unit/test_database_gate.py",
+      "summary": "单元验证 SQLite 版本解析、已修复 WAL 版本白名单和运行时版本可见性。",
+      "tags": [
+        "test",
+        "sqlite",
+        "版本门",
+        "wal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_database_gate.py:test_sqlite_version_gate_accepts_only_fixed_versions",
+      "type": "function",
+      "name": "test_sqlite_version_gate_accepts_only_fixed_versions",
+      "filePath": "tests/unit/test_database_gate.py",
+      "lineRange": [
+        8,
+        14
+      ],
+      "summary": "断言仅已修复的 SQLite 补丁版本通过 WAL 安全门，易受影响版本被拒绝。",
+      "tags": [
+        "test",
+        "sqlite",
+        "版本门"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_database_gate.py:test_runtime_sqlite_version_is_visible",
+      "type": "function",
+      "name": "test_runtime_sqlite_version_is_visible",
+      "filePath": "tests/unit/test_database_gate.py",
+      "lineRange": [
+        17,
+        18
+      ],
+      "summary": "确认 Python 运行时暴露可解析的 SQLite 版本字符串。",
+      "tags": [
+        "test",
+        "sqlite",
+        "运行时诊断"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/unit/test_security.py",
+      "type": "file",
+      "name": "test_security.py",
+      "filePath": "tests/unit/test_security.py",
+      "summary": "覆盖富内容清洗、Windows 路径、课程信任生命周期、ZIP 攻击、Docker 参数策略和发送快照单次消费的安全回归。",
+      "tags": [
+        "test",
+        "security",
+        "内容清洗",
+        "docker"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_html_sanitizer_removes_scripts_and_event_handlers",
+      "type": "function",
+      "name": "test_html_sanitizer_removes_scripts_and_event_handlers",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        15,
+        20
+      ],
+      "summary": "验证 HTML 清洗器移除 script、事件处理器与 iframe，同时保留安全文本。",
+      "tags": [
+        "test",
+        "html",
+        "xss防护"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_html_sanitizer_reescapes_entity_decoded_text",
+      "type": "function",
+      "name": "test_html_sanitizer_reescapes_entity_decoded_text",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        23,
+        26
+      ],
+      "summary": "验证实体解码后的脚本样文本会重新转义，不能恢复为活动标签。",
+      "tags": [
+        "test",
+        "html",
+        "转义"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_notebook_sanitizer_drops_html_and_javascript_outputs",
+      "type": "function",
+      "name": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        29,
+        34
+      ],
+      "summary": "验证 Notebook 输出丢弃 text/html 与 JavaScript，仅保留安全 text/plain 数据。",
+      "tags": [
+        "test",
+        "notebook",
+        "mime过滤"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_svg_and_mermaid_reject_active_markup",
+      "type": "function",
+      "name": "test_svg_and_mermaid_reject_active_markup",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        37,
+        41
+      ],
+      "summary": "验证 SVG 与 Mermaid 主动标记被拒绝，而静态 Mermaid 图仍可保留。",
+      "tags": [
+        "test",
+        "svg",
+        "mermaid",
+        "主动内容"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_windows_path_rules_reject_unsafe_paths",
+      "type": "function",
+      "name": "test_windows_path_rules_reject_unsafe_paths",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        45,
+        47
+      ],
+      "summary": "参数化验证路径穿越、绝对路径、驱动器、反斜杠、保留名和尾随空格均被拒绝。",
+      "tags": [
+        "test",
+        "windows",
+        "路径安全"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_course_lifecycle_cannot_skip_trust",
+      "type": "function",
+      "name": "test_course_lifecycle_cannot_skip_trust",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        50,
+        57
+      ],
+      "summary": "验证导入课程包不能从 Imported 跳到 Executable，必须依次经过 Validated 与 Trusted。",
+      "tags": [
+        "test",
+        "课程包",
+        "信任门控"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_zip_path_traversal_and_casefold_collision_are_rejected",
+      "type": "function",
+      "name": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        60,
+        72
+      ],
+      "summary": "构造恶意 ZIP，验证路径穿越及 Windows 大小写折叠碰撞均被拒绝。",
+      "tags": [
+        "test",
+        "zip-slip",
+        "路径碰撞"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_docker_command_is_argument_list_and_requires_digest",
+      "type": "function",
+      "name": "test_docker_command_is_argument_list_and_requires_digest",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        75,
+        95
+      ],
+      "summary": "验证 Docker 命令使用参数列表、默认断网，且拒绝非摘要镜像和 root 用户策略。",
+      "tags": [
+        "test",
+        "docker",
+        "参数安全",
+        "最小权限"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_security.py:test_transfer_preview_is_single_use_and_hash_bound",
+      "type": "function",
+      "name": "test_transfer_preview_is_single_use_and_hash_bound",
+      "filePath": "tests/unit/test_security.py",
+      "lineRange": [
+        98,
+        119
+      ],
+      "summary": "验证发送预览在批准后按 manifest_hash 消费且不可重复使用。",
+      "tags": [
+        "test",
+        "发送预览",
+        "单次消费",
+        "隐私"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/auth.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/errors.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/jobs.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/storage/runtime.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "file:services/academy-core/academy_core/transfers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/academy_core/auth.py",
+      "target": "function:services/academy-core/academy_core/auth.py:bearer_token",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/auth.py",
+      "target": "function:services/academy-core/academy_core/auth.py:token_matches",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/auth.py",
+      "target": "function:services/academy-core/academy_core/auth.py:request_origin_allowed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/config.py",
+      "target": "class:services/academy-core/academy_core/config.py:Settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:sqlite_version_tuple",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:wal_supported",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "class:services/academy-core/academy_core/database.py:DatabaseInfo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:_alembic_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:initialize_database",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/errors.py",
+      "target": "function:services/academy-core/academy_core/errors.py:error_response",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "function:services/academy-core/academy_core/jobs.py:request_hash",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "class:services/academy-core/academy_core/jobs.py:DemoJobService",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "function:services/academy-core/academy_core/jobs.py:event_frame",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:JobRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:CredentialLeaseRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:FileHandleRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:TransferPreviewRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:TransferConsumeRequest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:Runtime",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:_free_port",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:_safe_token_for_test",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:create_app",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:run",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/storage/runtime.py",
+      "target": "function:services/academy-core/academy_core/storage/runtime.py:utc_now",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/storage/runtime.py",
+      "target": "class:services/academy-core/academy_core/storage/runtime.py:RuntimeStore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/transfers.py",
+      "target": "function:services/academy-core/academy_core/transfers.py:_now",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/transfers.py",
+      "target": "class:services/academy-core/academy_core/transfers.py:TransferItem",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/transfers.py",
+      "target": "class:services/academy-core/academy_core/transfers.py:TransferPreviewManager",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/auth.py",
+      "target": "function:services/academy-core/academy_core/auth.py:bearer_token",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/auth.py",
+      "target": "function:services/academy-core/academy_core/auth.py:token_matches",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/auth.py",
+      "target": "function:services/academy-core/academy_core/auth.py:request_origin_allowed",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/config.py",
+      "target": "class:services/academy-core/academy_core/config.py:Settings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:sqlite_version_tuple",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:wal_supported",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "class:services/academy-core/academy_core/database.py:DatabaseInfo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:_alembic_config",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/database.py",
+      "target": "function:services/academy-core/academy_core/database.py:initialize_database",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/errors.py",
+      "target": "function:services/academy-core/academy_core/errors.py:error_response",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "function:services/academy-core/academy_core/jobs.py:request_hash",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "class:services/academy-core/academy_core/jobs.py:DemoJobService",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/jobs.py",
+      "target": "function:services/academy-core/academy_core/jobs.py:event_frame",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:JobRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:CredentialLeaseRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:FileHandleRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:TransferPreviewRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:TransferConsumeRequest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "class:services/academy-core/academy_core/main.py:Runtime",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:_free_port",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:_safe_token_for_test",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:create_app",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/main.py",
+      "target": "function:services/academy-core/academy_core/main.py:run",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/storage/runtime.py",
+      "target": "function:services/academy-core/academy_core/storage/runtime.py:utc_now",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/storage/runtime.py",
+      "target": "class:services/academy-core/academy_core/storage/runtime.py:RuntimeStore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/transfers.py",
+      "target": "function:services/academy-core/academy_core/transfers.py:_now",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/transfers.py",
+      "target": "class:services/academy-core/academy_core/transfers.py:TransferItem",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/transfers.py",
+      "target": "class:services/academy-core/academy_core/transfers.py:TransferPreviewManager",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:services/academy-core/academy_core/jobs.py:DemoJobService",
+      "target": "class:services/academy-core/academy_core/storage/runtime.py:RuntimeStore",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:services/academy-core/academy_core/main.py:Runtime",
+      "target": "class:services/academy-core/academy_core/storage/runtime.py:RuntimeStore",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:services/academy-core/academy_core/main.py:Runtime",
+      "target": "class:services/academy-core/academy_core/jobs.py:DemoJobService",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "class:services/academy-core/academy_core/main.py:Runtime",
+      "target": "class:services/academy-core/academy_core/transfers.py:TransferPreviewManager",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:services/academy-core/academy_core/main.py:create_app",
+      "target": "function:services/academy-core/academy_core/errors.py:error_response",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:services/academy-core/academy_core/main.py:create_app",
+      "target": "function:services/academy-core/academy_core/auth.py:request_origin_allowed",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:services/academy-core/academy_core/main.py:create_app",
+      "target": "function:services/academy-core/academy_core/auth.py:token_matches",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:services/academy-core/academy_core/main.py:create_app",
+      "target": "function:services/academy-core/academy_core/auth.py:bearer_token",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:services/academy-core/academy_core/main.py:run",
+      "target": "function:services/academy-core/academy_core/main.py:create_app",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/commands.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/credential.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "class:apps/desktop/src-tauri/src/commands.rs:OpaqueFileHandle",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "class:apps/desktop/src-tauri/src/commands.rs:DesktopState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:fixed_workspace_roots",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:pick_course_package",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:pick_user_document",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:store_provider_secret",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:delete_provider_secret",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:prepare_provider_lease",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:open_workspace_editor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:find_vs_code_executable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:show_notification",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:quit_application",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "class:apps/desktop/src-tauri/src/credential.rs:CredentialStore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:new",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:read",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:delete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:validate_provider_id",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/main.rs",
+      "target": "function:apps/desktop/src-tauri/src/main.rs:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "class:apps/desktop/src-tauri/src/sidecar.rs:ReadyMessage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "class:apps/desktop/src-tauri/src/sidecar.rs:SidecarState",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "function:apps/desktop/src-tauri/src/sidecar.rs:new",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "function:apps/desktop/src-tauri/src/sidecar.rs:start",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "function:apps/desktop/src-tauri/src/sidecar.rs:stop",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "class:apps/desktop/src-tauri/src/commands.rs:OpaqueFileHandle",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "class:apps/desktop/src-tauri/src/commands.rs:DesktopState",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:fixed_workspace_roots",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:pick_course_package",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:pick_user_document",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:store_provider_secret",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:delete_provider_secret",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:prepare_provider_lease",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:open_workspace_editor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:show_notification",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/commands.rs",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:quit_application",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "class:apps/desktop/src-tauri/src/credential.rs:CredentialStore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:new",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:write",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:read",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/credential.rs",
+      "target": "function:apps/desktop/src-tauri/src/credential.rs:delete",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "class:apps/desktop/src-tauri/src/sidecar.rs:ReadyMessage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "class:apps/desktop/src-tauri/src/sidecar.rs:SidecarState",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "function:apps/desktop/src-tauri/src/sidecar.rs:new",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "function:apps/desktop/src-tauri/src/sidecar.rs:start",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "target": "function:apps/desktop/src-tauri/src/sidecar.rs:stop",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src-tauri/src/commands.rs:prepare_provider_lease",
+      "target": "class:apps/desktop/src-tauri/src/credential.rs:CredentialStore",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:apps/desktop/src-tauri/src/commands.rs:open_workspace_editor",
+      "target": "class:apps/desktop/src-tauri/src/sidecar.rs:SidecarState",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:apps/desktop/src-tauri/src/main.rs:main",
+      "target": "function:apps/desktop/src-tauri/src/commands.rs:fixed_workspace_roots",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src-tauri/src/main.rs:main",
+      "target": "class:apps/desktop/src-tauri/src/sidecar.rs:SidecarState",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:apps/desktop/src-tauri/src/main.rs:main",
+      "target": "class:apps/desktop/src-tauri/src/credential.rs:CredentialStore",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "file:apps/desktop/src/api.ts",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "file:apps/desktop/src/styles.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/main.tsx",
+      "target": "file:apps/desktop/src/App.tsx",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "function:apps/desktop/src/App.tsx:App",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:request",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:getHealth",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:getSystemStatus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:createProbeJob",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:getJob",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:cancelJob",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:apps/desktop/src/App.tsx",
+      "target": "function:apps/desktop/src/App.tsx:App",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:getHealth",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:getSystemStatus",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:createProbeJob",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:getJob",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:apps/desktop/src/api.ts",
+      "target": "function:apps/desktop/src/api.ts:cancelJob",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src/App.tsx:App",
+      "target": "function:apps/desktop/src/api.ts:getHealth",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src/App.tsx:App",
+      "target": "function:apps/desktop/src/api.ts:getSystemStatus",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src/App.tsx:App",
+      "target": "function:apps/desktop/src/api.ts:createProbeJob",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src/App.tsx:App",
+      "target": "function:apps/desktop/src/api.ts:getJob",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:apps/desktop/src/App.tsx:App",
+      "target": "function:apps/desktop/src/api.ts:cancelJob",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:AGENTS.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:HANDOVER.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:HANDOVER.md",
+      "target": "document:AGENTS.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:requirements.txt",
+      "target": "config:pyproject.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:package.json",
+      "target": "config:pyproject.toml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:apps/desktop/package.json",
+      "target": "file:apps/desktop/index.html",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/tsconfig.json",
+      "target": "config:apps/desktop/package.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/00-设计治理与ADR规范.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/02-评审意见修订追踪表.md",
+      "target": "document:docs/03-开发前文档评审记录.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/03-开发前文档评审记录.md",
+      "target": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/00-设计治理与ADR规范.md",
+      "target": "document:docs/02-评审意见修订追踪表.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "target": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "target": "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "target": "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "target": "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "target": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "target": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "target": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "target": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "target": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "target": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "target": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "target": "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "target": "document:docs/specs/09-课程包制作操作手册_MVP.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "target": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "target": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "target": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "target": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "target": "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "target": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/Cargo.toml",
+      "target": "file:apps/desktop/src-tauri/build.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/capabilities/default.json",
+      "target": "config:apps/desktop/src-tauri/tauri.conf.json",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "target": "config:apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/src-tauri/tauri.conf.json",
+      "target": "file:apps/desktop/vite.config.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:apps/desktop/src/styles.css",
+      "target": "file:apps/desktop/src/App.tsx",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/contracts/package.json",
+      "target": "file:packages/contracts/src/index.ts",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:packages/course-schema/README.md",
+      "target": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "target": "config:packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "type": "validates",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "target": "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "config:packages/course-schema/schema/1.0/course.schema.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/m0_verify.py",
+      "target": "file:scripts/generate_contracts.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/windows_m0.ps1",
+      "target": "function:scripts/m0_verify.py:main",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:load_course",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:load_course",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:validate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:validate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:lock",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:lock",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:pack",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:pack",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/course_cli.py",
+      "target": "function:scripts/course_cli.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/generate_contracts.py",
+      "target": "function:scripts/generate_contracts.py:ts_type",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/generate_contracts.py",
+      "target": "function:scripts/generate_contracts.py:ts_type",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/generate_contracts.py",
+      "target": "function:scripts/generate_contracts.py:interface",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/generate_contracts.py",
+      "target": "function:scripts/generate_contracts.py:interface",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/generate_contracts.py",
+      "target": "function:scripts/generate_contracts.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/generate_contracts.py",
+      "target": "function:scripts/generate_contracts.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/m0_verify.py",
+      "target": "function:scripts/m0_verify.py:run",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/m0_verify.py",
+      "target": "function:scripts/m0_verify.py:run",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/m0_verify.py",
+      "target": "function:scripts/m0_verify.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/m0_verify.py",
+      "target": "function:scripts/m0_verify.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "class:services/academy-core/academy_core/course_packages.py:PackageLifecycle",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "class:services/academy-core/academy_core/course_packages.py:PackageLifecycle",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:_normalized_collision_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:_normalized_collision_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:validate_relative_path",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:validate_relative_path",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:_is_symlink",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:_is_symlink",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "class:services/academy-core/academy_core/course_packages.py:PackageValidation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "class:services/academy-core/academy_core/course_packages.py:PackageValidation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:package_content_hash",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:package_content_hash",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:inspect_zip",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "function:services/academy-core/academy_core/course_packages.py:inspect_zip",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "class:services/academy-core/academy_core/course_packages.py:CoursePackageGate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/course_packages.py",
+      "target": "class:services/academy-core/academy_core/course_packages.py:CoursePackageGate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:Base",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:Base",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:UserProfile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:UserProfile",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:AppSetting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:AppSetting",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:FileRecord",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:FileRecord",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:CoursePackage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/db_models.py",
+      "target": "class:services/academy-core/academy_core/db_models.py:CoursePackage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "class:services/academy-core/academy_core/runner.py:RunnerLimits",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "class:services/academy-core/academy_core/runner.py:RunnerLimits",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "class:services/academy-core/academy_core/runner.py:DockerPolicy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "class:services/academy-core/academy_core/runner.py:DockerPolicy",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "function:services/academy-core/academy_core/runner.py:docker_available",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "function:services/academy-core/academy_core/runner.py:docker_available",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "function:services/academy-core/academy_core/runner.py:validate_policy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "function:services/academy-core/academy_core/runner.py:validate_policy",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "function:services/academy-core/academy_core/runner.py:build_run_command",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/runner.py",
+      "target": "function:services/academy-core/academy_core/runner.py:build_run_command",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "class:services/academy-core/academy_core/security/sanitize.py:SanitizationResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "class:services/academy-core/academy_core/security/sanitize.py:SanitizationResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "class:services/academy-core/academy_core/security/sanitize.py:_SafeHTMLParser",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "class:services/academy-core/academy_core/security/sanitize.py:_SafeHTMLParser",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_html",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_html",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_svg",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_svg",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_mermaid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_mermaid",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_notebook",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/academy_core/security/sanitize.py",
+      "target": "function:services/academy-core/academy_core/security/sanitize.py:sanitize_notebook",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "file:services/academy-core/academy_core/db_models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "function:services/academy-core/migrations/env.py:run_migrations_offline",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "function:services/academy-core/migrations/env.py:run_migrations_offline",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "function:services/academy-core/migrations/env.py:run_migrations_online",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/migrations/env.py",
+      "target": "function:services/academy-core/migrations/env.py:run_migrations_online",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "target": "function:services/academy-core/migrations/versions/0001_profile_files_packages.py:upgrade",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "target": "function:services/academy-core/migrations/versions/0001_profile_files_packages.py:upgrade",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "target": "function:services/academy-core/migrations/versions/0001_profile_files_packages.py:downgrade",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "target": "function:services/academy-core/migrations/versions/0001_profile_files_packages.py:downgrade",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/conftest.py",
+      "target": "function:tests/conftest.py:app",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/conftest.py",
+      "target": "function:tests/conftest.py:app",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/conftest.py",
+      "target": "function:tests/conftest.py:client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/conftest.py",
+      "target": "function:tests/conftest.py:client",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/conftest.py",
+      "target": "function:tests/conftest.py:tokens",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/conftest.py",
+      "target": "function:tests/conftest.py:tokens",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/e2e/test_m0_gate.py",
+      "target": "function:tests/e2e/test_m0_gate.py:test_m0_environment_records_docker_as_dependency_state",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/e2e/test_m0_gate.py",
+      "target": "function:tests/e2e/test_m0_gate.py:test_m0_environment_records_docker_as_dependency_state",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:auth",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:auth",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_health_is_anonymous_and_business_api_requires_ui_token",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_health_is_anonymous_and_business_api_requires_ui_token",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_authenticated_api_allows_cors_preflight_without_a_token",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_authenticated_api_allows_cors_preflight_without_a_token",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_openapi_exposes_separate_ui_and_core_security_schemes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_openapi_exposes_separate_ui_and_core_security_schemes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_job_progress_cancel_and_sse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_job_progress_cancel_and_sse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_credential_lease_is_targeted_and_single_use",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_credential_lease_is_targeted_and_single_use",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_transfer_preview_approval_and_consume_are_hash_bound",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/integration/test_api_m0.py",
+      "target": "function:tests/integration/test_api_m0.py:test_transfer_preview_approval_and_consume_are_hash_bound",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_database_gate.py",
+      "target": "function:tests/unit/test_database_gate.py:test_sqlite_version_gate_accepts_only_fixed_versions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_database_gate.py",
+      "target": "function:tests/unit/test_database_gate.py:test_sqlite_version_gate_accepts_only_fixed_versions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_database_gate.py",
+      "target": "function:tests/unit/test_database_gate.py:test_runtime_sqlite_version_is_visible",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_database_gate.py",
+      "target": "function:tests/unit/test_database_gate.py:test_runtime_sqlite_version_is_visible",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_html_sanitizer_removes_scripts_and_event_handlers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_html_sanitizer_removes_scripts_and_event_handlers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_html_sanitizer_reescapes_entity_decoded_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_html_sanitizer_reescapes_entity_decoded_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_notebook_sanitizer_drops_html_and_javascript_outputs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_notebook_sanitizer_drops_html_and_javascript_outputs",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_svg_and_mermaid_reject_active_markup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_svg_and_mermaid_reject_active_markup",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_windows_path_rules_reject_unsafe_paths",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_windows_path_rules_reject_unsafe_paths",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_course_lifecycle_cannot_skip_trust",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_course_lifecycle_cannot_skip_trust",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_zip_path_traversal_and_casefold_collision_are_rejected",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_zip_path_traversal_and_casefold_collision_are_rejected",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_docker_command_is_argument_list_and_requires_digest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_docker_command_is_argument_list_and_requires_digest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_transfer_preview_is_single_use_and_hash_bound",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/unit/test_security.py",
+      "target": "function:tests/unit/test_security.py:test_transfer_preview_is_single_use_and_hash_bound",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:desktop",
+      "name": "桌面应用层",
+      "description": "承载 React/Vite 界面、Tauri 高权限桥接、Sidecar 生命周期管理及 Windows 桌面壳配置。",
+      "nodeIds": [
+        "file:apps/desktop/src-tauri/src/commands.rs",
+        "file:apps/desktop/src-tauri/src/credential.rs",
+        "file:apps/desktop/src-tauri/src/main.rs",
+        "file:apps/desktop/src-tauri/src/sidecar.rs",
+        "file:apps/desktop/src/App.tsx",
+        "file:apps/desktop/src/api.ts",
+        "file:apps/desktop/src/main.tsx",
+        "file:apps/desktop/index.html",
+        "config:apps/desktop/package.json",
+        "config:apps/desktop/tsconfig.json",
+        "file:apps/desktop/src-tauri/build.rs",
+        "config:apps/desktop/src-tauri/capabilities/default.json",
+        "config:apps/desktop/src-tauri/Cargo.toml",
+        "config:apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+        "config:apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+        "file:apps/desktop/src-tauri/icons/icon.icns",
+        "config:apps/desktop/src-tauri/tauri.conf.json",
+        "file:apps/desktop/src/styles.css",
+        "file:apps/desktop/src/vite-env.d.ts",
+        "file:apps/desktop/vite.config.ts"
+      ]
+    },
+    {
+      "id": "layer:core-service",
+      "name": "教学核心服务层",
+      "description": "实现 FastAPI 本地服务、双 Token 鉴权、任务编排、安全门控、SQLite 持久化与 Alembic 迁移。",
+      "nodeIds": [
+        "file:services/academy-core/academy_core/auth.py",
+        "file:services/academy-core/academy_core/config.py",
+        "file:services/academy-core/academy_core/database.py",
+        "file:services/academy-core/academy_core/errors.py",
+        "file:services/academy-core/academy_core/jobs.py",
+        "file:services/academy-core/academy_core/main.py",
+        "file:services/academy-core/academy_core/storage/runtime.py",
+        "file:services/academy-core/academy_core/transfers.py",
+        "file:services/academy-core/academy_core/__init__.py",
+        "file:services/academy-core/academy_core/course_packages.py",
+        "file:services/academy-core/academy_core/db_models.py",
+        "file:services/academy-core/academy_core/runner.py",
+        "file:services/academy-core/academy_core/security/__init__.py",
+        "file:services/academy-core/academy_core/security/sanitize.py",
+        "file:services/academy-core/academy_core/storage/__init__.py",
+        "config:services/academy-core/alembic.ini",
+        "file:services/academy-core/migrations/env.py",
+        "file:services/academy-core/migrations/versions/0001_profile_files_packages.py"
+      ]
+    },
+    {
+      "id": "layer:contracts",
+      "name": "契约与课程包层",
+      "description": "集中维护 OpenAPI TypeScript 契约、课程包 JSON Schema、校验 fixtures 与 Runner 边界说明。",
+      "nodeIds": [
+        "document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+        "config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+        "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+        "config:packages/contracts/package.json",
+        "file:packages/contracts/src/index.ts",
+        "config:packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+        "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+        "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+        "document:packages/course-schema/README.md",
+        "config:packages/course-schema/schema/1.0/course.schema.json",
+        "document:packages/runner/README.md"
+      ]
+    },
+    {
+      "id": "layer:automation",
+      "name": "自动化脚本层",
+      "description": "提供课程包 CLI、契约生成、M0 自动验证和 Windows 实机检查入口。",
+      "nodeIds": [
+        "file:scripts/course_cli.py",
+        "file:scripts/generate_contracts.py",
+        "file:scripts/m0_verify.py",
+        "file:scripts/windows_m0.ps1"
+      ]
+    },
+    {
+      "id": "layer:test",
+      "name": "测试层",
+      "description": "覆盖 M0 Gate、API 集成、SQLite 版本门和安全边界的 pytest fixtures 与自动化用例。",
+      "nodeIds": [
+        "file:tests/conftest.py",
+        "file:tests/e2e/test_m0_gate.py",
+        "file:tests/integration/test_api_m0.py",
+        "file:tests/unit/test_database_gate.py",
+        "file:tests/unit/test_security.py"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "治理与规范文档层",
+      "description": "记录项目治理、交接、PRD、ADR、领域规范、验收用例及 conditionally_approved 状态。",
+      "nodeIds": [
+        "document:AGENTS.md",
+        "document:HANDOVER.md",
+        "document:README.md",
+        "document:docs/00-设计治理与ADR规范.md",
+        "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+        "document:docs/02-评审意见修订追踪表.md",
+        "document:docs/03-开发前文档评审记录.md",
+        "document:docs/README.md",
+        "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+        "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+        "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+        "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+        "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+        "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+        "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+        "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+        "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+        "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+        "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+        "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+        "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+        "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+        "document:docs/specs/04-本地API接口规范_V1.1.md",
+        "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+        "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+        "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+        "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+        "document:docs/specs/09-课程包制作操作手册_MVP.md",
+        "document:docs/specs/10-测试与验收用例_MVP.md",
+        "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+        "document:docs/specs/12-桌面信息架构与关键交互_MVP.md"
+      ]
+    },
+    {
+      "id": "layer:config",
+      "name": "配置与工具支持层",
+      "description": "维护仓库级构建与依赖配置，并容纳 understand-anything 扫描配置及已知扫描污染产物。",
+      "nodeIds": [
+        "config:package.json",
+        "config:pyproject.toml",
+        "document:requirements.txt",
+        "file:.understand-anything/.understandignore",
+        "config:.understand-anything/config.json",
+        "document:.understand-anything/tmp/ua-scan-files.stderr.txt"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "项目边界与阶段",
+      "description": "先从仓库入口理解 CS Academy Local 是面向单用户的本地计算机科学学习系统，而不是通用课程平台。两份文档共同强调当前成果仅属于 M0 技术风险验证，正式文档状态仍为 conditionally_approved，完整产品和 M1—M8 功能尚未实现。",
+      "nodeIds": [
+        "document:README.md",
+        "document:docs/README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Tauri 启动链",
+      "description": "在项目边界明确后，从桌面入口观察 Tauri 如何生成 UI/Core 双 Token、启动 Python Sidecar，并等待 ready 消息。Sidecar 生命周期与窄化命令被分离管理，使进程清理、凭据和本机能力不会直接暴露给 WebView。",
+      "nodeIds": [
+        "file:apps/desktop/src-tauri/src/main.rs",
+        "file:apps/desktop/src-tauri/src/sidecar.rs",
+        "file:apps/desktop/src-tauri/src/commands.rs"
+      ],
+      "languageLesson": "Rust 通过所有权和线程安全状态封装子进程句柄与 Token；Drop/显式停止路径共同承担桌面退出时的资源清理。"
+    },
+    {
+      "order": 3,
+      "title": "React 与本地 API",
+      "description": "Sidecar 就绪后，React 入口挂载 M0 技术壳，App 展示健康与任务状态，并驱动创建、轮询和取消操作。API 模块读取 Tauri 注入的运行时连接信息，为普通业务请求统一附加 UI Token，形成 WebView 到 loopback HTTP 的受控通道。",
+      "nodeIds": [
+        "file:apps/desktop/src/main.tsx",
+        "file:apps/desktop/src/App.tsx",
+        "file:apps/desktop/src/api.ts"
+      ],
+      "languageLesson": "React 组件用状态与副作用协调异步轮询；TypeScript 客户端把鉴权、错误解析和端点调用集中封装，减少 UI 层重复逻辑。"
+    },
+    {
+      "order": 4,
+      "title": "双 Token 边界",
+      "description": "前端请求最终进入 FastAPI 主入口，由认证中间件区分匿名健康检查、UI 业务 API 与 Core 桥接 API。配置模块提供双 Token 和来源白名单，认证工具使用 Bearer 解析、恒定时间比较与 Origin 校验，防止两类权限互相替代。",
+      "nodeIds": [
+        "file:services/academy-core/academy_core/main.py",
+        "file:services/academy-core/academy_core/auth.py",
+        "file:services/academy-core/academy_core/config.py"
+      ],
+      "languageLesson": "FastAPI 通过中间件统一执行跨端点安全检查；不可变 Settings 把环境配置集中解析，避免业务处理器各自解释安全参数。"
+    },
+    {
+      "order": 5,
+      "title": "SQLite 与运行账本",
+      "description": "通过认证边界后，持久化层先执行 SQLite 修复版本门与 Alembic 升级，再按安全条件选择 journal mode。SQLAlchemy 模型和首个 migration 固定 M0 表结构，而原子 JSON 运行时账本保存任务、事件与发送预览，并在重启后对账遗留运行状态。",
+      "nodeIds": [
+        "file:services/academy-core/academy_core/database.py",
+        "file:services/academy-core/academy_core/db_models.py",
+        "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+        "file:services/academy-core/academy_core/storage/runtime.py"
+      ],
+      "languageLesson": "Alembic migration 按顺序演进数据库结构，并同时提供 downgrade 回滚路径；运行时账本采用临时文件替换实现原子持久化。"
+    },
+    {
+      "order": 6,
+      "title": "任务与 SSE",
+      "description": "建立持久化基础后，任务服务以幂等键创建安全探针，并把状态变化追加为带序号事件。前端用 fetch 流式读取 SSE，服务端同时支持进度、取消、重试与重启对账，避免依赖无法携带启动令牌的原生 EventSource。",
+      "nodeIds": [
+        "file:services/academy-core/academy_core/jobs.py",
+        "file:apps/desktop/src/api.ts",
+        "file:services/academy-core/academy_core/storage/runtime.py"
+      ],
+      "languageLesson": "SSE 是单向文本事件流；为事件分配单调序号并持久化，可让断线恢复和状态对账具有确定依据。"
+    },
+    {
+      "order": 7,
+      "title": "不可信内容安全",
+      "description": "任务链之外的高风险输入统一按不可信处理：课程包必须经过路径、ZIP 与 Imported→Validated→Trusted→Executable→Active 门控，富内容则执行白名单清洗或默认拒绝。Docker 运行参数固定为断网、非特权和资源受限，云端 transfer 的批准绑定不可变哈希且只能消费一次；课程 Schema 文档说明这些能力在 M0 仍是安全验证范围。",
+      "nodeIds": [
+        "file:services/academy-core/academy_core/course_packages.py",
+        "file:services/academy-core/academy_core/security/sanitize.py",
+        "file:services/academy-core/academy_core/runner.py",
+        "file:services/academy-core/academy_core/transfers.py",
+        "document:packages/course-schema/README.md"
+      ],
+      "languageLesson": "安全边界采用显式状态机、不可变摘要和参数列表组合：前者阻止跳过信任步骤，后两者分别阻止批准重放与 Shell 拼接注入。"
+    },
+    {
+      "order": 8,
+      "title": "测试与实机验证",
+      "description": "最后用测试反向复审前述架构：API 集成用例覆盖双 Token、CORS、Job/SSE、租约和 transfer，安全单测覆盖清洗、课程包、Windows 路径与 Docker 策略。自动验证脚本汇总 Python、契约与 Docker 证据，Windows 脚本进一步串联前端、Rust、release 构建及 Sidecar 生命周期烟测，但 Docker daemon 缺失时仍不能宣称 M0 全部通过。",
+      "nodeIds": [
+        "file:tests/integration/test_api_m0.py",
+        "file:tests/unit/test_security.py",
+        "file:scripts/m0_verify.py",
+        "file:scripts/windows_m0.ps1"
+      ]
+    }
+  ]
+}

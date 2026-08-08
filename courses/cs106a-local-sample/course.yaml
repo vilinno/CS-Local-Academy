@@ -1,9 +1,9 @@
 schema_version: "1.0"
 package:
   id: "local.cs106a.u0-sample"
-  version: "0.1.0"
-  title: "CS106A 本地适配：U0 真实样例"
-  description: "用于验证课程包整理、锁定、打包与导入边界的单单元样例；不包含 Stanford 教材正文。"
+  version: "0.2.0"
+  title: "CS106A 本地适配：U0 真实试学"
+  description: "包含提取、中文导读、确定性练习、受限环境实验、复盘和延迟复测的 U0 可试学候选；不包含 Stanford 教材正文。"
   maintainers:
     - name: "CS Academy Local authoring"
 language:
@@ -19,13 +19,13 @@ source:
 workload:
   primary:
     supported: true
-    trial_sessions: 1
+    trial_sessions: 2
     sessions_per_week:
-      minimum: 1
-      recommended: 1
+      minimum: 4
+      recommended: 5
     session_minutes:
-      minimum: 45
-      recommended: 60
+      minimum: 60
+      recommended: 75
   exploration:
     supported: false
 runtime:

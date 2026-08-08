@@ -1,0 +1,91 @@
+[
+  {
+    "order": 1,
+    "title": "项目边界与阶段",
+    "description": "先从仓库入口理解 CS Academy Local 是面向单用户的本地计算机科学学习系统，而不是通用课程平台。两份文档共同强调当前成果仅属于 M0 技术风险验证，正式文档状态仍为 conditionally_approved，完整产品和 M1—M8 功能尚未实现。",
+    "nodeIds": [
+      "document:README.md",
+      "document:docs/README.md"
+    ]
+  },
+  {
+    "order": 2,
+    "title": "Tauri 启动链",
+    "description": "在项目边界明确后，从桌面入口观察 Tauri 如何生成 UI/Core 双 Token、启动 Python Sidecar，并等待 ready 消息。Sidecar 生命周期与窄化命令被分离管理，使进程清理、凭据和本机能力不会直接暴露给 WebView。",
+    "nodeIds": [
+      "file:apps/desktop/src-tauri/src/main.rs",
+      "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "file:apps/desktop/src-tauri/src/commands.rs"
+    ],
+    "languageLesson": "Rust 通过所有权和线程安全状态封装子进程句柄与 Token；Drop/显式停止路径共同承担桌面退出时的资源清理。"
+  },
+  {
+    "order": 3,
+    "title": "React 与本地 API",
+    "description": "Sidecar 就绪后，React 入口挂载 M0 技术壳，App 展示健康与任务状态，并驱动创建、轮询和取消操作。API 模块读取 Tauri 注入的运行时连接信息，为普通业务请求统一附加 UI Token，形成 WebView 到 loopback HTTP 的受控通道。",
+    "nodeIds": [
+      "file:apps/desktop/src/main.tsx",
+      "file:apps/desktop/src/App.tsx",
+      "file:apps/desktop/src/api.ts"
+    ],
+    "languageLesson": "React 组件用状态与副作用协调异步轮询；TypeScript 客户端把鉴权、错误解析和端点调用集中封装，减少 UI 层重复逻辑。"
+  },
+  {
+    "order": 4,
+    "title": "双 Token 边界",
+    "description": "前端请求最终进入 FastAPI 主入口，由认证中间件区分匿名健康检查、UI 业务 API 与 Core 桥接 API。配置模块提供双 Token 和来源白名单，认证工具使用 Bearer 解析、恒定时间比较与 Origin 校验，防止两类权限互相替代。",
+    "nodeIds": [
+      "file:services/academy-core/academy_core/main.py",
+      "file:services/academy-core/academy_core/auth.py",
+      "file:services/academy-core/academy_core/config.py"
+    ],
+    "languageLesson": "FastAPI 通过中间件统一执行跨端点安全检查；不可变 Settings 把环境配置集中解析，避免业务处理器各自解释安全参数。"
+  },
+  {
+    "order": 5,
+    "title": "SQLite 与运行账本",
+    "description": "通过认证边界后，持久化层先执行 SQLite 修复版本门与 Alembic 升级，再按安全条件选择 journal mode。SQLAlchemy 模型和首个 migration 固定 M0 表结构，而原子 JSON 运行时账本保存任务、事件与发送预览，并在重启后对账遗留运行状态。",
+    "nodeIds": [
+      "file:services/academy-core/academy_core/database.py",
+      "file:services/academy-core/academy_core/db_models.py",
+      "file:services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "file:services/academy-core/academy_core/storage/runtime.py"
+    ],
+    "languageLesson": "Alembic migration 按顺序演进数据库结构，并同时提供 downgrade 回滚路径；运行时账本采用临时文件替换实现原子持久化。"
+  },
+  {
+    "order": 6,
+    "title": "任务与 SSE",
+    "description": "建立持久化基础后，任务服务以幂等键创建安全探针，并把状态变化追加为带序号事件。前端用 fetch 流式读取 SSE，服务端同时支持进度、取消、重试与重启对账，避免依赖无法携带启动令牌的原生 EventSource。",
+    "nodeIds": [
+      "file:services/academy-core/academy_core/jobs.py",
+      "file:apps/desktop/src/api.ts",
+      "file:services/academy-core/academy_core/storage/runtime.py"
+    ],
+    "languageLesson": "SSE 是单向文本事件流；为事件分配单调序号并持久化，可让断线恢复和状态对账具有确定依据。"
+  },
+  {
+    "order": 7,
+    "title": "不可信内容安全",
+    "description": "任务链之外的高风险输入统一按不可信处理：课程包必须经过路径、ZIP 与 Imported→Validated→Trusted→Executable→Active 门控，富内容则执行白名单清洗或默认拒绝。Docker 运行参数固定为断网、非特权和资源受限，云端 transfer 的批准绑定不可变哈希且只能消费一次；课程 Schema 文档说明这些能力在 M0 仍是安全验证范围。",
+    "nodeIds": [
+      "file:services/academy-core/academy_core/course_packages.py",
+      "file:services/academy-core/academy_core/security/sanitize.py",
+      "file:services/academy-core/academy_core/runner.py",
+      "file:services/academy-core/academy_core/transfers.py",
+      "document:packages/course-schema/README.md"
+    ],
+    "languageLesson": "安全边界采用显式状态机、不可变摘要和参数列表组合：前者阻止跳过信任步骤，后两者分别阻止批准重放与 Shell 拼接注入。"
+  },
+  {
+    "order": 8,
+    "title": "测试与实机验证",
+    "description": "最后用测试反向复审前述架构：API 集成用例覆盖双 Token、CORS、Job/SSE、租约和 transfer，安全单测覆盖清洗、课程包、Windows 路径与 Docker 策略。自动验证脚本汇总 Python、契约与 Docker 证据，Windows 脚本进一步串联前端、Rust、release 构建及 Sidecar 生命周期烟测，但 Docker daemon 缺失时仍不能宣称 M0 全部通过。",
+    "nodeIds": [
+      "file:tests/integration/test_api_m0.py",
+      "file:tests/unit/test_security.py",
+      "file:scripts/m0_verify.py",
+      "file:scripts/windows_m0.ps1"
+    ]
+  }
+]

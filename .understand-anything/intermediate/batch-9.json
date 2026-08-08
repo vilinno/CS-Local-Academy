@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    {"id":"document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md","type":"document","name":"LICENSES.md","filePath":"packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md","summary":"说明该最小课程 fixture 仅用于本地自动测试，且不包含第三方课程材料。","tags":["文档","许可","测试-fixture"],"complexity":"simple"},
+    {"id":"config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml","type":"config","name":"course.yaml","filePath":"packages/course-schema/fixtures/valid/minimal-exploration/course.yaml","summary":"定义最小探索课程包的标识、双语设置、内容入口、严格苏格拉底式私教策略、Python 运行环境和完成条件。","tags":["配置","课程包","探索课程","安全策略"],"complexity":"simple"},
+    {"id":"config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml","type":"config","name":"sources.yaml","filePath":"packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml","summary":"记录最小 fixture 的本地创作来源、审查时间和仅限测试的许可结论。","tags":["配置","来源追踪","许可","测试-fixture"],"complexity":"simple"}
+  ],
+  "edges": [
+    {"source":"document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md","target":"config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml","type":"documents","direction":"forward","weight":0.5},
+    {"source":"config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml","target":"config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml","type":"related","direction":"forward","weight":0.5}
+  ]
+}

@@ -1,0 +1,1289 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 12,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "docs/specs/01-技术预研与选型报告_V1.1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 222,
+      "nonEmptyLines": 163,
+      "sections": [
+        {
+          "heading": "CS Academy Local 技术预研与选型报告 V1.1",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 目的与最小范围",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "2. 总体架构",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "3. 技术栈",
+          "level": 2,
+          "line": 45
+        },
+        {
+          "heading": "4. Tauri 桌面能力桥",
+          "level": 2,
+          "line": 58
+        },
+        {
+          "heading": "4.1 两类身份",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "4.2 最小 Tauri Command Surface",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "4.3 凭据租约",
+          "level": 3,
+          "line": 83
+        },
+        {
+          "heading": "5. 本地 HTTP 与启动协议",
+          "level": 2,
+          "line": 92
+        },
+        {
+          "heading": "6. 长任务与 Worker",
+          "level": 2,
+          "line": 105
+        },
+        {
+          "heading": "7. WebView 与富内容安全",
+          "level": 2,
+          "line": 113
+        },
+        {
+          "heading": "8. 受认证资源加载",
+          "level": 2,
+          "line": 129
+        },
+        {
+          "heading": "9. SQLite 门槛",
+          "level": 2,
+          "line": 139
+        },
+        {
+          "heading": "10. 不可信课程包与 Docker 构建",
+          "level": 2,
+          "line": 149
+        },
+        {
+          "heading": "11. AI Provider 能力接口",
+          "level": 2,
+          "line": 165
+        },
+        {
+          "heading": "12. 降级路径",
+          "level": 2,
+          "line": 181
+        },
+        {
+          "heading": "13. Windows/Linux 边界",
+          "level": 2,
+          "line": 192
+        },
+        {
+          "heading": "14. M0 技术验证",
+          "level": 2,
+          "line": 196
+        },
+        {
+          "heading": "15. 退出条件",
+          "level": 2,
+          "line": 211
+        },
+        {
+          "heading": "16. 评审追踪",
+          "level": 2,
+          "line": 220
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 20
+      }
+    },
+    {
+      "path": "docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 362,
+      "nonEmptyLines": 274,
+      "sections": [
+        {
+          "heading": "CS Academy Local 课程包 Schema 详细规范 V1.1",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 契约地位与范围",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "2. 最小目录",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "3. 标识符与引用",
+          "level": 2,
+          "line": 41
+        },
+        {
+          "heading": "3.1 ID 命名空间",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "3.2 Canonical CourseRef",
+          "level": 3,
+          "line": 47
+        },
+        {
+          "heading": "3.3 文件路径",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "4. 顶层 `course.yaml`",
+          "level": 2,
+          "line": 74
+        },
+        {
+          "heading": "5. 来源、许可与外部 URL",
+          "level": 2,
+          "line": 120
+        },
+        {
+          "heading": "6. 教学实体",
+          "level": 2,
+          "line": 136
+        },
+        {
+          "heading": "6.1 Objectives",
+          "level": 3,
+          "line": 138
+        },
+        {
+          "heading": "6.2 Units",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "6.3 Lessons 与 Stages",
+          "level": 3,
+          "line": 146
+        },
+        {
+          "heading": "6.4 Assessments",
+          "level": 3,
+          "line": 156
+        },
+        {
+          "heading": "7. 统一条件 DSL",
+          "level": 2,
+          "line": 160
+        },
+        {
+          "heading": "8. 实验与命令",
+          "level": 2,
+          "line": 189
+        },
+        {
+          "heading": "8.1 Glob 语义",
+          "level": 3,
+          "line": 201
+        },
+        {
+          "heading": "9. 环境、构建和 GPU",
+          "level": 2,
+          "line": 210
+        },
+        {
+          "heading": "10. 预注册可视化",
+          "level": 2,
+          "line": 240
+        },
+        {
+          "heading": "11. Tutor Policy 与 Rubric",
+          "level": 2,
+          "line": 261
+        },
+        {
+          "heading": "12. `package.lock` 生命周期与算法",
+          "level": 2,
+          "line": 267
+        },
+        {
+          "heading": "13. 压缩包与 Windows 安全",
+          "level": 2,
+          "line": 289
+        },
+        {
+          "heading": "14. 信任与执行授权",
+          "level": 2,
+          "line": 305
+        },
+        {
+          "heading": "15. 版本与评分可追溯",
+          "level": 2,
+          "line": 315
+        },
+        {
+          "heading": "16. 验证级别",
+          "level": 2,
+          "line": 319
+        },
+        {
+          "heading": "17. CLI 最小集",
+          "level": 2,
+          "line": 327
+        },
+        {
+          "heading": "18. 机器契约与测试",
+          "level": 2,
+          "line": 340
+        },
+        {
+          "heading": "19. V1.1 验收",
+          "level": 2,
+          "line": 352
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 28
+      }
+    },
+    {
+      "path": "docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 282,
+      "nonEmptyLines": 196,
+      "sections": [
+        {
+          "heading": "CS Academy Local 数据库设计与迁移方案 V1.1",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 目标与原则",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "2. SQLite 配置",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "3. ID、时间与用户配置",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "4. 文件存储模型",
+          "level": 2,
+          "line": 40
+        },
+        {
+          "heading": "4.1 `file_records`",
+          "level": 3,
+          "line": 42
+        },
+        {
+          "heading": "4.2 原子写",
+          "level": 3,
+          "line": 52
+        },
+        {
+          "heading": "5. 核心表",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "5.1 设置与内容",
+          "level": 3,
+          "line": 58
+        },
+        {
+          "heading": "5.2 Enrollment",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "5.3 学习、实验和证据",
+          "level": 3,
+          "line": 81
+        },
+        {
+          "heading": "6. 云端发送不可变快照",
+          "level": 2,
+          "line": 94
+        },
+        {
+          "heading": "6.1 `transfer_previews`",
+          "level": 3,
+          "line": 98
+        },
+        {
+          "heading": "6.2 `transfer_items`",
+          "level": 3,
+          "line": 108
+        },
+        {
+          "heading": "6.3 `transfer_attempts`",
+          "level": 3,
+          "line": 117
+        },
+        {
+          "heading": "7. Job、事件、幂等与崩溃恢复",
+          "level": 2,
+          "line": 121
+        },
+        {
+          "heading": "7.1 `jobs`",
+          "level": 3,
+          "line": 123
+        },
+        {
+          "heading": "7.2 `job_events`",
+          "level": 3,
+          "line": 134
+        },
+        {
+          "heading": "7.3 `idempotency_records`",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "7.4 启动对账",
+          "level": 3,
+          "line": 151
+        },
+        {
+          "heading": "8. 外键、删除与约束",
+          "level": 2,
+          "line": 163
+        },
+        {
+          "heading": "8.1 删除策略矩阵",
+          "level": 3,
+          "line": 165
+        },
+        {
+          "heading": "8.2 CHECK/唯一约束",
+          "level": 3,
+          "line": 183
+        },
+        {
+          "heading": "9. 关键事务",
+          "level": 2,
+          "line": 194
+        },
+        {
+          "heading": "9.1 激活课程",
+          "level": 3,
+          "line": 196
+        },
+        {
+          "heading": "9.2 更换探索课程",
+          "level": 3,
+          "line": 200
+        },
+        {
+          "heading": "9.3 写入测试结果",
+          "level": 3,
+          "line": 204
+        },
+        {
+          "heading": "9.4 云端发送",
+          "level": 3,
+          "line": 208
+        },
+        {
+          "heading": "10. 备份与恢复",
+          "level": 2,
+          "line": 212
+        },
+        {
+          "heading": "10.1 默认核心备份",
+          "level": 3,
+          "line": 214
+        },
+        {
+          "heading": "10.2 `backup_manifest.json`",
+          "level": 3,
+          "line": 229
+        },
+        {
+          "heading": "10.3 恢复验证",
+          "level": 3,
+          "line": 233
+        },
+        {
+          "heading": "11. 完整性巡检",
+          "level": 2,
+          "line": 237
+        },
+        {
+          "heading": "12. 迁移",
+          "level": 2,
+          "line": 250
+        },
+        {
+          "heading": "13. 隐私与威胁模型",
+          "level": 2,
+          "line": 268
+        },
+        {
+          "heading": "14. 验收",
+          "level": 2,
+          "line": 272
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 36
+      }
+    },
+    {
+      "path": "docs/specs/04-本地API接口规范_V1.1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 377,
+      "nonEmptyLines": 289,
+      "sections": [
+        {
+          "heading": "CS Academy Local 本地 API 接口规范 V1.1",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 边界与命名",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "2. 启动与认证",
+          "level": 2,
+          "line": 28
+        },
+        {
+          "heading": "3. 通用约定",
+          "level": 2,
+          "line": 42
+        },
+        {
+          "heading": "4. 安全响应与资源加载",
+          "level": 2,
+          "line": 66
+        },
+        {
+          "heading": "5. Job 与 fetch-stream SSE",
+          "level": 2,
+          "line": 86
+        },
+        {
+          "heading": "6. 幂等语义",
+          "level": 2,
+          "line": 117
+        },
+        {
+          "heading": "7. 桌面高权限命令",
+          "level": 2,
+          "line": 126
+        },
+        {
+          "heading": "8. 课程包接口",
+          "level": 2,
+          "line": 153
+        },
+        {
+          "heading": "9. Enrollment 与一主一副",
+          "level": 2,
+          "line": 169
+        },
+        {
+          "heading": "10. 今日、计划、会话与恢复",
+          "level": 2,
+          "line": 206
+        },
+        {
+          "heading": "11. 内容、教材、笔记与快速问题",
+          "level": 2,
+          "line": 230
+        },
+        {
+          "heading": "12. Assessment 与 Lab",
+          "level": 2,
+          "line": 249
+        },
+        {
+          "heading": "13. Tutor 与隐私快照",
+          "level": 2,
+          "line": 269
+        },
+        {
+          "heading": "14. Review、Mastery 与报告",
+          "level": 2,
+          "line": 300
+        },
+        {
+          "heading": "15. 设置、状态、备份与诊断",
+          "level": 2,
+          "line": 316
+        },
+        {
+          "heading": "16. 稳定错误码最小集",
+          "level": 2,
+          "line": 335
+        },
+        {
+          "heading": "17. OpenAPI 与契约测试",
+          "level": 2,
+          "line": 361
+        },
+        {
+          "heading": "18. 验收",
+          "level": 2,
+          "line": 367
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 19
+      }
+    },
+    {
+      "path": "docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 164,
+      "nonEmptyLines": 121,
+      "sections": [
+        {
+          "heading": "CS Academy Local AI 私教策略与提示词规范 V1.0",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 目的与边界",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. 教学原则",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "3. 提示层级",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "4. 输入上下文",
+          "level": 2,
+          "line": 35
+        },
+        {
+          "heading": "5. 输出 Schema",
+          "level": 2,
+          "line": 51
+        },
+        {
+          "heading": "6. 生成管线",
+          "level": 2,
+          "line": 70
+        },
+        {
+          "heading": "7. 泄漏检查",
+          "level": 2,
+          "line": 86
+        },
+        {
+          "heading": "8. 系统提示词最小模板",
+          "level": 2,
+          "line": 99
+        },
+        {
+          "heading": "9. 解释能力评价",
+          "level": 2,
+          "line": 112
+        },
+        {
+          "heading": "10. 错误归类",
+          "level": 2,
+          "line": 116
+        },
+        {
+          "heading": "11. 强制解锁与补偿",
+          "level": 2,
+          "line": 132
+        },
+        {
+          "heading": "12. Provider 与失败处理",
+          "level": 2,
+          "line": 141
+        },
+        {
+          "heading": "13. 审计与隐私",
+          "level": 2,
+          "line": 145
+        },
+        {
+          "heading": "14. 测试与验收",
+          "level": 2,
+          "line": 149
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    },
+    {
+      "path": "docs/specs/06-实验运行器安全设计_V1.0.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 175,
+      "nonEmptyLines": 126,
+      "sections": [
+        {
+          "heading": "CS Academy Local 实验运行器安全设计 V1.0",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 目的与威胁模型",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. Runner 接口",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "3. 信任门",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "4. 构建安全",
+          "level": 2,
+          "line": 44
+        },
+        {
+          "heading": "5. 运行时容器",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "6. 工作区与快照",
+          "level": 2,
+          "line": 78
+        },
+        {
+          "heading": "7. 隐藏测试与教师资料",
+          "level": 2,
+          "line": 91
+        },
+        {
+          "heading": "7.1 封装",
+          "level": 3,
+          "line": 93
+        },
+        {
+          "heading": "7.2 使用",
+          "level": 3,
+          "line": 97
+        },
+        {
+          "heading": "8. 评分架构",
+          "level": 2,
+          "line": 108
+        },
+        {
+          "heading": "9. Notebook",
+          "level": 2,
+          "line": 121
+        },
+        {
+          "heading": "10. 网络与数据集",
+          "level": 2,
+          "line": 131
+        },
+        {
+          "heading": "11. 资源与输出限制",
+          "level": 2,
+          "line": 135
+        },
+        {
+          "heading": "12. 取消、崩溃与清理",
+          "level": 2,
+          "line": 139
+        },
+        {
+          "heading": "13. 日志和诊断",
+          "level": 2,
+          "line": 145
+        },
+        {
+          "heading": "14. Windows/Docker 降级",
+          "level": 2,
+          "line": 149
+        },
+        {
+          "heading": "15. 最小测试矩阵",
+          "level": 2,
+          "line": 153
+        },
+        {
+          "heading": "16. 验收",
+          "level": 2,
+          "line": 167
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 19
+      }
+    },
+    {
+      "path": "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 125,
+      "nonEmptyLines": 92,
+      "sections": [
+        {
+          "heading": "CS Academy Local：CS106A 课程资源调查与适配计划 V1.0",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 选择结论",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "2. 官方资源清单",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "3. 许可与本地文件规则",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "4. 课程结构",
+          "level": 2,
+          "line": 41
+        },
+        {
+          "heading": "5. 实验策略",
+          "level": 2,
+          "line": 60
+        },
+        {
+          "heading": "5.1 两类实验",
+          "level": 3,
+          "line": 62
+        },
+        {
+          "heading": "5.2 首个端到端实验",
+          "level": 3,
+          "line": 69
+        },
+        {
+          "heading": "6. 评分映射",
+          "level": 2,
+          "line": 82
+        },
+        {
+          "heading": "7. 资源导入操作",
+          "level": 2,
+          "line": 93
+        },
+        {
+          "heading": "8. 首批制作顺序",
+          "level": 2,
+          "line": 107
+        },
+        {
+          "heading": "9. 验收",
+          "level": 2,
+          "line": 118
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 12
+      }
+    },
+    {
+      "path": "docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 160,
+      "nonEmptyLines": 118,
+      "sections": [
+        {
+          "heading": "CS Academy Local V1 任务分解与开发顺序 V1.0",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 开发原则",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. V1 初始仓库布局",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "3. Definition of Done",
+          "level": 2,
+          "line": 33
+        },
+        {
+          "heading": "4. M0：技术风险验证",
+          "level": 2,
+          "line": 44
+        },
+        {
+          "heading": "5. M1：应用骨架",
+          "level": 2,
+          "line": 59
+        },
+        {
+          "heading": "6. M2：课程包与选课制度",
+          "level": 2,
+          "line": 70
+        },
+        {
+          "heading": "7. M3：今日计划与学习会话",
+          "level": 2,
+          "line": 81
+        },
+        {
+          "heading": "8. M4：实验垂直切片",
+          "level": 2,
+          "line": 92
+        },
+        {
+          "heading": "9. M5：AI 私教与隐私",
+          "level": 2,
+          "line": 104
+        },
+        {
+          "heading": "10. M6：Notebook、恢复和报告",
+          "level": 2,
+          "line": 115
+        },
+        {
+          "heading": "11. M7：课程扩展",
+          "level": 2,
+          "line": 126
+        },
+        {
+          "heading": "12. M8：Candidate",
+          "level": 2,
+          "line": 135
+        },
+        {
+          "heading": "13. 明确不做",
+          "level": 2,
+          "line": 145
+        },
+        {
+          "heading": "14. 首个开发迭代",
+          "level": 2,
+          "line": 149
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    },
+    {
+      "path": "docs/specs/09-课程包制作操作手册_MVP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 146,
+      "nonEmptyLines": 100,
+      "sections": [
+        {
+          "heading": "CS Academy Local 课程包制作操作手册（MVP）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 适用范围",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. 建立目录",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "3. 调查来源",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "4. 先写学习目标",
+          "level": 2,
+          "line": 50
+        },
+        {
+          "heading": "5. 写一个单元和课时",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "6. 编写导读与练习",
+          "level": 2,
+          "line": 71
+        },
+        {
+          "heading": "7. 制作实验",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "heading": "7.1 Starter",
+          "level": 3,
+          "line": 81
+        },
+        {
+          "heading": "7.2 测试",
+          "level": 3,
+          "line": 85
+        },
+        {
+          "heading": "7.3 量规",
+          "level": 3,
+          "line": 93
+        },
+        {
+          "heading": "8. 环境",
+          "level": 2,
+          "line": 97
+        },
+        {
+          "heading": "9. AI 政策",
+          "level": 2,
+          "line": 101
+        },
+        {
+          "heading": "10. 保护教师材料",
+          "level": 2,
+          "line": 105
+        },
+        {
+          "heading": "11. 验证与锁定",
+          "level": 2,
+          "line": 115
+        },
+        {
+          "heading": "12. 试学检查",
+          "level": 2,
+          "line": 126
+        },
+        {
+          "heading": "13. 发布前清单",
+          "level": 2,
+          "line": 132
+        },
+        {
+          "heading": "14. 遇到不确定项",
+          "level": 2,
+          "line": 144
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 18
+      }
+    },
+    {
+      "path": "docs/specs/10-测试与验收用例_MVP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 161,
+      "nonEmptyLines": 121,
+      "sections": [
+        {
+          "heading": "CS Academy Local 测试与验收用例（MVP）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 目的",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. 测试层级",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "3. 测试环境",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "4. M0 阻塞用例",
+          "level": 2,
+          "line": 30
+        },
+        {
+          "heading": "5. 课程包契约",
+          "level": 2,
+          "line": 49
+        },
+        {
+          "heading": "6. 课程制度",
+          "level": 2,
+          "line": 59
+        },
+        {
+          "heading": "7. 学习与恢复",
+          "level": 2,
+          "line": 71
+        },
+        {
+          "heading": "8. 实验与评分",
+          "level": 2,
+          "line": 81
+        },
+        {
+          "heading": "9. AI 与隐私",
+          "level": 2,
+          "line": 91
+        },
+        {
+          "heading": "10. 备份、迁移与删除",
+          "level": 2,
+          "line": 106
+        },
+        {
+          "heading": "11. 端到端场景",
+          "level": 2,
+          "line": 116
+        },
+        {
+          "heading": "E2E-01 首次试学",
+          "level": 3,
+          "line": 118
+        },
+        {
+          "heading": "E2E-02 中断恢复",
+          "level": 3,
+          "line": 122
+        },
+        {
+          "heading": "E2E-03 主线约束",
+          "level": 3,
+          "line": 126
+        },
+        {
+          "heading": "E2E-04 隐私 AI",
+          "level": 3,
+          "line": 130
+        },
+        {
+          "heading": "12. 性能口径",
+          "level": 2,
+          "line": 134
+        },
+        {
+          "heading": "13. V1 Candidate Gate",
+          "level": 2,
+          "line": 142
+        },
+        {
+          "heading": "14. 缺陷等级",
+          "level": 2,
+          "line": 156
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 19
+      }
+    },
+    {
+      "path": "docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 53,
+      "nonEmptyLines": 45,
+      "sections": [
+        {
+          "heading": "CS Academy Local 需求—设计—测试追踪矩阵（MVP）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 核心追踪",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "2. 非功能追踪",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "3. 里程碑覆盖",
+          "level": 2,
+          "line": 43
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 119,
+      "nonEmptyLines": 82,
+      "sections": [
+        {
+          "heading": "CS Academy Local 桌面信息架构与关键交互（MVP）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 目标",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. 主导航",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "3. 托盘与通知",
+          "level": 2,
+          "line": 30
+        },
+        {
+          "heading": "4. 今日页",
+          "level": 2,
+          "line": 46
+        },
+        {
+          "heading": "5. 学习会话",
+          "level": 2,
+          "line": 60
+        },
+        {
+          "heading": "6. 实验工作台",
+          "level": 2,
+          "line": 66
+        },
+        {
+          "heading": "7. AI 私教交互",
+          "level": 2,
+          "line": 76
+        },
+        {
+          "heading": "8. 课程页",
+          "level": 2,
+          "line": 82
+        },
+        {
+          "heading": "9. 恢复流程",
+          "level": 2,
+          "line": 90
+        },
+        {
+          "heading": "10. 状态设计",
+          "level": 2,
+          "line": 94
+        },
+        {
+          "heading": "11. 视觉与可访问性底线",
+          "level": 2,
+          "line": 100
+        },
+        {
+          "heading": "12. MVP 页面验收",
+          "level": 2,
+          "line": 110
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ CS Academy Local 是面向单个用户的本地常驻计算机科学学习系统
 - 核心托管实验工作区、不可变快照、受限 Docker Runner、公开/隐藏测试和评分证据；
 - 使用 `nbformat`/`nbclient` 的专用受限 Notebook Runner、旧输出清除和主动 MIME 清洗；
 - 持久化恢复原因、确定性诊断、无机械任务债务的动作应用、掌握摘要和本地 Markdown 报告；
+- PDF/Markdown/纯文本教材的本地导入、哈希、定位检索，以及可关联课程的 Markdown 学习笔记；
 - 严格私教的不可变发送清单、本地安全降级与泄漏检查；
 - 核心证据备份、逐文件 manifest 和隔离恢复验证。
 

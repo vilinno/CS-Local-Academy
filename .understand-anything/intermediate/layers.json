@@ -1,0 +1,146 @@
+[
+  {
+    "id": "layer:desktop",
+    "name": "桌面应用层",
+    "description": "承载 React/Vite 界面、Tauri 高权限桥接、Sidecar 生命周期管理及 Windows 桌面壳配置。",
+    "nodeIds": [
+      "file:apps/desktop/src-tauri/src/commands.rs",
+      "file:apps/desktop/src-tauri/src/credential.rs",
+      "file:apps/desktop/src-tauri/src/main.rs",
+      "file:apps/desktop/src-tauri/src/sidecar.rs",
+      "file:apps/desktop/src/App.tsx",
+      "file:apps/desktop/src/api.ts",
+      "file:apps/desktop/src/main.tsx",
+      "file:apps/desktop/index.html",
+      "config:apps/desktop/package.json",
+      "config:apps/desktop/tsconfig.json",
+      "file:apps/desktop/src-tauri/build.rs",
+      "config:apps/desktop/src-tauri/capabilities/default.json",
+      "config:apps/desktop/src-tauri/Cargo.toml",
+      "config:apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "config:apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "file:apps/desktop/src-tauri/icons/icon.icns",
+      "config:apps/desktop/src-tauri/tauri.conf.json",
+      "file:apps/desktop/src/styles.css",
+      "file:apps/desktop/src/vite-env.d.ts",
+      "file:apps/desktop/vite.config.ts"
+    ]
+  },
+  {
+    "id": "layer:core-service",
+    "name": "教学核心服务层",
+    "description": "实现 FastAPI 本地服务、双 Token 鉴权、任务编排、安全门控、SQLite 持久化与 Alembic 迁移。",
+    "nodeIds": [
+      "file:services/academy-core/academy_core/auth.py",
+      "file:services/academy-core/academy_core/config.py",
+      "file:services/academy-core/academy_core/database.py",
+      "file:services/academy-core/academy_core/errors.py",
+      "file:services/academy-core/academy_core/jobs.py",
+      "file:services/academy-core/academy_core/main.py",
+      "file:services/academy-core/academy_core/storage/runtime.py",
+      "file:services/academy-core/academy_core/transfers.py",
+      "file:services/academy-core/academy_core/__init__.py",
+      "file:services/academy-core/academy_core/course_packages.py",
+      "file:services/academy-core/academy_core/db_models.py",
+      "file:services/academy-core/academy_core/runner.py",
+      "file:services/academy-core/academy_core/security/__init__.py",
+      "file:services/academy-core/academy_core/security/sanitize.py",
+      "file:services/academy-core/academy_core/storage/__init__.py",
+      "config:services/academy-core/alembic.ini",
+      "file:services/academy-core/migrations/env.py",
+      "file:services/academy-core/migrations/versions/0001_profile_files_packages.py"
+    ]
+  },
+  {
+    "id": "layer:contracts",
+    "name": "契约与课程包层",
+    "description": "集中维护 OpenAPI TypeScript 契约、课程包 JSON Schema、校验 fixtures 与 Runner 边界说明。",
+    "nodeIds": [
+      "document:packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "config:packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "config:packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "config:packages/contracts/package.json",
+      "file:packages/contracts/src/index.ts",
+      "config:packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "config:packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "document:packages/course-schema/README.md",
+      "config:packages/course-schema/schema/1.0/course.schema.json",
+      "document:packages/runner/README.md"
+    ]
+  },
+  {
+    "id": "layer:automation",
+    "name": "自动化脚本层",
+    "description": "提供课程包 CLI、契约生成、M0 自动验证和 Windows 实机检查入口。",
+    "nodeIds": [
+      "file:scripts/course_cli.py",
+      "file:scripts/generate_contracts.py",
+      "file:scripts/m0_verify.py",
+      "file:scripts/windows_m0.ps1"
+    ]
+  },
+  {
+    "id": "layer:test",
+    "name": "测试层",
+    "description": "覆盖 M0 Gate、API 集成、SQLite 版本门和安全边界的 pytest fixtures 与自动化用例。",
+    "nodeIds": [
+      "file:tests/conftest.py",
+      "file:tests/e2e/test_m0_gate.py",
+      "file:tests/integration/test_api_m0.py",
+      "file:tests/unit/test_database_gate.py",
+      "file:tests/unit/test_security.py"
+    ]
+  },
+  {
+    "id": "layer:documentation",
+    "name": "治理与规范文档层",
+    "description": "记录项目治理、交接、PRD、ADR、领域规范、验收用例及 conditionally_approved 状态。",
+    "nodeIds": [
+      "document:AGENTS.md",
+      "document:HANDOVER.md",
+      "document:README.md",
+      "document:docs/00-设计治理与ADR规范.md",
+      "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "document:docs/02-评审意见修订追踪表.md",
+      "document:docs/03-开发前文档评审记录.md",
+      "document:docs/README.md",
+      "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+      "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "document:docs/specs/09-课程包制作操作手册_MVP.md",
+      "document:docs/specs/10-测试与验收用例_MVP.md",
+      "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "document:docs/specs/12-桌面信息架构与关键交互_MVP.md"
+    ]
+  },
+  {
+    "id": "layer:config",
+    "name": "配置与工具支持层",
+    "description": "维护仓库级构建与依赖配置，并容纳 understand-anything 扫描配置及已知扫描污染产物。",
+    "nodeIds": [
+      "config:package.json",
+      "config:pyproject.toml",
+      "document:requirements.txt",
+      "file:.understand-anything/.understandignore",
+      "config:.understand-anything/config.json",
+      "document:.understand-anything/tmp/ua-scan-files.stderr.txt"
+    ]
+  }
+]

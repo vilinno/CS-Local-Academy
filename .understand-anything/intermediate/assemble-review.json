@@ -1,0 +1,14 @@
+{
+  "fixedSectionOk": true,
+  "nodesRecovered": 0,
+  "edgesRestored": 0,
+  "crossBatchEdgesAdded": 0,
+  "typesRemapped": 0,
+  "complexityRemapped": 0,
+  "notes": [
+    "合并报告未报告 Fixed 或 Could not fix 项；12 个物理批次文件对应 11 个连续逻辑批次，输入与输出均为 215 个节点、316 条边。",
+    "组装图结构自检通过：无缺失 ID、未知节点类型、未知复杂度、重复节点、重复边或悬空边。",
+    "scan-result.json 的 importMap 含 95 个文件条目和 15 条实际内部导入关系；全部可映射到文件级节点，且均已有对应 imports 边，因此未补充跨批次边。",
+    "扫描清单存在已知污染项：.understand-anything/.understandignore、.understand-anything/config.json、空文件 .understand-anything/tmp/ua-scan-files.stderr.txt，以及被归类为 code 的二进制 apps/desktop/src-tauri/icons/icon.icns；本阶段仅记录，不删除或改写扫描产物。"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/00-设计治理与ADR规范.md",
+      "type": "document",
+      "name": "00-设计治理与ADR规范.md",
+      "filePath": "docs/00-设计治理与ADR规范.md",
+      "summary": "规定产品宪章、PRD、ADR、详细规范、机器契约与实现测试的分层优先级，并定义版本、变更、开放问题和联动评审流程。",
+      "tags": ["documentation", "design-governance", "architecture-decision"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "document",
+      "name": "01-CS_Academy_Local_PRD_V1.1.md",
+      "filePath": "docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "summary": "定义 CS Academy Local V1 的产品定位、课程制度、信任模型、学习闭环、AI 与隐私边界，以及工程验收和产品有效性标准。",
+      "tags": ["documentation", "product-requirements", "scope-baseline"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/02-评审意见修订追踪表.md",
+      "type": "document",
+      "name": "02-评审意见修订追踪表.md",
+      "filePath": "docs/02-评审意见修订追踪表.md",
+      "summary": "追踪开发前评审意见的分批处理、联动复审和最小文档补齐情况，为缺陷关闭提供可审计记录。",
+      "tags": ["documentation", "review-tracking", "change-management"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/03-开发前文档评审记录.md",
+      "type": "document",
+      "name": "03-开发前文档评审记录.md",
+      "filePath": "docs/03-开发前文档评审记录.md",
+      "summary": "记录两轮开发前文档评审的准则、问题修订、一致性与安全检查，并确认文档包仅为 conditionally_approved。",
+      "tags": ["documentation", "review-record", "quality-gate"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/README.md",
+      "summary": "索引正式开发前最小文档包，说明基线文件、阅读顺序、M0 开发门和历史文档地位。",
+      "tags": ["documentation", "entry-point", "document-index"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/00-设计治理与ADR规范.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/02-评审意见修订追踪表.md",
+      "target": "document:docs/03-开发前文档评审记录.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/03-开发前文档评审记录.md",
+      "target": "document:docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/00-设计治理与ADR规范.md",
+      "target": "document:docs/02-评审意见修订追踪表.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

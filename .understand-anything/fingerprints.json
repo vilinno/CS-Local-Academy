@@ -1,0 +1,3360 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "5d19641d1e132fdea7873b0a0deadc1b924c5163",
+  "generatedAt": "2026-07-19T09:14:47.481Z",
+  "files": {
+    ".understand-anything/.understandignore": {
+      "filePath": ".understand-anything/.understandignore",
+      "contentHash": "8a7acfad204cb59b6a24794ba2c0e089e4c78285d1339c144bb5b9f83085202b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    ".understand-anything/config.json": {
+      "filePath": ".understand-anything/config.json",
+      "contentHash": "5d2ff006cff22c68edd4776249d562ea8c73915a61c6214eb85933865a9402e7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/tmp/ua-scan-files.stderr.txt": {
+      "filePath": ".understand-anything/tmp/ua-scan-files.stderr.txt",
+      "contentHash": "8b1b385cc53e75d9225169d2027c22ef4964e0d3c027e88a274cd83f80023ff5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "AGENTS.md": {
+      "filePath": "AGENTS.md",
+      "contentHash": "ce2e0c339b9a727457434bdf942d66bfc44a854ea6f09e3b70f460ddd2b0e991",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 165,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/index.html": {
+      "filePath": "apps/desktop/index.html",
+      "contentHash": "b59a7946b0cc7bccec4169a0088035f66e55c3314d95d1d74cd91e646e468227",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "apps/desktop/package.json": {
+      "filePath": "apps/desktop/package.json",
+      "contentHash": "0df1f88ce075445627107a03a3d8ff41ba5d0ffc83adf7f4f4577c0df412bd97",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/build.rs": {
+      "filePath": "apps/desktop/src-tauri/build.rs",
+      "contentHash": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/capabilities/default.json": {
+      "filePath": "apps/desktop/src-tauri/capabilities/default.json",
+      "contentHash": "74d5822bd6cd163e3830aed81695307865860e5abc589b587aa51947a079cacf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/Cargo.toml": {
+      "filePath": "apps/desktop/src-tauri/Cargo.toml",
+      "contentHash": "e7e2454b2e61c0ed1217f2805c06ac25040b344f8153ffce0f5cf28208e2138a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml": {
+      "filePath": "apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "contentHash": "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml": {
+      "filePath": "apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "contentHash": "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "apps/desktop/src-tauri/icons/icon.icns": {
+      "filePath": "apps/desktop/src-tauri/icons/icon.icns",
+      "contentHash": "1eff1a8f16e6326f6b8a42258edc49bbde6ee5f8fea7fd713b6254e828db6231",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 99,
+      "hasStructuralAnalysis": false
+    },
+    "apps/desktop/src-tauri/src/commands.rs": {
+      "filePath": "apps/desktop/src-tauri/src/commands.rs",
+      "contentHash": "9443b0e11dd7f79363483c5ba0a96ce037d5e1a75d38ede9a3d700ab4533d0d6",
+      "functions": [
+        {
+          "name": "fixed_workspace_roots",
+          "params": [],
+          "returnType": "Result<HashMap<String, PathBuf>, String>",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "opaque_id",
+          "params": [],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "pick_course_package",
+          "params": [
+            "state"
+          ],
+          "returnType": "Result<OpaqueFileHandle, String>",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "pick_user_document",
+          "params": [
+            "state"
+          ],
+          "returnType": "Result<OpaqueFileHandle, String>",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "store_provider_secret",
+          "params": [
+            "state",
+            "provider_id",
+            "secret"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "delete_provider_secret",
+          "params": [
+            "state",
+            "provider_id"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "prepare_provider_lease",
+          "params": [
+            "state",
+            "provider_id",
+            "job_id"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "open_workspace_editor",
+          "params": [
+            "state",
+            "workspace_id"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": true,
+          "lineCount": 55
+        },
+        {
+          "name": "find_vs_code_executable",
+          "params": [],
+          "returnType": "Result<PathBuf, String>",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "show_notification",
+          "params": [
+            "notification_intent_id"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "quit_application",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "ready_message",
+          "params": [],
+          "returnType": "Result<crate::sidecar::ReadyMessage, String>",
+          "exported": false,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "OpaqueFileHandle",
+          "methods": [],
+          "properties": [
+            "file_handle_id",
+            "category",
+            "display_name",
+            "expires_in_seconds"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "DesktopState",
+          "methods": [
+            "ready_message"
+          ],
+          "properties": [
+            "handles",
+            "credentials",
+            "sidecar",
+            "workspace_roots"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "crate",
+          "specifiers": [
+            "credential::CredentialStore",
+            "sidecar::SidecarState"
+          ]
+        },
+        {
+          "source": "base64",
+          "specifiers": [
+            "engine::general_purpose::URL_SAFE_NO_PAD"
+          ]
+        },
+        {
+          "source": "serde",
+          "specifiers": [
+            "Serialize"
+          ]
+        },
+        {
+          "source": "std::process",
+          "specifiers": [
+            "Command"
+          ]
+        },
+        {
+          "source": "std",
+          "specifiers": [
+            "collections::HashMap",
+            "env",
+            "path::PathBuf",
+            "sync::Mutex"
+          ]
+        },
+        {
+          "source": "tauri",
+          "specifiers": [
+            "State"
+          ]
+        }
+      ],
+      "exports": [
+        "OpaqueFileHandle",
+        "DesktopState",
+        "fixed_workspace_roots",
+        "pick_course_package",
+        "pick_user_document",
+        "store_provider_secret",
+        "delete_provider_secret",
+        "prepare_provider_lease",
+        "open_workspace_editor",
+        "show_notification",
+        "quit_application"
+      ],
+      "totalLines": 231,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/src/credential.rs": {
+      "filePath": "apps/desktop/src-tauri/src/credential.rs",
+      "contentHash": "5dcf1b14fcfaa724d209031c0b317c69ec798371ecb1a0ef5cd758f3cc34fc4a",
+      "functions": [
+        {
+          "name": "new",
+          "params": [],
+          "returnType": "Self",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "write",
+          "params": [
+            "provider_id",
+            "secret"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "read",
+          "params": [
+            "provider_id"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "delete",
+          "params": [
+            "provider_id"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "validate_provider_id",
+          "params": [
+            "value"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": false,
+          "lineCount": 12
+        }
+      ],
+      "classes": [
+        {
+          "name": "CredentialStore",
+          "methods": [
+            "new",
+            "write",
+            "read",
+            "delete"
+          ],
+          "properties": [
+            "fallback"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::collections",
+          "specifiers": [
+            "HashMap"
+          ]
+        },
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc",
+            "Mutex"
+          ]
+        }
+      ],
+      "exports": [
+        "CredentialStore",
+        "new",
+        "write",
+        "read",
+        "delete"
+      ],
+      "totalLines": 158,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/src/main.rs": {
+      "filePath": "apps/desktop/src-tauri/src/main.rs",
+      "contentHash": "8c06e360a92c1114cabef1a77fa13e4cfa715d67f9183826912181642d54a125",
+      "functions": [
+        {
+          "name": "token",
+          "params": [],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "hex_encode",
+          "params": [
+            "bytes"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "main",
+          "params": [],
+          "exported": false,
+          "lineCount": 57
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "commands",
+          "specifiers": [
+            "fixed_workspace_roots",
+            "quit_application",
+            "DesktopState"
+          ]
+        },
+        {
+          "source": "rand",
+          "specifiers": [
+            "RngCore"
+          ]
+        },
+        {
+          "source": "sidecar",
+          "specifiers": [
+            "SidecarState"
+          ]
+        },
+        {
+          "source": "tauri",
+          "specifiers": [
+            "Manager"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 79,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/src/sidecar.rs": {
+      "filePath": "apps/desktop/src-tauri/src/sidecar.rs",
+      "contentHash": "2d5aad9b54afffd731b80f9dc779b465ae9ed09a5613c1bc9300dcf591222dad",
+      "functions": [
+        {
+          "name": "new",
+          "params": [
+            "ui_token",
+            "core_token"
+          ],
+          "returnType": "Self",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "start",
+          "params": [],
+          "returnType": "Result<(), String>",
+          "exported": true,
+          "lineCount": 66
+        },
+        {
+          "name": "stop",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "drop",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "ReadyMessage",
+          "methods": [],
+          "properties": [
+            "event",
+            "port",
+            "pid",
+            "api_version",
+            "app_version"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "SidecarState",
+          "methods": [
+            "new",
+            "start",
+            "stop",
+            "drop"
+          ],
+          "properties": [
+            "child",
+            "ready",
+            "ui_token",
+            "core_token"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "serde",
+          "specifiers": [
+            "Deserialize"
+          ]
+        },
+        {
+          "source": "std",
+          "specifiers": [
+            "env"
+          ]
+        },
+        {
+          "source": "std::io",
+          "specifiers": [
+            "BufRead",
+            "BufReader"
+          ]
+        },
+        {
+          "source": "std::path",
+          "specifiers": [
+            "PathBuf"
+          ]
+        },
+        {
+          "source": "std::process",
+          "specifiers": [
+            "Child",
+            "Command",
+            "Stdio"
+          ]
+        },
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc",
+            "Mutex"
+          ]
+        }
+      ],
+      "exports": [
+        "ReadyMessage",
+        "SidecarState",
+        "new",
+        "start",
+        "stop"
+      ],
+      "totalLines": 116,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src-tauri/tauri.conf.json": {
+      "filePath": "apps/desktop/src-tauri/tauri.conf.json",
+      "contentHash": "d5d1087d9af40ff13c25f21f882412af920a36439e475061bb5f44d3a5560cd3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src/api.ts": {
+      "filePath": "apps/desktop/src/api.ts",
+      "contentHash": "5043a42c03e9de8aed3af20fc21ec2aa61df4bf5f8e3ad52c3c830c01539a479",
+      "functions": [
+        {
+          "name": "runtimeConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "apiBaseUrl",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "request",
+          "params": [
+            "path",
+            "init"
+          ],
+          "returnType": "Promise<T>",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "getHealth",
+          "params": [],
+          "returnType": "Promise<Health>",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "getSystemStatus",
+          "params": [],
+          "returnType": "Promise<SystemStatus>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "createProbeJob",
+          "params": [],
+          "returnType": "Promise<{ job_id: string; status: string; events_path: string }>",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "getJob",
+          "params": [
+            "id"
+          ],
+          "returnType": "Promise<Job>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "cancelJob",
+          "params": [
+            "id"
+          ],
+          "returnType": "Promise<Job>",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "getHealth",
+        "getSystemStatus",
+        "createProbeJob",
+        "getJob",
+        "cancelJob"
+      ],
+      "totalLines": 93,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src/App.tsx": {
+      "filePath": "apps/desktop/src/App.tsx",
+      "contentHash": "cee55f0ab973299327452cdc6a32f821257e9a4b2695d17b8270f8d17f40e374",
+      "functions": [
+        {
+          "name": "StatusDot",
+          "params": [
+            "{ state }"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "App",
+          "params": [],
+          "exported": true,
+          "lineCount": 121
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useCallback",
+            "useEffect",
+            "useState"
+          ]
+        },
+        {
+          "source": "./api",
+          "specifiers": [
+            "cancelJob",
+            "createProbeJob",
+            "getHealth",
+            "getJob",
+            "getSystemStatus",
+            "Health",
+            "Job",
+            "SystemStatus"
+          ]
+        },
+        {
+          "source": "./styles.css",
+          "specifiers": []
+        }
+      ],
+      "exports": [
+        "App"
+      ],
+      "totalLines": 130,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src/main.tsx": {
+      "filePath": "apps/desktop/src/main.tsx",
+      "contentHash": "daedab8e601d5b57b2e2bf1b61a85ca18894c350e267b4ef260fec4f300e6318",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "StrictMode"
+          ]
+        },
+        {
+          "source": "react-dom/client",
+          "specifiers": [
+            "createRoot"
+          ]
+        },
+        {
+          "source": "./App",
+          "specifiers": [
+            "App"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/src/styles.css": {
+      "filePath": "apps/desktop/src/styles.css",
+      "contentHash": "ff1db6c61999329912b4c1929ff56ad3c76158babd1e7a7e70f7674221e7eba1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": false
+    },
+    "apps/desktop/src/vite-env.d.ts": {
+      "filePath": "apps/desktop/src/vite-env.d.ts",
+      "contentHash": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/tsconfig.json": {
+      "filePath": "apps/desktop/tsconfig.json",
+      "contentHash": "83efc1798334967d5a907f26b8cba31fa213f16b5ac0ed5c02fd38e7cf0ceb66",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "apps/desktop/vite.config.ts": {
+      "filePath": "apps/desktop/vite.config.ts",
+      "contentHash": "ca324024cfdf29244cd1278733e95384d1538ce8a71f8578235a0bb95c05d771",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-react",
+          "specifiers": [
+            "react"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "docs/00-设计治理与ADR规范.md": {
+      "filePath": "docs/00-设计治理与ADR规范.md",
+      "contentHash": "29344e878ff427867ba492acfc26c7a0db3d24e759582ae2b2f5664ff026ba60",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 626,
+      "hasStructuralAnalysis": true
+    },
+    "docs/01-CS_Academy_Local_PRD_V1.1.md": {
+      "filePath": "docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "contentHash": "db1e7965e05e311c02e3e732b6596a78f405dc14437429086a2732bcc9958509",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1051,
+      "hasStructuralAnalysis": true
+    },
+    "docs/02-评审意见修订追踪表.md": {
+      "filePath": "docs/02-评审意见修订追踪表.md",
+      "contentHash": "e63ce3f87e9cb002fd340b4f71c93ca1bc8ca283c0cc073f948498603ec5e7bd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 87,
+      "hasStructuralAnalysis": true
+    },
+    "docs/03-开发前文档评审记录.md": {
+      "filePath": "docs/03-开发前文档评审记录.md",
+      "contentHash": "ab8a805fb6546f681dc25e488011f6ea724c7531d4d6d27956d0045f52738703",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 117,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0001-tauri-python-sidecar.md": {
+      "filePath": "docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "contentHash": "d19f6601ab10726c6d0247435f0f242f17c0adb01b84ac6a881adee32287a985",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0002-loopback-http-business-api.md": {
+      "filePath": "docs/adr/ADR-0002-loopback-http-business-api.md",
+      "contentHash": "ed2dcef023a51c22210b150ecf18b36f1a6f900b8cc3bc3aec9a1bd6563fc357",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0003-privileged-tauri-command-surface.md": {
+      "filePath": "docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "contentHash": "1328e29b1d2abac099e823d30a9b3088dd87d600bbd47fd09566ece8c4246c83",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md": {
+      "filePath": "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "contentHash": "a8e9f421a9ac4c04e049c61cb455c7f82eaecaca70211e2df69100182d44e27b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md": {
+      "filePath": "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "contentHash": "48ed50b0d521796d6f980046f0a86e347c2f80a31ecc4364c3c896ac19d661d4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md": {
+      "filePath": "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "contentHash": "8e5f4cc01caa768890de445b1346db16c67e3683450aa53336f50ebc3b5d8626",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md": {
+      "filePath": "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "contentHash": "431af1f0069def767eadf09e249ed1b66b6df6920718a92433eb290f71e76136",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0008-active-enrollment-pins-course-content.md": {
+      "filePath": "docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "contentHash": "4f75adb2f0b7814c19bc42ce7ac1ab188a5dcb112146e8c4461a38046930e2ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0009-rich-content-is-untrusted.md": {
+      "filePath": "docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "contentHash": "6e3d6c3adc8d8547ee58485f24697f1ecddef78849c459f30c7c21e08b8b7a69",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0010-fetch-stream-sse.md": {
+      "filePath": "docs/adr/ADR-0010-fetch-stream-sse.md",
+      "contentHash": "f523997cb1d52a12f21d14223a5d6b36db606686123b2fc33800f60a3a896394",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md": {
+      "filePath": "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "contentHash": "9f71af762ef519c87d29639e9f5bcc582e87f9d00c6ddee1243503f73737dc89",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "docs/README.md": {
+      "filePath": "docs/README.md",
+      "contentHash": "ab61556d86d8ed2560505e430b86ad225589b4608bd9c121ba2d18a0b9196cdd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/01-技术预研与选型报告_V1.1.md": {
+      "filePath": "docs/specs/01-技术预研与选型报告_V1.1.md",
+      "contentHash": "0da2aff578ecdcf85f1ef247fdf3f40d568fa4b89a5b674710216b0c08349115",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 223,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/02-课程包Schema详细规范_V1.1.md": {
+      "filePath": "docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "contentHash": "635496fb0b71bd4aea3e27baf8cc54e18878009f5c444a462b0d29865a101788",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 363,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/03-数据库设计与迁移方案_V1.1.md": {
+      "filePath": "docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "contentHash": "6f23baf5f20f4bc24f687f46124399481bf1f1d0439ed78783437e155654595f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 283,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/04-本地API接口规范_V1.1.md": {
+      "filePath": "docs/specs/04-本地API接口规范_V1.1.md",
+      "contentHash": "e2946b7111e7cfc15ccc7ad8405830d2eb36aaeae0bbf6582c741e7f36b78e5f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 378,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/05-AI私教策略与提示词规范_V1.0.md": {
+      "filePath": "docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "contentHash": "8ae404f3bb32f8df6adc4d9a212d907790d460fbcf00fd5a898dd113cce6ffc4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 165,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/06-实验运行器安全设计_V1.0.md": {
+      "filePath": "docs/specs/06-实验运行器安全设计_V1.0.md",
+      "contentHash": "045e39c95b0f572fc4c1434fdeaf04c4faa8e5fba15a82756f3c795241d2de22",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 176,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md": {
+      "filePath": "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "contentHash": "ba6fdf279400927e05f131b26c3caf5caeec5ff7c2537ef215eadd0c6c3430b1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 126,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/08-V1任务分解与开发顺序_V1.0.md": {
+      "filePath": "docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "contentHash": "33b862e9fa968df38bf38dd60228544c578dea513e630c9cb0ba5b793993d8a6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 161,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/09-课程包制作操作手册_MVP.md": {
+      "filePath": "docs/specs/09-课程包制作操作手册_MVP.md",
+      "contentHash": "a7eb155a813512e227834ae745cf0f78d71b9a46da598f87cff4618ae03f49ca",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 147,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/10-测试与验收用例_MVP.md": {
+      "filePath": "docs/specs/10-测试与验收用例_MVP.md",
+      "contentHash": "257c3bed1aaf8717b458c6b0a4050fd728ddfe70db98522701c4448223800477",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 162,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/11-需求设计追踪矩阵_MVP.md": {
+      "filePath": "docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "contentHash": "6f658b45354711350f9d0b52cf0cbdfb0eca69fdbcaa12562d64c7020d76c52f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "docs/specs/12-桌面信息架构与关键交互_MVP.md": {
+      "filePath": "docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "contentHash": "481cd2cb4a0545729f69ca6bd685f12cdcfcc1e21753b4ee3a294dec941b51ce",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "HANDOVER.md": {
+      "filePath": "HANDOVER.md",
+      "contentHash": "5f2d968fd4e5ecdff5fd0c78548ce8c2230cd2446f303d08269110659b155afc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 259,
+      "hasStructuralAnalysis": true
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "32dfbd96ad0716777f6453425f5e4e306988f0029bafd605c1cd96fdfee75aef",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": true
+    },
+    "packages/contracts/package.json": {
+      "filePath": "packages/contracts/package.json",
+      "contentHash": "f33137822fa824c32ae58290b2c31071152d0d2f8f005cc3344fc051904b99ac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "packages/contracts/src/index.ts": {
+      "filePath": "packages/contracts/src/index.ts",
+      "contentHash": "ee5a7b65e81dbbac3238732e181015aff160e750eb089b0cac99617a7c61b622",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "ApiPath"
+      ],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/fixtures/invalid/zip-slip/course.yaml": {
+      "filePath": "packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "contentHash": "f186cdee98dbea3e8ed60a459e431cb513436df5b427e680e51fe9d3783779d5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/fixtures/valid/minimal-exploration/course.yaml": {
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/course.yaml",
+      "contentHash": "aad1c32e6f28be2f1c73835dcb5188239258c7a3cec3753be6234606c3bb8931",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md": {
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/LICENSES.md",
+      "contentHash": "332a50009ff37e957e2281afa2eec99a9a3599df6263eb09eca665e20c6b1c6d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml": {
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/sources.yaml",
+      "contentHash": "991d5f3a903d200b414e9e47d8b8242000e585b9bda7a6564dba4c4395e3355b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml": {
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "contentHash": "27aec1b76f44bdf5f11477a5fb44b1b8b22793f3b35fe3c7fb2b55d806ef7122",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml": {
+      "filePath": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "contentHash": "a98a44ff7f92fb713b5fa0d874cc1853afd7157fc5d7755174e4ba94242e20e8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/README.md": {
+      "filePath": "packages/course-schema/README.md",
+      "contentHash": "8dfc408a7b945487e9a15b45386956949494d5ef67f37792b475da06a2c5e293",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "packages/course-schema/schema/1.0/course.schema.json": {
+      "filePath": "packages/course-schema/schema/1.0/course.schema.json",
+      "contentHash": "ed2b3aa8db6240f0c629514e55fbe9451faaed5622acf0073acb0429704d51d4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    "packages/runner/README.md": {
+      "filePath": "packages/runner/README.md",
+      "contentHash": "80f615a55d19e271fef2ab456824db13568064c7c8b6074c14e0b8d1c6b1df6e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "pyproject.toml": {
+      "filePath": "pyproject.toml",
+      "contentHash": "293ca8cddf988f68cab9c4fe76fdf037390a89bcedc24e4e2f2a77191fdc3360",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "2f00f2967090cd4299c28ccc99c99bdd44aad8203d93f430ae6d2c6be4ca9918",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": true
+    },
+    "requirements.txt": {
+      "filePath": "requirements.txt",
+      "contentHash": "13c59572cda8e473bc5088b57c38891d05fde57e8d21b8aff7467c7e6159030e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/course_cli.py": {
+      "filePath": "scripts/course_cli.py",
+      "contentHash": "95205938b52768ff55a7750f0b441866bb0ac74075ea7f00b5cb8a47dc3ec40c",
+      "functions": [
+        {
+          "name": "load_course",
+          "params": [
+            "course_dir"
+          ],
+          "returnType": "tuple[dict, dict[str, bytes]]",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "validate",
+          "params": [
+            "course_dir",
+            "strict"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "lock",
+          "params": [
+            "course_dir"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "pack",
+          "params": [
+            "course_dir",
+            "output"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 27
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "zipfile",
+          "specifiers": [
+            "zipfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path",
+            "PurePosixPath"
+          ]
+        },
+        {
+          "source": "yaml",
+          "specifiers": [
+            "yaml"
+          ]
+        },
+        {
+          "source": "jsonschema",
+          "specifiers": [
+            "Draft202012Validator"
+          ]
+        },
+        {
+          "source": "academy_core.course_packages",
+          "specifiers": [
+            "package_content_hash",
+            "validate_relative_path"
+          ]
+        }
+      ],
+      "exports": [
+        "load_course",
+        "validate",
+        "lock",
+        "pack",
+        "main"
+      ],
+      "totalLines": 127,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/generate_contracts.py": {
+      "filePath": "scripts/generate_contracts.py",
+      "contentHash": "2152386bcb2a49e26ba1dd2c56503328ca1e3e789228a772eec60e34fb1a4a88",
+      "functions": [
+        {
+          "name": "ts_type",
+          "params": [
+            "schema"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "interface",
+          "params": [
+            "name",
+            "schema"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "academy_core.main",
+          "specifiers": [
+            "app"
+          ]
+        }
+      ],
+      "exports": [
+        "ts_type",
+        "interface",
+        "main"
+      ],
+      "totalLines": 79,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/m0_verify.py": {
+      "filePath": "scripts/m0_verify.py",
+      "contentHash": "5ae0889ee6319e0c0af5d00d626af883353cd33f74235e8b21778bd0600a3d50",
+      "functions": [
+        {
+          "name": "run",
+          "params": [
+            "label",
+            "command",
+            "cwd"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 25
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "run",
+        "main"
+      ],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/windows_m0.ps1": {
+      "filePath": "scripts/windows_m0.ps1",
+      "contentHash": "9160803861ff9fb52eafde76c6bad0d2cc0e9b9d6f1198dd02905dbfdff6457e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 45,
+      "hasStructuralAnalysis": false
+    },
+    "services/academy-core/academy_core/__init__.py": {
+      "filePath": "services/academy-core/academy_core/__init__.py",
+      "contentHash": "6caf65d881499205876e2f49f77f5e0ff56cfbfe4f2de6573de4817aaad5c520",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/auth.py": {
+      "filePath": "services/academy-core/academy_core/auth.py",
+      "contentHash": "0b1296c00573ffac697940a4042c3ad06ced66d066c0be236cf084f184eb8f16",
+      "functions": [
+        {
+          "name": "bearer_token",
+          "params": [
+            "request"
+          ],
+          "returnType": "str | None",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "token_matches",
+          "params": [
+            "provided",
+            "expected"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "request_origin_allowed",
+          "params": [
+            "request",
+            "allowed_origins",
+            "test_mode"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "secrets",
+          "specifiers": [
+            "secrets"
+          ]
+        },
+        {
+          "source": "starlette.requests",
+          "specifiers": [
+            "Request"
+          ]
+        }
+      ],
+      "exports": [
+        "bearer_token",
+        "token_matches",
+        "request_origin_allowed"
+      ],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/config.py": {
+      "filePath": "services/academy-core/academy_core/config.py",
+      "contentHash": "7f1fd068dc7fe6472f2723e5016fb6a57bb06c4cef6fb77cdece6986ae413861",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Settings",
+          "methods": [
+            "from_env"
+          ],
+          "properties": [
+            "data_dir",
+            "ui_token",
+            "core_token",
+            "host",
+            "port",
+            "api_version",
+            "app_version",
+            "emit_ready",
+            "test_mode",
+            "allowed_origins"
+          ],
+          "exported": true,
+          "lineCount": 51
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "secrets",
+          "specifiers": [
+            "secrets"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "Settings"
+      ],
+      "totalLines": 61,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/course_packages.py": {
+      "filePath": "services/academy-core/academy_core/course_packages.py",
+      "contentHash": "de3abd47d6b48ab46bde65ca8df5fda1d56f8e677c8e2c71f53c2ff44bc2ac20",
+      "functions": [
+        {
+          "name": "_normalized_collision_key",
+          "params": [
+            "path"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "validate_relative_path",
+          "params": [
+            "path"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "_is_symlink",
+          "params": [
+            "info"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "package_content_hash",
+          "params": [
+            "files"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "inspect_zip",
+          "params": [
+            "path",
+            "max_bytes"
+          ],
+          "returnType": "tuple[str, ...]",
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "classes": [
+        {
+          "name": "PackageLifecycle",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "PackageValidation",
+          "methods": [],
+          "properties": [
+            "package_id",
+            "lifecycle",
+            "content_hash",
+            "files",
+            "warnings"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "CoursePackageGate",
+          "methods": [
+            "__init__",
+            "import_package",
+            "transition"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "imports": [
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "posixpath",
+          "specifiers": [
+            "posixpath"
+          ]
+        },
+        {
+          "source": "unicodedata",
+          "specifiers": [
+            "unicodedata"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "enum",
+          "specifiers": [
+            "StrEnum"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "PurePosixPath"
+          ]
+        },
+        {
+          "source": "zipfile",
+          "specifiers": [
+            "BadZipFile",
+            "ZipFile",
+            "ZipInfo"
+          ]
+        }
+      ],
+      "exports": [
+        "PackageLifecycle",
+        "_normalized_collision_key",
+        "validate_relative_path",
+        "_is_symlink",
+        "PackageValidation",
+        "package_content_hash",
+        "inspect_zip",
+        "CoursePackageGate"
+      ],
+      "totalLines": 131,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/database.py": {
+      "filePath": "services/academy-core/academy_core/database.py",
+      "contentHash": "f9101d9bbdaa16b4c6f32870a5910d5282f59dd700b3f4febdc6511a0ffdea0c",
+      "functions": [
+        {
+          "name": "sqlite_version_tuple",
+          "params": [
+            "value"
+          ],
+          "returnType": "tuple[int, int, int]",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "wal_supported",
+          "params": [
+            "value"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_alembic_config",
+          "params": [
+            "database_path"
+          ],
+          "returnType": "Config",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "initialize_database",
+          "params": [
+            "database_path"
+          ],
+          "returnType": "tuple[Engine, DatabaseInfo]",
+          "exported": true,
+          "lineCount": 26
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabaseInfo",
+          "methods": [],
+          "properties": [
+            "path",
+            "sqlite_version",
+            "journal_mode",
+            "wal_supported"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "imports": [
+        {
+          "source": "sqlite3",
+          "specifiers": [
+            "sqlite3"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "alembic",
+          "specifiers": [
+            "command"
+          ]
+        },
+        {
+          "source": "alembic.config",
+          "specifiers": [
+            "Config"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "create_engine",
+            "text"
+          ]
+        },
+        {
+          "source": "sqlalchemy.engine",
+          "specifiers": [
+            "Engine"
+          ]
+        }
+      ],
+      "exports": [
+        "sqlite_version_tuple",
+        "wal_supported",
+        "DatabaseInfo",
+        "_alembic_config",
+        "initialize_database"
+      ],
+      "totalLines": 70,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/db_models.py": {
+      "filePath": "services/academy-core/academy_core/db_models.py",
+      "contentHash": "dc416668f7f86210e6e662630611b68fa8398bcd06b49b4c0fe3fb975f7da42a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Base",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "UserProfile",
+          "methods": [],
+          "properties": [
+            "id",
+            "timezone",
+            "locale",
+            "created_at",
+            "updated_at"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "AppSetting",
+          "methods": [],
+          "properties": [
+            "key",
+            "value_json",
+            "updated_at"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "FileRecord",
+          "methods": [],
+          "properties": [
+            "id",
+            "category",
+            "relative_path",
+            "sha256",
+            "size_bytes",
+            "mime_type",
+            "classification",
+            "immutable",
+            "created_at"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "CoursePackage",
+          "methods": [],
+          "properties": [
+            "id",
+            "package_key",
+            "package_version",
+            "lifecycle_status",
+            "content_hash",
+            "lock_hash",
+            "validation_report_json",
+            "created_at"
+          ],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "imports": [
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "Boolean",
+            "DateTime",
+            "Integer",
+            "String",
+            "Text"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "DeclarativeBase",
+            "Mapped",
+            "mapped_column"
+          ]
+        }
+      ],
+      "exports": [
+        "Base",
+        "UserProfile",
+        "AppSetting",
+        "FileRecord",
+        "CoursePackage"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/errors.py": {
+      "filePath": "services/academy-core/academy_core/errors.py",
+      "contentHash": "0ab77bbc47518d8df2d7788124697da9c28837938dd8d3f3e21772a70619c81d",
+      "functions": [
+        {
+          "name": "error_response",
+          "params": [
+            "request",
+            "code",
+            "message",
+            "status_code",
+            "details",
+            "action"
+          ],
+          "returnType": "JSONResponse",
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "Request"
+          ]
+        },
+        {
+          "source": "fastapi.responses",
+          "specifiers": [
+            "JSONResponse"
+          ]
+        }
+      ],
+      "exports": [
+        "error_response"
+      ],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/jobs.py": {
+      "filePath": "services/academy-core/academy_core/jobs.py",
+      "contentHash": "c0d488d595f9db0e9194e494ab7344c83912ed82b4e042d76251fb8d04b0ba5c",
+      "functions": [
+        {
+          "name": "request_hash",
+          "params": [
+            "payload"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "event_frame",
+          "params": [
+            "event"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "DemoJobService",
+          "methods": [
+            "__init__",
+            "create",
+            "_run",
+            "get",
+            "cancel",
+            "retry",
+            "public_job"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 65
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": ".storage.runtime",
+          "specifiers": [
+            "RuntimeStore",
+            "utc_now"
+          ]
+        }
+      ],
+      "exports": [
+        "request_hash",
+        "DemoJobService",
+        "event_frame"
+      ],
+      "totalLines": 96,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/main.py": {
+      "filePath": "services/academy-core/academy_core/main.py",
+      "contentHash": "bd4e816b66e926cdd07b55b97248ad3e77476b8c135aa8d2bdefcfa8a8ee9d94",
+      "functions": [
+        {
+          "name": "_free_port",
+          "params": [
+            "host"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "_safe_token_for_test",
+          "params": [
+            "settings"
+          ],
+          "returnType": "dict[str, str]",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "create_app",
+          "params": [
+            "settings"
+          ],
+          "returnType": "FastAPI",
+          "exported": true,
+          "lineCount": 283
+        },
+        {
+          "name": "run",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "JobRequest",
+          "methods": [],
+          "properties": [
+            "job_type",
+            "steps"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "CredentialLeaseRequest",
+          "methods": [],
+          "properties": [
+            "provider_id",
+            "job_id",
+            "secret",
+            "expires_in_seconds"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "FileHandleRequest",
+          "methods": [],
+          "properties": [
+            "category",
+            "display_name",
+            "expires_in_seconds"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "TransferPreviewRequest",
+          "methods": [],
+          "properties": [
+            "purpose",
+            "provider",
+            "model",
+            "items"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "TransferConsumeRequest",
+          "methods": [],
+          "properties": [
+            "provider",
+            "model",
+            "manifest_hash"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "Runtime",
+          "methods": [
+            "__init__"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "secrets",
+          "specifiers": [
+            "secrets"
+          ]
+        },
+        {
+          "source": "socket",
+          "specifiers": [
+            "socket"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "contextlib",
+          "specifiers": [
+            "asynccontextmanager"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timedelta",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any",
+            "AsyncIterator"
+          ]
+        },
+        {
+          "source": "uvicorn",
+          "specifiers": [
+            "uvicorn"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "FastAPI",
+            "Request"
+          ]
+        },
+        {
+          "source": "fastapi.middleware.cors",
+          "specifiers": [
+            "CORSMiddleware"
+          ]
+        },
+        {
+          "source": "fastapi.openapi.utils",
+          "specifiers": [
+            "get_openapi"
+          ]
+        },
+        {
+          "source": "fastapi.responses",
+          "specifiers": [
+            "JSONResponse",
+            "StreamingResponse"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": ".auth",
+          "specifiers": [
+            "bearer_token",
+            "request_origin_allowed",
+            "token_matches"
+          ]
+        },
+        {
+          "source": ".config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": ".database",
+          "specifiers": [
+            "DatabaseInfo",
+            "initialize_database"
+          ]
+        },
+        {
+          "source": ".errors",
+          "specifiers": [
+            "error_response"
+          ]
+        },
+        {
+          "source": ".jobs",
+          "specifiers": [
+            "DemoJobService",
+            "event_frame"
+          ]
+        },
+        {
+          "source": ".storage.runtime",
+          "specifiers": [
+            "RuntimeStore",
+            "utc_now"
+          ]
+        },
+        {
+          "source": ".transfers",
+          "specifiers": [
+            "TransferPreviewManager"
+          ]
+        }
+      ],
+      "exports": [
+        "JobRequest",
+        "CredentialLeaseRequest",
+        "FileHandleRequest",
+        "TransferPreviewRequest",
+        "TransferConsumeRequest",
+        "Runtime",
+        "_free_port",
+        "_safe_token_for_test",
+        "create_app",
+        "run"
+      ],
+      "totalLines": 388,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/runner.py": {
+      "filePath": "services/academy-core/academy_core/runner.py",
+      "contentHash": "9e3f730934a9f98938077955b79eefcbae25015927b37851e2e34f8aef03cf84",
+      "functions": [
+        {
+          "name": "docker_available",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "validate_policy",
+          "params": [
+            "policy"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "build_run_command",
+          "params": [
+            "image",
+            "workspace",
+            "command",
+            "args",
+            "limits",
+            "policy"
+          ],
+          "returnType": "list[str]",
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [
+        {
+          "name": "RunnerLimits",
+          "methods": [],
+          "properties": [
+            "timeout_seconds",
+            "memory_mb",
+            "cpu_count",
+            "pids_limit",
+            "output_bytes"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "DockerPolicy",
+          "methods": [],
+          "properties": [
+            "network",
+            "privileged",
+            "read_only_rootfs",
+            "non_root_user",
+            "drop_all_capabilities",
+            "docker_socket"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "imports": [
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "RunnerLimits",
+        "DockerPolicy",
+        "docker_available",
+        "validate_policy",
+        "build_run_command"
+      ],
+      "totalLines": 86,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/security/__init__.py": {
+      "filePath": "services/academy-core/academy_core/security/__init__.py",
+      "contentHash": "9050470e674fac3e7eab7879c924a7720afcb9b06cc531e733251f64c8885cf7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/security/sanitize.py": {
+      "filePath": "services/academy-core/academy_core/security/sanitize.py",
+      "contentHash": "008b47760b66417657fda108afed2653223edee0986daf0aadc36061d2814c0a",
+      "functions": [
+        {
+          "name": "sanitize_html",
+          "params": [
+            "value"
+          ],
+          "returnType": "SanitizationResult",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "sanitize_svg",
+          "params": [
+            "value"
+          ],
+          "returnType": "SanitizationResult",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "sanitize_mermaid",
+          "params": [
+            "value"
+          ],
+          "returnType": "SanitizationResult",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "sanitize_notebook",
+          "params": [
+            "value"
+          ],
+          "returnType": "SanitizationResult",
+          "exported": true,
+          "lineCount": 43
+        }
+      ],
+      "classes": [
+        {
+          "name": "SanitizationResult",
+          "methods": [],
+          "properties": [
+            "value",
+            "removed",
+            "blocked"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "_SafeHTMLParser",
+          "methods": [
+            "__init__",
+            "handle_starttag",
+            "handle_endtag",
+            "handle_startendtag",
+            "handle_data"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 52
+        }
+      ],
+      "imports": [
+        {
+          "source": "copy",
+          "specifiers": [
+            "copy"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "html",
+          "specifiers": [
+            "escape"
+          ]
+        },
+        {
+          "source": "html.parser",
+          "specifiers": [
+            "HTMLParser"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "urllib.parse",
+          "specifiers": [
+            "urlparse"
+          ]
+        }
+      ],
+      "exports": [
+        "SanitizationResult",
+        "_SafeHTMLParser",
+        "sanitize_html",
+        "sanitize_svg",
+        "sanitize_mermaid",
+        "sanitize_notebook"
+      ],
+      "totalLines": 158,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/storage/__init__.py": {
+      "filePath": "services/academy-core/academy_core/storage/__init__.py",
+      "contentHash": "2820fabf5bbf190c0c4d22761e72319313a59650620192e40da757ad0a37c476",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/storage/runtime.py": {
+      "filePath": "services/academy-core/academy_core/storage/runtime.py",
+      "contentHash": "abbebd87d24ae2aa54be0d9beae6463cd2bd4c72c9dad8806853aff1a5a6b501",
+      "functions": [
+        {
+          "name": "utc_now",
+          "params": [],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 2
+        }
+      ],
+      "classes": [
+        {
+          "name": "RuntimeStore",
+          "methods": [
+            "__init__",
+            "_load",
+            "_save",
+            "create_job",
+            "get_job",
+            "update_job",
+            "append_event",
+            "events_after",
+            "create_transfer_preview",
+            "get_transfer_preview",
+            "update_transfer_preview",
+            "reconcile_jobs"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 148
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        }
+      ],
+      "exports": [
+        "utc_now",
+        "RuntimeStore"
+      ],
+      "totalLines": 165,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/academy_core/transfers.py": {
+      "filePath": "services/academy-core/academy_core/transfers.py",
+      "contentHash": "5881d679a85b35a40418f73a91f886b3955599c591cbaaae630bd4deeed9ec42",
+      "functions": [
+        {
+          "name": "_now",
+          "params": [],
+          "returnType": "datetime",
+          "exported": true,
+          "lineCount": 2
+        }
+      ],
+      "classes": [
+        {
+          "name": "TransferItem",
+          "methods": [],
+          "properties": [
+            "name",
+            "category",
+            "content_hash",
+            "size_bytes",
+            "staging_path"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "TransferPreviewManager",
+          "methods": [
+            "__init__",
+            "create",
+            "approve",
+            "consume",
+            "public_view",
+            "_ensure_live"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 104
+        }
+      ],
+      "imports": [
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "secrets",
+          "specifiers": [
+            "secrets"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timedelta",
+            "timezone"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "_now",
+        "TransferItem",
+        "TransferPreviewManager"
+      ],
+      "totalLines": 130,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/alembic.ini": {
+      "filePath": "services/academy-core/alembic.ini",
+      "contentHash": "c613a60607a2d23f814607ec9e65a50fddf2a6665831be50773781f80ce043a0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": false
+    },
+    "services/academy-core/migrations/env.py": {
+      "filePath": "services/academy-core/migrations/env.py",
+      "contentHash": "c023e1258b5eb5f5fcd9b31dda10a3a5eadda9dc44c00952a3270ef9851ce771",
+      "functions": [
+        {
+          "name": "run_migrations_offline",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "run_migrations_online",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging.config",
+          "specifiers": [
+            "fileConfig"
+          ]
+        },
+        {
+          "source": "alembic",
+          "specifiers": [
+            "context"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "engine_from_config",
+            "pool"
+          ]
+        },
+        {
+          "source": "academy_core.db_models",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "run_migrations_offline",
+        "run_migrations_online"
+      ],
+      "totalLines": 41,
+      "hasStructuralAnalysis": true
+    },
+    "services/academy-core/migrations/versions/0001_profile_files_packages.py": {
+      "filePath": "services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "contentHash": "86ee5a6286e8caeb73dc19af41b80a49a9caf23fdcbb2d8b646c62c559083859",
+      "functions": [
+        {
+          "name": "upgrade",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "downgrade",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "alembic",
+          "specifiers": [
+            "op"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "sa"
+          ]
+        }
+      ],
+      "exports": [
+        "upgrade",
+        "downgrade"
+      ],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "tests/conftest.py": {
+      "filePath": "tests/conftest.py",
+      "contentHash": "983401013f527b0ad06b205db909502dc913c04e86f02168a44634ae6508ae86",
+      "functions": [
+        {
+          "name": "app",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "tokens",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "fastapi.testclient",
+          "specifiers": [
+            "TestClient"
+          ]
+        },
+        {
+          "source": "academy_core.config",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "academy_core.main",
+          "specifiers": [
+            "create_app"
+          ]
+        }
+      ],
+      "exports": [
+        "app",
+        "client",
+        "tokens"
+      ],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "tests/e2e/test_m0_gate.py": {
+      "filePath": "tests/e2e/test_m0_gate.py",
+      "contentHash": "47071814afc1e25c835465295a333c04569bec2e0bd2ac79c6f6df1c44fbba50",
+      "functions": [
+        {
+          "name": "test_m0_environment_records_docker_as_dependency_state",
+          "params": [],
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "importlib.util",
+          "specifiers": [
+            "importlib.util"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        }
+      ],
+      "exports": [
+        "test_m0_environment_records_docker_as_dependency_state"
+      ],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "tests/integration/test_api_m0.py": {
+      "filePath": "tests/integration/test_api_m0.py",
+      "contentHash": "662cfc8c1f93981e7069807ac066c5ffbde23c1824209af5f02df01c4731ebc0",
+      "functions": [
+        {
+          "name": "auth",
+          "params": [
+            "token"
+          ],
+          "returnType": "dict[str, str]",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "params": [
+            "client",
+            "tokens"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_authenticated_api_allows_cors_preflight_without_a_token",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_openapi_exposes_separate_ui_and_core_security_schemes",
+          "params": [
+            "client"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "params": [
+            "client",
+            "tokens"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "test_job_progress_cancel_and_sse",
+          "params": [
+            "client",
+            "tokens"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_credential_lease_is_targeted_and_single_use",
+          "params": [
+            "client",
+            "tokens"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "params": [
+            "client",
+            "tokens"
+          ],
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        }
+      ],
+      "exports": [
+        "auth",
+        "test_health_is_anonymous_and_business_api_requires_ui_token",
+        "test_authenticated_api_allows_cors_preflight_without_a_token",
+        "test_openapi_exposes_separate_ui_and_core_security_schemes",
+        "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+        "test_job_progress_cancel_and_sse",
+        "test_credential_lease_is_targeted_and_single_use",
+        "test_transfer_preview_approval_and_consume_are_hash_bound"
+      ],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_database_gate.py": {
+      "filePath": "tests/unit/test_database_gate.py",
+      "contentHash": "3dfb66d576f4192eaee156bceb6f451ef4fd7acec0a167a504b7b5482e890c03",
+      "functions": [
+        {
+          "name": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_runtime_sqlite_version_is_visible",
+          "params": [],
+          "exported": true,
+          "lineCount": 2
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "sqlite3",
+          "specifiers": [
+            "sqlite3"
+          ]
+        },
+        {
+          "source": "academy_core.database",
+          "specifiers": [
+            "sqlite_version_tuple",
+            "wal_supported"
+          ]
+        }
+      ],
+      "exports": [
+        "test_sqlite_version_gate_accepts_only_fixed_versions",
+        "test_runtime_sqlite_version_is_visible"
+      ],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_security.py": {
+      "filePath": "tests/unit/test_security.py",
+      "contentHash": "e11b315d41da3a8f170cac09429d8d4ee30bcac496b4ef96df99fe80a5ea9abf",
+      "functions": [
+        {
+          "name": "test_html_sanitizer_removes_scripts_and_event_handlers",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_html_sanitizer_reescapes_entity_decoded_text",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_svg_and_mermaid_reject_active_markup",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "test_windows_path_rules_reject_unsafe_paths",
+          "params": [
+            "value"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "test_course_lifecycle_cannot_skip_trust",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_docker_command_is_argument_list_and_requires_digest",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "test_transfer_preview_is_single_use_and_hash_bound",
+          "params": [
+            "tmp_path"
+          ],
+          "exported": true,
+          "lineCount": 22
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "zipfile",
+          "specifiers": [
+            "zipfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "academy_core.course_packages",
+          "specifiers": [
+            "CoursePackageGate",
+            "PackageLifecycle",
+            "inspect_zip",
+            "validate_relative_path"
+          ]
+        },
+        {
+          "source": "academy_core.runner",
+          "specifiers": [
+            "DockerPolicy",
+            "build_run_command",
+            "validate_policy"
+          ]
+        },
+        {
+          "source": "academy_core.security.sanitize",
+          "specifiers": [
+            "sanitize_html",
+            "sanitize_mermaid",
+            "sanitize_notebook",
+            "sanitize_svg"
+          ]
+        },
+        {
+          "source": "academy_core.transfers",
+          "specifiers": [
+            "TransferPreviewManager"
+          ]
+        }
+      ],
+      "exports": [
+        "test_html_sanitizer_removes_scripts_and_event_handlers",
+        "test_html_sanitizer_reescapes_entity_decoded_text",
+        "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+        "test_svg_and_mermaid_reject_active_markup",
+        "test_windows_path_rules_reject_unsafe_paths",
+        "test_course_lifecycle_cannot_skip_trust",
+        "test_zip_path_traversal_and_casefold_collision_are_rejected",
+        "test_docker_command_is_argument_list_and_requires_digest",
+        "test_transfer_preview_is_single_use_and_hash_bound"
+      ],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

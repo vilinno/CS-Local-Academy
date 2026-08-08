@@ -1,0 +1,1374 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 25,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": ".understand-anything/.understandignore",
+      "language": "unknown",
+      "fileCategory": "code",
+      "totalLines": 23,
+      "nonEmptyLines": 18,
+      "metrics": {}
+    },
+    {
+      "path": ".understand-anything/config.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "sections": [
+        {
+          "heading": "outputLanguage",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": ".understand-anything/tmp/ua-scan-files.stderr.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "totalLines": 8,
+      "nonEmptyLines": 8,
+      "metrics": {}
+    },
+    {
+      "path": "apps/desktop/src-tauri/build.rs",
+      "language": "rust",
+      "fileCategory": "code",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 1,
+          "endLine": 3,
+          "params": []
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "tauri_build::build",
+          "lineNumber": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/capabilities/default.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 7,
+      "nonEmptyLines": 7,
+      "sections": [
+        {
+          "heading": "$schema",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "identifier",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "windows",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "permissions",
+          "level": 1,
+          "line": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/Cargo.toml",
+      "language": "toml",
+      "fileCategory": "config",
+      "totalLines": 22,
+      "nonEmptyLines": 19,
+      "sections": [
+        {
+          "heading": "package",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "build-dependencies",
+          "level": 1,
+          "line": 9
+        },
+        {
+          "heading": "dependencies",
+          "level": 1,
+          "line": 12
+        },
+        {
+          "heading": "target.'cfg(windows)'.dependencies",
+          "level": 3,
+          "line": 21
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "language": "xml",
+      "fileCategory": "config",
+      "totalLines": 5,
+      "nonEmptyLines": 5,
+      "metrics": {}
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "language": "xml",
+      "fileCategory": "config",
+      "totalLines": 4,
+      "nonEmptyLines": 4,
+      "metrics": {}
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/icon.icns",
+      "language": "icns",
+      "fileCategory": "code",
+      "totalLines": 99,
+      "nonEmptyLines": 99,
+      "metrics": {}
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.conf.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 31,
+      "nonEmptyLines": 31,
+      "sections": [
+        {
+          "heading": "$schema",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "productName",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "identifier",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "build",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "app",
+          "level": 1,
+          "line": 11
+        },
+        {
+          "heading": "bundle",
+          "level": 1,
+          "line": 27
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "apps/desktop/src/styles.css",
+      "language": "css",
+      "fileCategory": "markup",
+      "totalLines": 51,
+      "nonEmptyLines": 48,
+      "metrics": {}
+    },
+    {
+      "path": "apps/desktop/src/vite-env.d.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 1,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "apps/desktop/vite.config.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 11,
+      "nonEmptyLines": 10,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packages/contracts/package.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 9,
+      "nonEmptyLines": 9,
+      "sections": [
+        {
+          "heading": "name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "version",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "private",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "type",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "exports",
+          "level": 1,
+          "line": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 1,
+      "exports": [
+        {
+          "name": "ApiPath",
+          "line": 1,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "packages/course-schema/fixtures/invalid/zip-slip/course.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 5,
+      "nonEmptyLines": 5,
+      "sections": [
+        {
+          "heading": "schema_version",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "package",
+          "level": 1,
+          "line": 2
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/objectives.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "sections": [
+        {
+          "heading": "objectives",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "packages/course-schema/fixtures/valid/minimal-exploration/syllabus/units.yaml",
+      "language": "yaml",
+      "fileCategory": "config",
+      "totalLines": 4,
+      "nonEmptyLines": 4,
+      "sections": [
+        {
+          "heading": "units",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "packages/course-schema/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 3,
+      "nonEmptyLines": 2,
+      "sections": [
+        {
+          "heading": "课程包 Schema M0",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "packages/course-schema/schema/1.0/course.schema.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 37,
+      "nonEmptyLines": 37,
+      "sections": [
+        {
+          "heading": "$schema",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "$id",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "title",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "type",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "required",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "properties",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "additionalProperties",
+          "level": 1,
+          "line": 18
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "packages/runner/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 3,
+      "nonEmptyLines": 2,
+      "sections": [
+        {
+          "heading": "Runner M0",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "scripts/course_cli.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 126,
+      "nonEmptyLines": 109,
+      "functions": [
+        {
+          "name": "load_course",
+          "startLine": 21,
+          "endLine": 35,
+          "params": [
+            "course_dir"
+          ]
+        },
+        {
+          "name": "validate",
+          "startLine": 38,
+          "endLine": 59,
+          "params": [
+            "course_dir",
+            "strict"
+          ]
+        },
+        {
+          "name": "lock",
+          "startLine": 62,
+          "endLine": 80,
+          "params": [
+            "course_dir"
+          ]
+        },
+        {
+          "name": "pack",
+          "startLine": 83,
+          "endLine": 93,
+          "params": [
+            "course_dir",
+            "output"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 96,
+          "endLine": 122,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "load_course",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "validate",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "lock",
+          "line": 62,
+          "isDefault": false
+        },
+        {
+          "name": "pack",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 96,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "load_course",
+          "callee": "course_file.is_file",
+          "lineNumber": 23
+        },
+        {
+          "caller": "load_course",
+          "callee": "ValueError",
+          "lineNumber": 24
+        },
+        {
+          "caller": "load_course",
+          "callee": "yaml.safe_load",
+          "lineNumber": 25
+        },
+        {
+          "caller": "load_course",
+          "callee": "course_file.read_text",
+          "lineNumber": 25
+        },
+        {
+          "caller": "load_course",
+          "callee": "isinstance",
+          "lineNumber": 26
+        },
+        {
+          "caller": "load_course",
+          "callee": "ValueError",
+          "lineNumber": 27
+        },
+        {
+          "caller": "load_course",
+          "callee": "course_dir.rglob",
+          "lineNumber": 29
+        },
+        {
+          "caller": "load_course",
+          "callee": "path.is_file",
+          "lineNumber": 30
+        },
+        {
+          "caller": "load_course",
+          "callee": "path.relative_to(course_dir).as_posix",
+          "lineNumber": 32
+        },
+        {
+          "caller": "load_course",
+          "callee": "path.relative_to",
+          "lineNumber": 32
+        },
+        {
+          "caller": "load_course",
+          "callee": "validate_relative_path",
+          "lineNumber": 33
+        },
+        {
+          "caller": "load_course",
+          "callee": "path.read_bytes",
+          "lineNumber": 34
+        },
+        {
+          "caller": "validate",
+          "callee": "load_course",
+          "lineNumber": 39
+        },
+        {
+          "caller": "validate",
+          "callee": "json.loads",
+          "lineNumber": 40
+        },
+        {
+          "caller": "validate",
+          "callee": "SCHEMA_PATH.read_text",
+          "lineNumber": 40
+        },
+        {
+          "caller": "validate",
+          "callee": "sorted",
+          "lineNumber": 41
+        },
+        {
+          "caller": "validate",
+          "callee": "Draft202012Validator(schema).iter_errors",
+          "lineNumber": 41
+        },
+        {
+          "caller": "validate",
+          "callee": "Draft202012Validator",
+          "lineNumber": 41
+        },
+        {
+          "caller": "validate",
+          "callee": "list",
+          "lineNumber": 41
+        },
+        {
+          "caller": "validate",
+          "callee": "ValueError",
+          "lineNumber": 43
+        },
+        {
+          "caller": "validate",
+          "callee": "\"; \".join",
+          "lineNumber": 43
+        },
+        {
+          "caller": "validate",
+          "callee": "document.get(\"content\", {}).get",
+          "lineNumber": 46
+        },
+        {
+          "caller": "validate",
+          "callee": "document.get",
+          "lineNumber": 46
+        },
+        {
+          "caller": "validate",
+          "callee": "ValueError",
+          "lineNumber": 48
+        },
+        {
+          "caller": "validate",
+          "callee": "(course_dir / \"package.lock\").exists",
+          "lineNumber": 49
+        },
+        {
+          "caller": "validate",
+          "callee": "warnings.append",
+          "lineNumber": 50
+        },
+        {
+          "caller": "validate",
+          "callee": "ValueError",
+          "lineNumber": 52
+        },
+        {
+          "caller": "validate",
+          "callee": "package_content_hash",
+          "lineNumber": 56
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 57
+        },
+        {
+          "caller": "lock",
+          "callee": "load_course",
+          "lineNumber": 63
+        },
+        {
+          "caller": "lock",
+          "callee": "validate",
+          "lineNumber": 64
+        },
+        {
+          "caller": "lock",
+          "callee": "hashlib.sha256(content).hexdigest",
+          "lineNumber": 70
+        },
+        {
+          "caller": "lock",
+          "callee": "hashlib.sha256",
+          "lineNumber": 70
+        },
+        {
+          "caller": "lock",
+          "callee": "len",
+          "lineNumber": 70
+        },
+        {
+          "caller": "lock",
+          "callee": "sorted",
+          "lineNumber": 71
+        },
+        {
+          "caller": "lock",
+          "callee": "files.items",
+          "lineNumber": 71
+        },
+        {
+          "caller": "lock",
+          "callee": "json.dumps(lock_body, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")).encode",
+          "lineNumber": 77
+        },
+        {
+          "caller": "lock",
+          "callee": "json.dumps",
+          "lineNumber": 77
+        },
+        {
+          "caller": "lock",
+          "callee": "hashlib.sha256(canonical).hexdigest",
+          "lineNumber": 78
+        },
+        {
+          "caller": "lock",
+          "callee": "hashlib.sha256",
+          "lineNumber": 78
+        },
+        {
+          "caller": "lock",
+          "callee": "(course_dir / \"package.lock\").write_text",
+          "lineNumber": 79
+        },
+        {
+          "caller": "lock",
+          "callee": "json.dumps",
+          "lineNumber": 79
+        },
+        {
+          "caller": "pack",
+          "callee": "validate",
+          "lineNumber": 84
+        },
+        {
+          "caller": "pack",
+          "callee": "(course_dir / \"package.lock\").is_file",
+          "lineNumber": 85
+        },
+        {
+          "caller": "pack",
+          "callee": "ValueError",
+          "lineNumber": 86
+        },
+        {
+          "caller": "pack",
+          "callee": "output.parent.mkdir",
+          "lineNumber": 87
+        },
+        {
+          "caller": "pack",
+          "callee": "zipfile.ZipFile",
+          "lineNumber": 88
+        },
+        {
+          "caller": "pack",
+          "callee": "sorted",
+          "lineNumber": 89
+        },
+        {
+          "caller": "pack",
+          "callee": "course_dir.rglob",
+          "lineNumber": 89
+        },
+        {
+          "caller": "pack",
+          "callee": "path.is_file",
+          "lineNumber": 90
+        },
+        {
+          "caller": "pack",
+          "callee": "path.relative_to(course_dir).as_posix",
+          "lineNumber": 91
+        },
+        {
+          "caller": "pack",
+          "callee": "path.relative_to",
+          "lineNumber": 91
+        },
+        {
+          "caller": "pack",
+          "callee": "validate_relative_path",
+          "lineNumber": 92
+        },
+        {
+          "caller": "pack",
+          "callee": "archive.write",
+          "lineNumber": 93
+        },
+        {
+          "caller": "main",
+          "callee": "argparse.ArgumentParser",
+          "lineNumber": 97
+        },
+        {
+          "caller": "main",
+          "callee": "parser.add_subparsers",
+          "lineNumber": 98
+        },
+        {
+          "caller": "main",
+          "callee": "subparsers.add_parser",
+          "lineNumber": 100
+        },
+        {
+          "caller": "main",
+          "callee": "sub.add_argument",
+          "lineNumber": 101
+        },
+        {
+          "caller": "main",
+          "callee": "sub.add_argument",
+          "lineNumber": 103
+        },
+        {
+          "caller": "main",
+          "callee": "subparsers.add_parser",
+          "lineNumber": 104
+        },
+        {
+          "caller": "main",
+          "callee": "pack_parser.add_argument",
+          "lineNumber": 105
+        },
+        {
+          "caller": "main",
+          "callee": "pack_parser.add_argument",
+          "lineNumber": 106
+        },
+        {
+          "caller": "main",
+          "callee": "parser.parse_args",
+          "lineNumber": 107
+        },
+        {
+          "caller": "main",
+          "callee": "validate",
+          "lineNumber": 110
+        },
+        {
+          "caller": "main",
+          "callee": "args.directory.resolve",
+          "lineNumber": 110
+        },
+        {
+          "caller": "main",
+          "callee": "validate",
+          "lineNumber": 112
+        },
+        {
+          "caller": "main",
+          "callee": "args.directory.resolve",
+          "lineNumber": 112
+        },
+        {
+          "caller": "main",
+          "callee": "lock",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "args.directory.resolve",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "pack",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "args.directory.resolve",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "args.out.resolve",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 117
+        },
+        {
+          "caller": "main",
+          "callee": "args.out.resolve",
+          "lineNumber": 117
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 118
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 118
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 121
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/generate_contracts.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 78,
+      "nonEmptyLines": 66,
+      "functions": [
+        {
+          "name": "ts_type",
+          "startLine": 15,
+          "endLine": 37,
+          "params": [
+            "schema"
+          ]
+        },
+        {
+          "name": "interface",
+          "startLine": 40,
+          "endLine": 49,
+          "params": [
+            "name",
+            "schema"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 52,
+          "endLine": 74,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "ts_type",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "interface",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 52,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ts_type",
+          "callee": "schema[\"$ref\"].split",
+          "lineNumber": 19
+        },
+        {
+          "caller": "ts_type",
+          "callee": "\" | \".join",
+          "lineNumber": 21
+        },
+        {
+          "caller": "ts_type",
+          "callee": "ts_type",
+          "lineNumber": 21
+        },
+        {
+          "caller": "ts_type",
+          "callee": "\" | \".join",
+          "lineNumber": 23
+        },
+        {
+          "caller": "ts_type",
+          "callee": "ts_type",
+          "lineNumber": 23
+        },
+        {
+          "caller": "ts_type",
+          "callee": "\" | \".join",
+          "lineNumber": 25
+        },
+        {
+          "caller": "ts_type",
+          "callee": "json.dumps",
+          "lineNumber": 25
+        },
+        {
+          "caller": "ts_type",
+          "callee": "schema.get",
+          "lineNumber": 26
+        },
+        {
+          "caller": "ts_type",
+          "callee": "ts_type",
+          "lineNumber": 34
+        },
+        {
+          "caller": "ts_type",
+          "callee": "schema.get",
+          "lineNumber": 34
+        },
+        {
+          "caller": "interface",
+          "callee": "schema.get",
+          "lineNumber": 41
+        },
+        {
+          "caller": "interface",
+          "callee": "set",
+          "lineNumber": 42
+        },
+        {
+          "caller": "interface",
+          "callee": "schema.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "interface",
+          "callee": "properties.items",
+          "lineNumber": 44
+        },
+        {
+          "caller": "interface",
+          "callee": "key.isidentifier",
+          "lineNumber": 46
+        },
+        {
+          "caller": "interface",
+          "callee": "json.dumps",
+          "lineNumber": 46
+        },
+        {
+          "caller": "interface",
+          "callee": "lines.append",
+          "lineNumber": 47
+        },
+        {
+          "caller": "interface",
+          "callee": "ts_type",
+          "lineNumber": 47
+        },
+        {
+          "caller": "interface",
+          "callee": "lines.append",
+          "lineNumber": 48
+        },
+        {
+          "caller": "interface",
+          "callee": "\"\\n\".join",
+          "lineNumber": 49
+        },
+        {
+          "caller": "main",
+          "callee": "app.openapi",
+          "lineNumber": 53
+        },
+        {
+          "caller": "main",
+          "callee": "output_dir.mkdir",
+          "lineNumber": 55
+        },
+        {
+          "caller": "main",
+          "callee": "(output_dir / \"openapi.json\").write_text",
+          "lineNumber": 56
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 57
+        },
+        {
+          "caller": "main",
+          "callee": "document.get(\"components\", {}).get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "document.get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 62
+        },
+        {
+          "caller": "main",
+          "callee": "document.get('info', {}).get",
+          "lineNumber": 62
+        },
+        {
+          "caller": "main",
+          "callee": "document.get",
+          "lineNumber": 62
+        },
+        {
+          "caller": "main",
+          "callee": "sorted",
+          "lineNumber": 65
+        },
+        {
+          "caller": "main",
+          "callee": "schemas.items",
+          "lineNumber": 65
+        },
+        {
+          "caller": "main",
+          "callee": "schema.get",
+          "lineNumber": 66
+        },
+        {
+          "caller": "main",
+          "callee": "lines.append",
+          "lineNumber": 67
+        },
+        {
+          "caller": "main",
+          "callee": "interface",
+          "lineNumber": 67
+        },
+        {
+          "caller": "main",
+          "callee": "lines.append",
+          "lineNumber": 68
+        },
+        {
+          "caller": "main",
+          "callee": "sorted",
+          "lineNumber": 69
+        },
+        {
+          "caller": "main",
+          "callee": "document.get",
+          "lineNumber": 69
+        },
+        {
+          "caller": "main",
+          "callee": "lines.append",
+          "lineNumber": 70
+        },
+        {
+          "caller": "main",
+          "callee": "lines.extend",
+          "lineNumber": 71
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 71
+        },
+        {
+          "caller": "main",
+          "callee": "lines.append",
+          "lineNumber": 72
+        },
+        {
+          "caller": "main",
+          "callee": "(output_dir / \"api.d.ts\").write_text",
+          "lineNumber": 73
+        },
+        {
+          "caller": "main",
+          "callee": "\"\\n\".join",
+          "lineNumber": 73
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 74
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 74
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/m0_verify.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 53,
+      "nonEmptyLines": 44,
+      "functions": [
+        {
+          "name": "run",
+          "startLine": 14,
+          "endLine": 22,
+          "params": [
+            "label",
+            "command",
+            "cwd"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 25,
+          "endLine": 49,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "run",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "run",
+          "callee": "subprocess.run",
+          "lineNumber": 15
+        },
+        {
+          "caller": "main",
+          "callee": "argparse.ArgumentParser",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "parser.add_argument",
+          "lineNumber": 27
+        },
+        {
+          "caller": "main",
+          "callee": "parser.parse_args",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "sys.version.split",
+          "lineNumber": 31
+        },
+        {
+          "caller": "main",
+          "callee": "shutil.which",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "shutil.which",
+          "lineNumber": 33
+        },
+        {
+          "caller": "main",
+          "callee": "shutil.which",
+          "lineNumber": 34
+        },
+        {
+          "caller": "main",
+          "callee": "evidence[\"checks\"].append",
+          "lineNumber": 38
+        },
+        {
+          "caller": "main",
+          "callee": "run",
+          "lineNumber": 38
+        },
+        {
+          "caller": "main",
+          "callee": "evidence[\"checks\"].append",
+          "lineNumber": 39
+        },
+        {
+          "caller": "main",
+          "callee": "run",
+          "lineNumber": 39
+        },
+        {
+          "caller": "main",
+          "callee": "run",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "evidence[\"checks\"].append",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 42
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 42
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 45
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/windows_m0.ps1",
+      "language": "powershell",
+      "fileCategory": "script",
+      "totalLines": 44,
+      "nonEmptyLines": 40,
+      "metrics": {}
+    }
+  ]
+}

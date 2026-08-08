@@ -1,0 +1,84 @@
+{
+  "projectRoot": "E:\\CS Academy Local",
+  "batchFiles": [
+    {
+      "path": "docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "language": "markdown",
+      "sizeLines": 43,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0002-loopback-http-business-api.md",
+      "language": "markdown",
+      "sizeLines": 36,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "language": "markdown",
+      "sizeLines": 41,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "language": "markdown",
+      "sizeLines": 25,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "language": "markdown",
+      "sizeLines": 21,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "language": "markdown",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "language": "markdown",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0010-fetch-stream-sse.md",
+      "language": "markdown",
+      "sizeLines": 31,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "language": "markdown",
+      "sizeLines": 25,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "docs/adr/ADR-0001-tauri-python-sidecar.md": [],
+    "docs/adr/ADR-0002-loopback-http-business-api.md": [],
+    "docs/adr/ADR-0003-privileged-tauri-command-surface.md": [],
+    "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md": [],
+    "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md": [],
+    "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md": [],
+    "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md": [],
+    "docs/adr/ADR-0008-active-enrollment-pins-course-content.md": [],
+    "docs/adr/ADR-0009-rich-content-is-untrusted.md": [],
+    "docs/adr/ADR-0010-fetch-stream-sse.md": [],
+    "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md": []
+  }
+}

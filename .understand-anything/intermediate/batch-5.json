@@ -1,0 +1,48 @@
+{
+  "nodes": [
+    {
+      "id": "file:apps/desktop/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "apps/desktop/index.html",
+      "summary": "桌面前端的 HTML 启动页，设置中文语言、最小 CSP 和 React 挂载节点，并从 main.tsx 启动模块脚本。",
+      "tags": ["entry-point", "html-shell", "content-security-policy"],
+      "complexity": "simple",
+      "languageNotes": "通过 meta CSP 将资源限制在本地来源，并仅允许连接 loopback HTTP 服务。"
+    },
+    {
+      "id": "config:apps/desktop/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "apps/desktop/package.json",
+      "summary": "定义 Tauri 2、React 19 与 Vite 桌面前端的依赖，以及开发、类型检查和桌面构建命令。",
+      "tags": ["configuration", "build-system", "desktop-frontend"],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:apps/desktop/tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "apps/desktop/tsconfig.json",
+      "summary": "为桌面 React 源码启用严格 TypeScript、ES2022、Bundler 模块解析和无输出类型检查。",
+      "tags": ["configuration", "typescript", "type-checking"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:apps/desktop/package.json",
+      "target": "file:apps/desktop/index.html",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:apps/desktop/tsconfig.json",
+      "target": "config:apps/desktop/package.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

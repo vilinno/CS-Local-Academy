@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "package": {
     "id": "local.cs106a.u0-sample",
-    "version": "0.1.0",
-    "title": "CS106A 本地适配：U0 真实样例",
-    "description": "用于验证课程包整理、锁定、打包与导入边界的单单元样例；不包含 Stanford 教材正文。",
+    "version": "0.2.0",
+    "title": "CS106A 本地适配：U0 真实试学",
+    "description": "包含提取、中文导读、确定性练习、受限环境实验、复盘和延迟复测的 U0 可试学候选；不包含 Stanford 教材正文。",
     "maintainers": [
       {
         "name": "CS Academy Local authoring"
       }
     ]
   },
-  "content_hash": "d0ecb9a97ddea5dd34071af559aef1773f97a06d57a38c055c96dcc796f8fe33",
+  "content_hash": "9af858ebdedeff889003b91661764f58d956687531417aee51768f4baa1afd15",
   "files": [
     {
       "path": "LICENSES.md",
@@ -20,13 +20,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "6c9fb172a9d50dd59f53267faf288718c7939bfd4df190fc6e5c7edb3a491562",
-      "size_bytes": 1233
+      "sha256": "456c4a7668feff8d9846e06914f13beef33670db3c2d0af30adfbed4ff768249",
+      "size_bytes": 2145
     },
     {
       "path": "course.yaml",
-      "sha256": "1889b591bde2f78e745b28ba471bab017cc606a4e797362a992a96796611eedf",
-      "size_bytes": 1209
+      "sha256": "e5054dc58c53560857859df2afad5c361ec7a3ab2e976a25836753ff427db48d",
+      "size_bytes": 1243
     },
     {
       "path": "environments/python-basic/Dockerfile",
@@ -40,28 +40,28 @@
     },
     {
       "path": "labs/u00-environment-check/lab.yaml",
-      "sha256": "04e1e99b0727a112b78477eb0486303928f7510fa05551e9a050675d84ed9edb",
-      "size_bytes": 1386
+      "sha256": "b566b507f5b5d6fdac1ad113a00982079db8e86db9003cac66d075039b14c7eb",
+      "size_bytes": 1428
     },
     {
       "path": "labs/u00-environment-check/starter/README.md",
-      "sha256": "2ee4f97e2a88ced18c411671c38e7e3ebfeb65d0aa5d426d769439cacc284595",
-      "size_bytes": 384
+      "sha256": "73a49566d040c05c98f87cf25147765c701794bbb39c914655d4521d3d1b0586",
+      "size_bytes": 457
     },
     {
       "path": "labs/u00-environment-check/starter/diagnose.py",
-      "sha256": "6a1aaf55240c2ceff5101562fbad3da6e99bf68755321a61a1258a7f8fd4c2cd",
-      "size_bytes": 233
+      "sha256": "4f5c6f2f453f17565fa80eaa93e20b4d4e5abaa0290b8f8cfba1f62ee52e59b1",
+      "size_bytes": 260
     },
     {
       "path": "labs/u00-environment-check/tests/test_diagnose.py",
-      "sha256": "589b1638282cc152e1783edc8049395896f3b23f676651eb9f4341f7e693325d",
-      "size_bytes": 310
+      "sha256": "5dc8701f489551ccb5c2cd72101e136bd818f601118c49b5e8af9c6a09596052",
+      "size_bytes": 761
     },
     {
       "path": "lessons/u00/l01/assessments.yaml",
-      "sha256": "fd3f3fa1d1b5648d20cf6a06e3802d184fbba36b0697a6a9156b0e854aec8958",
-      "size_bytes": 746
+      "sha256": "be6c2ddb8c3e071fe2d59ebbc76d04c875c0083b6e1e6adf72c49775b7dc1b76",
+      "size_bytes": 2229
     },
     {
       "path": "lessons/u00/l01/guide.zh-CN.md",
@@ -70,13 +70,13 @@
     },
     {
       "path": "lessons/u00/l01/lesson.yaml",
-      "sha256": "8f36790a86b405298db6b38e85c0bdfb8e96f54379a8f653ffb14dfe5d0f68da",
-      "size_bytes": 1021
+      "sha256": "40819d05ba33abbae6dde951633bed0580ad14a14e6478da270dd901d417106c",
+      "size_bytes": 1154
     },
     {
       "path": "lessons/u00/l01/reflection.zh-CN.md",
-      "sha256": "bac437ce60e71dea7246966dcd7a90c2b141162f92f8ba5ff3eb8ef1a63efa46",
-      "size_bytes": 420
+      "sha256": "152f4ceac0d101bd8a270ddffcc99de6b0bebe2e273cbe9553cbd6aa75c1c475",
+      "size_bytes": 492
     },
     {
       "path": "lessons/u00/l01/resources.yaml",
@@ -95,7 +95,7 @@
     },
     {
       "path": "sources.yaml",
-      "sha256": "b4ec48261579be0d0b9c418259f77a9a13cd05dc2b7ed01443304e254e46c8bf",
+      "sha256": "727490d19ae41c5ba609adda54aa17b4b20d7d1dfd4a6b3c607f81017efc7d07",
       "size_bytes": 1451
     },
     {
@@ -120,9 +120,9 @@
     }
   ],
   "protected_material_ids": [],
-  "grader_version": "content-sha256:d0ecb9a97ddea5dd34071af559aef1773f97a06d57a38c055c96dcc796f8fe33",
+  "grader_version": "content-sha256:9af858ebdedeff889003b91661764f58d956687531417aee51768f4baa1afd15",
   "environment_digests": [
     "docker.io/library/python@sha256:423ed6ab25b1921a477529254bfeeabf5855151dc2c3141699a1bfc852199fbf"
   ],
-  "lock_hash": "b834fdfc462f5694e195b2033a352bb32c5fd02734e7d7df2cbe224d1e6fbaca"
+  "lock_hash": "cf9d350f27c6589253dc5cd0cfaf47597b951a5a9d8aa37c2bb1abb204b32812"
 }

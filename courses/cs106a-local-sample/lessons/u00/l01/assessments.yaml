@@ -3,9 +3,25 @@ assessment_groups:
     title: "U0 准备度检查"
     required: true
     item_refs:
+      - "course://assessment-item/u00-evidence-classification"
       - "course://assessment-item/u00-evidence-example"
       - "course://assessment-item/u00-run-observation"
 assessment_items:
+  - id: "u00-evidence-classification"
+    type: "single_choice"
+    objective_refs:
+      - "course://objective/u0-explain-learning-evidence"
+    prompt: "下面哪一项最能证明学习者已经形成可迁移的应用能力？"
+    options:
+      - id: "opened"
+        label: "完整打开并阅读了一遍导读。"
+      - id: "repeated"
+        label: "照着刚看过的示例重新输入一遍。"
+      - id: "transferred"
+        label: "不查看旧答案，在新输入上独立完成任务并解释判断依据。"
+    correct_option_id: "transferred"
+    correct_feedback: "正确：新输入、独立完成和可解释依据共同构成可验证证据。"
+    incorrect_feedback: "这个行为只能证明接触或复现内容，还不能证明能在新输入上独立应用。"
   - id: "u00-evidence-example"
     type: "structured_text"
     objective_refs:
@@ -13,8 +29,21 @@ assessment_items:
     prompt: "写出一个“只是看过”的行为，以及一个能证明你会独立应用的行为。"
     minimum_characters: 20
   - id: "u00-run-observation"
-    type: "short_text"
+    type: "multiple_choice"
     objective_refs:
       - "course://objective/u0-run-python"
-    prompt: "运行环境实验前，你预计公开测试会检查哪两类事实？"
-    minimum_characters: 10
+    prompt: "运行环境实验前，哪些属于公开测试能够确定性检查的环境事实？"
+    options:
+      - id: "major"
+        label: "解释器的 Python 主版本。"
+      - id: "minor"
+        label: "解释器是否达到课程要求的最低次版本。"
+      - id: "motivation"
+        label: "学习者今天是否有足够动力。"
+      - id: "confidence"
+        label: "学习者主观上是否确信环境没有问题。"
+    correct_option_ids:
+      - "major"
+      - "minor"
+    correct_feedback: "正确：版本号是程序可观察、可重复验证的环境事实。"
+    incorrect_feedback: "公开测试只能稳定判断程序可观察的事实，不能把主观感受当成环境结论。"

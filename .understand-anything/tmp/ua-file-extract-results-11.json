@@ -1,0 +1,2510 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 15,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "services/academy-core/academy_core/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 3,
+      "nonEmptyLines": 2,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/course_packages.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 130,
+      "nonEmptyLines": 109,
+      "functions": [
+        {
+          "name": "_normalized_collision_key",
+          "startLine": 29,
+          "endLine": 30,
+          "params": [
+            "path"
+          ]
+        },
+        {
+          "name": "validate_relative_path",
+          "startLine": 33,
+          "endLine": 45,
+          "params": [
+            "path"
+          ]
+        },
+        {
+          "name": "_is_symlink",
+          "startLine": 48,
+          "endLine": 49,
+          "params": [
+            "info"
+          ]
+        },
+        {
+          "name": "package_content_hash",
+          "startLine": 61,
+          "endLine": 68,
+          "params": [
+            "files"
+          ]
+        },
+        {
+          "name": "inspect_zip",
+          "startLine": 71,
+          "endLine": 98,
+          "params": [
+            "path",
+            "max_bytes"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "PackageLifecycle",
+          "startLine": 15,
+          "endLine": 21,
+          "methods": [],
+          "properties": []
+        },
+        {
+          "name": "PackageValidation",
+          "startLine": 53,
+          "endLine": 58,
+          "methods": [],
+          "properties": [
+            "package_id",
+            "lifecycle",
+            "content_hash",
+            "files",
+            "warnings"
+          ]
+        },
+        {
+          "name": "CoursePackageGate",
+          "startLine": 101,
+          "endLine": 130,
+          "methods": [
+            "__init__",
+            "import_package",
+            "transition"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "PackageLifecycle",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "_normalized_collision_key",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "validate_relative_path",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "_is_symlink",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "PackageValidation",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "package_content_hash",
+          "line": 61,
+          "isDefault": false
+        },
+        {
+          "name": "inspect_zip",
+          "line": 71,
+          "isDefault": false
+        },
+        {
+          "name": "CoursePackageGate",
+          "line": 101,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_normalized_collision_key",
+          "callee": "unicodedata.normalize(\"NFC\", path).casefold",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_normalized_collision_key",
+          "callee": "unicodedata.normalize",
+          "lineNumber": 30
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "path.startswith",
+          "lineNumber": 34
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "ValueError",
+          "lineNumber": 35
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "ValueError",
+          "lineNumber": 37
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "posixpath.normpath",
+          "lineNumber": 38
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "PurePosixPath",
+          "lineNumber": 39
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "ValueError",
+          "lineNumber": 40
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "PurePosixPath",
+          "lineNumber": 41
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "part.endswith",
+          "lineNumber": 42
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "part.split(\".\", 1)[0].upper",
+          "lineNumber": 42
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "part.split",
+          "lineNumber": 42
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "ValueError",
+          "lineNumber": 43
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "len",
+          "lineNumber": 44
+        },
+        {
+          "caller": "validate_relative_path",
+          "callee": "ValueError",
+          "lineNumber": 45
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "sorted",
+          "lineNumber": 63
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "value.encode",
+          "lineNumber": 63
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "hashlib.sha256(files[path]).hexdigest",
+          "lineNumber": 66
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "hashlib.sha256",
+          "lineNumber": 66
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "entries.append",
+          "lineNumber": 67
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "path.encode",
+          "lineNumber": 67
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "digest.encode",
+          "lineNumber": 67
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "hashlib.sha256(b\"\".join(entries)).hexdigest",
+          "lineNumber": 68
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "hashlib.sha256",
+          "lineNumber": 68
+        },
+        {
+          "caller": "package_content_hash",
+          "callee": "b\"\".join",
+          "lineNumber": 68
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ZipFile",
+          "lineNumber": 73
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 75
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "set",
+          "lineNumber": 77
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "len",
+          "lineNumber": 80
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "archive.infolist",
+          "lineNumber": 80
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 81
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "archive.infolist",
+          "lineNumber": 82
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "validate_relative_path",
+          "lineNumber": 83
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "info.filename.rstrip",
+          "lineNumber": 83
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "_is_symlink",
+          "lineNumber": 84
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 85
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 87
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 90
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 92
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "_normalized_collision_key",
+          "lineNumber": 93
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "ValueError",
+          "lineNumber": 95
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "collision_keys.add",
+          "lineNumber": 96
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "names.append",
+          "lineNumber": 97
+        },
+        {
+          "caller": "inspect_zip",
+          "callee": "tuple",
+          "lineNumber": 98
+        },
+        {
+          "caller": "import_package",
+          "callee": "str",
+          "lineNumber": 106
+        },
+        {
+          "caller": "import_package",
+          "callee": "uuid.uuid4",
+          "lineNumber": 106
+        },
+        {
+          "caller": "import_package",
+          "callee": "PackageValidation",
+          "lineNumber": 107
+        },
+        {
+          "caller": "import_package",
+          "callee": "package_content_hash",
+          "lineNumber": 110
+        },
+        {
+          "caller": "import_package",
+          "callee": "tuple",
+          "lineNumber": 111
+        },
+        {
+          "caller": "import_package",
+          "callee": "sorted",
+          "lineNumber": 111
+        },
+        {
+          "caller": "transition",
+          "callee": "set",
+          "lineNumber": 123
+        },
+        {
+          "caller": "transition",
+          "callee": "set",
+          "lineNumber": 124
+        },
+        {
+          "caller": "transition",
+          "callee": "ValueError",
+          "lineNumber": 127
+        },
+        {
+          "caller": "transition",
+          "callee": "PackageValidation",
+          "lineNumber": 128
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 8,
+        "functionCount": 5,
+        "classCount": 3
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/db_models.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 55,
+      "nonEmptyLines": 39,
+      "classes": [
+        {
+          "name": "Base",
+          "startLine": 9,
+          "endLine": 10,
+          "methods": [],
+          "properties": []
+        },
+        {
+          "name": "UserProfile",
+          "startLine": 13,
+          "endLine": 20,
+          "methods": [],
+          "properties": [
+            "id",
+            "timezone",
+            "locale",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "AppSetting",
+          "startLine": 23,
+          "endLine": 28,
+          "methods": [],
+          "properties": [
+            "key",
+            "value_json",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "FileRecord",
+          "startLine": 31,
+          "endLine": 42,
+          "methods": [],
+          "properties": [
+            "id",
+            "category",
+            "relative_path",
+            "sha256",
+            "size_bytes",
+            "mime_type",
+            "classification",
+            "immutable",
+            "created_at"
+          ]
+        },
+        {
+          "name": "CoursePackage",
+          "startLine": 45,
+          "endLine": 55,
+          "methods": [],
+          "properties": [
+            "id",
+            "package_key",
+            "package_version",
+            "lifecycle_status",
+            "content_hash",
+            "lock_hash",
+            "validation_report_json",
+            "created_at"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Base",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "UserProfile",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "AppSetting",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "FileRecord",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "CoursePackage",
+          "line": 45,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 0,
+        "classCount": 5
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/runner.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 85,
+      "nonEmptyLines": 74,
+      "functions": [
+        {
+          "name": "docker_available",
+          "startLine": 28,
+          "endLine": 38,
+          "params": []
+        },
+        {
+          "name": "validate_policy",
+          "startLine": 41,
+          "endLine": 52,
+          "params": [
+            "policy"
+          ]
+        },
+        {
+          "name": "build_run_command",
+          "startLine": 55,
+          "endLine": 85,
+          "params": [
+            "image",
+            "workspace",
+            "command",
+            "args",
+            "limits",
+            "policy"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "RunnerLimits",
+          "startLine": 10,
+          "endLine": 15,
+          "methods": [],
+          "properties": [
+            "timeout_seconds",
+            "memory_mb",
+            "cpu_count",
+            "pids_limit",
+            "output_bytes"
+          ]
+        },
+        {
+          "name": "DockerPolicy",
+          "startLine": 19,
+          "endLine": 25,
+          "methods": [],
+          "properties": [
+            "network",
+            "privileged",
+            "read_only_rootfs",
+            "non_root_user",
+            "drop_all_capabilities",
+            "docker_socket"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "RunnerLimits",
+          "line": 9,
+          "isDefault": false
+        },
+        {
+          "name": "DockerPolicy",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "docker_available",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "validate_policy",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "build_run_command",
+          "line": 55,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "docker_available",
+          "callee": "shutil.which",
+          "lineNumber": 29
+        },
+        {
+          "caller": "docker_available",
+          "callee": "subprocess.run",
+          "lineNumber": 31
+        },
+        {
+          "caller": "docker_available",
+          "callee": "bool",
+          "lineNumber": 38
+        },
+        {
+          "caller": "docker_available",
+          "callee": "result.stdout.strip",
+          "lineNumber": 38
+        },
+        {
+          "caller": "validate_policy",
+          "callee": "ValueError",
+          "lineNumber": 43
+        },
+        {
+          "caller": "validate_policy",
+          "callee": "policy.non_root_user.strip().lower",
+          "lineNumber": 44
+        },
+        {
+          "caller": "validate_policy",
+          "callee": "policy.non_root_user.strip",
+          "lineNumber": 44
+        },
+        {
+          "caller": "validate_policy",
+          "callee": "user.split",
+          "lineNumber": 45
+        },
+        {
+          "caller": "validate_policy",
+          "callee": "ValueError",
+          "lineNumber": 52
+        },
+        {
+          "caller": "build_run_command",
+          "callee": "RunnerLimits",
+          "lineNumber": 61
+        },
+        {
+          "caller": "build_run_command",
+          "callee": "DockerPolicy",
+          "lineNumber": 62
+        },
+        {
+          "caller": "build_run_command",
+          "callee": "validate_policy",
+          "lineNumber": 64
+        },
+        {
+          "caller": "build_run_command",
+          "callee": "ValueError",
+          "lineNumber": 66
+        },
+        {
+          "caller": "build_run_command",
+          "callee": "workspace.is_absolute",
+          "lineNumber": 67
+        },
+        {
+          "caller": "build_run_command",
+          "callee": "ValueError",
+          "lineNumber": 68
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 3,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/security/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 1,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/security/sanitize.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 157,
+      "nonEmptyLines": 138,
+      "functions": [
+        {
+          "name": "sanitize_html",
+          "startLine": 84,
+          "endLine": 88,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "sanitize_svg",
+          "startLine": 91,
+          "endLine": 100,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "sanitize_mermaid",
+          "startLine": 103,
+          "endLine": 112,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "sanitize_notebook",
+          "startLine": 115,
+          "endLine": 157,
+          "params": [
+            "value"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "SanitizationResult",
+          "startLine": 24,
+          "endLine": 27,
+          "methods": [],
+          "properties": [
+            "value",
+            "removed",
+            "blocked"
+          ]
+        },
+        {
+          "name": "_SafeHTMLParser",
+          "startLine": 30,
+          "endLine": 81,
+          "methods": [
+            "__init__",
+            "handle_starttag",
+            "handle_endtag",
+            "handle_startendtag",
+            "handle_data"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "SanitizationResult",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "_SafeHTMLParser",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "sanitize_html",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "sanitize_svg",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "sanitize_mermaid",
+          "line": 103,
+          "isDefault": false
+        },
+        {
+          "name": "sanitize_notebook",
+          "line": 115,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "super().__init__",
+          "lineNumber": 32
+        },
+        {
+          "caller": "__init__",
+          "callee": "super",
+          "lineNumber": 32
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "tag.lower",
+          "lineNumber": 38
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "self.removed.append",
+          "lineNumber": 40
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "self.removed.append",
+          "lineNumber": 46
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "ALLOWED_ATTRIBUTES.get",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "set",
+          "lineNumber": 49
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "key.lower",
+          "lineNumber": 51
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "EVENT_ATTRIBUTE.match",
+          "lineNumber": 52
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "key.startswith",
+          "lineNumber": 53
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "self.removed.append",
+          "lineNumber": 54
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "urlparse",
+          "lineNumber": 59
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "self.removed.append",
+          "lineNumber": 61
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "value.replace(\"&\", \"&amp;\").replace('\"', \"&quot;\").replace",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "value.replace(\"&\", \"&amp;\").replace",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "value.replace",
+          "lineNumber": 63
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "safe_attrs.append",
+          "lineNumber": 64
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "self.parts.append",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handle_starttag",
+          "callee": "''.join",
+          "lineNumber": 65
+        },
+        {
+          "caller": "handle_endtag",
+          "callee": "tag.lower",
+          "lineNumber": 68
+        },
+        {
+          "caller": "handle_endtag",
+          "callee": "self.parts.append",
+          "lineNumber": 74
+        },
+        {
+          "caller": "handle_startendtag",
+          "callee": "self.handle_starttag",
+          "lineNumber": 77
+        },
+        {
+          "caller": "handle_data",
+          "callee": "self.parts.append",
+          "lineNumber": 81
+        },
+        {
+          "caller": "handle_data",
+          "callee": "escape",
+          "lineNumber": 81
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "_SafeHTMLParser",
+          "lineNumber": 85
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "parser.feed",
+          "lineNumber": 86
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "parser.close",
+          "lineNumber": 87
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "SanitizationResult",
+          "lineNumber": 88
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "\"\".join",
+          "lineNumber": 88
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "tuple",
+          "lineNumber": 88
+        },
+        {
+          "caller": "sanitize_html",
+          "callee": "bool",
+          "lineNumber": 88
+        },
+        {
+          "caller": "sanitize_svg",
+          "callee": "value.lower",
+          "lineNumber": 92
+        },
+        {
+          "caller": "sanitize_svg",
+          "callee": "any",
+          "lineNumber": 93
+        },
+        {
+          "caller": "sanitize_svg",
+          "callee": "SanitizationResult",
+          "lineNumber": 98
+        },
+        {
+          "caller": "sanitize_svg",
+          "callee": "SanitizationResult",
+          "lineNumber": 100
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "value.lower",
+          "lineNumber": 104
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "(\"\\n\" + lowered).splitlines",
+          "lineNumber": 105
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "re.search",
+          "lineNumber": 107
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "any",
+          "lineNumber": 109
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "line.lstrip().startswith",
+          "lineNumber": 109
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "line.lstrip",
+          "lineNumber": 109
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "SanitizationResult",
+          "lineNumber": 111
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "SanitizationResult",
+          "lineNumber": 112
+        },
+        {
+          "caller": "sanitize_mermaid",
+          "callee": "value.strip",
+          "lineNumber": 112
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "json.loads",
+          "lineNumber": 117
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 117
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "copy.deepcopy",
+          "lineNumber": 117
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "SanitizationResult",
+          "lineNumber": 119
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 120
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 120
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "notebook.get",
+          "lineNumber": 120
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "SanitizationResult",
+          "lineNumber": 121
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 124
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "removed.append",
+          "lineNumber": 125
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "cell.get",
+          "lineNumber": 127
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 128
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "removed.append",
+          "lineNumber": 130
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 134
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "removed.append",
+          "lineNumber": 135
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "output.get",
+          "lineNumber": 138
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "isinstance",
+          "lineNumber": 139
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "data.items",
+          "lineNumber": 141
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "sanitize_html",
+          "lineNumber": 146
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "str",
+          "lineNumber": 146
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "removed.append",
+          "lineNumber": 148
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "removed.append",
+          "lineNumber": 150
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "clean_outputs.append",
+          "lineNumber": 155
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "SanitizationResult",
+          "lineNumber": 157
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "json.dumps",
+          "lineNumber": 157
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "tuple",
+          "lineNumber": 157
+        },
+        {
+          "caller": "sanitize_notebook",
+          "callee": "bool",
+          "lineNumber": 157
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 4,
+        "classCount": 2
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/storage/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 1,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "services/academy-core/alembic.ini",
+      "language": "config",
+      "fileCategory": "config",
+      "totalLines": 37,
+      "nonEmptyLines": 29,
+      "metrics": {}
+    },
+    {
+      "path": "services/academy-core/migrations/env.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 40,
+      "nonEmptyLines": 28,
+      "functions": [
+        {
+          "name": "run_migrations_offline",
+          "startLine": 18,
+          "endLine": 22,
+          "params": []
+        },
+        {
+          "name": "run_migrations_online",
+          "startLine": 25,
+          "endLine": 34,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "run_migrations_offline",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "run_migrations_online",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "run_migrations_offline",
+          "callee": "config.get_main_option",
+          "lineNumber": 19
+        },
+        {
+          "caller": "run_migrations_offline",
+          "callee": "context.configure",
+          "lineNumber": 20
+        },
+        {
+          "caller": "run_migrations_offline",
+          "callee": "context.begin_transaction",
+          "lineNumber": 21
+        },
+        {
+          "caller": "run_migrations_offline",
+          "callee": "context.run_migrations",
+          "lineNumber": 22
+        },
+        {
+          "caller": "run_migrations_online",
+          "callee": "engine_from_config",
+          "lineNumber": 26
+        },
+        {
+          "caller": "run_migrations_online",
+          "callee": "config.get_section",
+          "lineNumber": 27
+        },
+        {
+          "caller": "run_migrations_online",
+          "callee": "connectable.connect",
+          "lineNumber": 31
+        },
+        {
+          "caller": "run_migrations_online",
+          "callee": "context.configure",
+          "lineNumber": 32
+        },
+        {
+          "caller": "run_migrations_online",
+          "callee": "context.begin_transaction",
+          "lineNumber": 33
+        },
+        {
+          "caller": "run_migrations_online",
+          "callee": "context.run_migrations",
+          "lineNumber": 34
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "services/academy-core/migrations/versions/0001_profile_files_packages.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 51,
+      "functions": [
+        {
+          "name": "upgrade",
+          "startLine": 15,
+          "endLine": 52,
+          "params": []
+        },
+        {
+          "name": "downgrade",
+          "startLine": 55,
+          "endLine": 59,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "upgrade",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "downgrade",
+          "line": 55,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "upgrade",
+          "callee": "op.create_table",
+          "lineNumber": 16
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 18
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Integer",
+          "lineNumber": 18
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 19
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 19
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 20
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 20
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 21
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.DateTime",
+          "lineNumber": 21
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 22
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.DateTime",
+          "lineNumber": 22
+        },
+        {
+          "caller": "upgrade",
+          "callee": "op.create_table",
+          "lineNumber": 24
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 26
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 26
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 27
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Text",
+          "lineNumber": 27
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 28
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.DateTime",
+          "lineNumber": 28
+        },
+        {
+          "caller": "upgrade",
+          "callee": "op.create_table",
+          "lineNumber": 30
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 32
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 32
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 33
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 33
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 34
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 34
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 35
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 35
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 36
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Integer",
+          "lineNumber": 36
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 37
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 37
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 38
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 38
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 39
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Boolean",
+          "lineNumber": 39
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 40
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.DateTime",
+          "lineNumber": 40
+        },
+        {
+          "caller": "upgrade",
+          "callee": "op.create_table",
+          "lineNumber": 42
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 44
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 44
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 45
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 45
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 46
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 46
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 47
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 47
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 48
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 48
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 49
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.String",
+          "lineNumber": 49
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 50
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Text",
+          "lineNumber": 50
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.Column",
+          "lineNumber": 51
+        },
+        {
+          "caller": "upgrade",
+          "callee": "sa.DateTime",
+          "lineNumber": 51
+        },
+        {
+          "caller": "downgrade",
+          "callee": "op.drop_table",
+          "lineNumber": 56
+        },
+        {
+          "caller": "downgrade",
+          "callee": "op.drop_table",
+          "lineNumber": 57
+        },
+        {
+          "caller": "downgrade",
+          "callee": "op.drop_table",
+          "lineNumber": 58
+        },
+        {
+          "caller": "downgrade",
+          "callee": "op.drop_table",
+          "lineNumber": 59
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/conftest.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 17,
+      "functions": [
+        {
+          "name": "app",
+          "startLine": 13,
+          "endLine": 14,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "client",
+          "startLine": 18,
+          "endLine": 20,
+          "params": [
+            "app"
+          ]
+        },
+        {
+          "name": "tokens",
+          "startLine": 24,
+          "endLine": 26,
+          "params": [
+            "app"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "app",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "client",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "tokens",
+          "line": 23,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "app",
+          "callee": "create_app",
+          "lineNumber": 14
+        },
+        {
+          "caller": "app",
+          "callee": "Settings.from_env",
+          "lineNumber": 14
+        },
+        {
+          "caller": "client",
+          "callee": "TestClient",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/e2e/test_m0_gate.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 17,
+      "nonEmptyLines": 14,
+      "functions": [
+        {
+          "name": "test_m0_environment_records_docker_as_dependency_state",
+          "startLine": 7,
+          "endLine": 17,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_m0_environment_records_docker_as_dependency_state",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_m0_environment_records_docker_as_dependency_state",
+          "callee": "importlib.util.find_spec",
+          "lineNumber": 8
+        },
+        {
+          "caller": "test_m0_environment_records_docker_as_dependency_state",
+          "callee": "subprocess.run",
+          "lineNumber": 9
+        },
+        {
+          "caller": "test_m0_environment_records_docker_as_dependency_state",
+          "callee": "(result.stderr + result.stdout).lower",
+          "lineNumber": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/integration/test_api_m0.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 119,
+      "nonEmptyLines": 102,
+      "functions": [
+        {
+          "name": "auth",
+          "startLine": 7,
+          "endLine": 8,
+          "params": [
+            "token"
+          ]
+        },
+        {
+          "name": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "startLine": 11,
+          "endLine": 21,
+          "params": [
+            "client",
+            "tokens"
+          ]
+        },
+        {
+          "name": "test_authenticated_api_allows_cors_preflight_without_a_token",
+          "startLine": 24,
+          "endLine": 34,
+          "params": [
+            "client"
+          ]
+        },
+        {
+          "name": "test_openapi_exposes_separate_ui_and_core_security_schemes",
+          "startLine": 37,
+          "endLine": 42,
+          "params": [
+            "client"
+          ]
+        },
+        {
+          "name": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "startLine": 45,
+          "endLine": 55,
+          "params": [
+            "client",
+            "tokens"
+          ]
+        },
+        {
+          "name": "test_job_progress_cancel_and_sse",
+          "startLine": 58,
+          "endLine": 72,
+          "params": [
+            "client",
+            "tokens"
+          ]
+        },
+        {
+          "name": "test_credential_lease_is_targeted_and_single_use",
+          "startLine": 75,
+          "endLine": 89,
+          "params": [
+            "client",
+            "tokens"
+          ]
+        },
+        {
+          "name": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "startLine": 92,
+          "endLine": 119,
+          "params": [
+            "client",
+            "tokens"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "auth",
+          "line": 7,
+          "isDefault": false
+        },
+        {
+          "name": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "test_authenticated_api_allows_cors_preflight_without_a_token",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "test_openapi_exposes_separate_ui_and_core_security_schemes",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "test_job_progress_cancel_and_sse",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "test_credential_lease_is_targeted_and_single_use",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "line": 92,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "client.get",
+          "lineNumber": 13
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "client.get",
+          "lineNumber": 14
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "client.get",
+          "lineNumber": 15
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "auth",
+          "lineNumber": 15
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "client.get",
+          "lineNumber": 16
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "auth",
+          "lineNumber": 16
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "client.post",
+          "lineNumber": 17
+        },
+        {
+          "caller": "test_health_is_anonymous_and_business_api_requires_ui_token",
+          "callee": "auth",
+          "lineNumber": 19
+        },
+        {
+          "caller": "test_authenticated_api_allows_cors_preflight_without_a_token",
+          "callee": "client.options",
+          "lineNumber": 25
+        },
+        {
+          "caller": "test_openapi_exposes_separate_ui_and_core_security_schemes",
+          "callee": "client.app.openapi",
+          "lineNumber": 38
+        },
+        {
+          "caller": "test_openapi_exposes_separate_ui_and_core_security_schemes",
+          "callee": "set",
+          "lineNumber": 40
+        },
+        {
+          "caller": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "callee": "auth",
+          "lineNumber": 47
+        },
+        {
+          "caller": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "callee": "client.get",
+          "lineNumber": 48
+        },
+        {
+          "caller": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "callee": "registered.json",
+          "lineNumber": 50
+        },
+        {
+          "caller": "test_editor_intent_is_limited_to_the_fixed_registered_workspace",
+          "callee": "client.get",
+          "lineNumber": 55
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "auth",
+          "lineNumber": 60
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "client.post",
+          "lineNumber": 61
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "created.json",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "client.post",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "duplicate.json",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "client.stream",
+          "lineNumber": 66
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "\"\".join",
+          "lineNumber": 68
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "response.iter_text",
+          "lineNumber": 68
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "client.get(f\"/api/v1/jobs/{job_id}\", headers=headers).json",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_job_progress_cancel_and_sse",
+          "callee": "client.get",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "client.post",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "auth",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "created.json",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "client.post",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "auth",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "response.json",
+          "lineNumber": 85
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "client.post",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "auth",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "client.post",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_credential_lease_is_targeted_and_single_use",
+          "callee": "auth",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "callee": "auth",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "callee": "client.post",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "callee": "preview_response.json",
+          "lineNumber": 106
+        },
+        {
+          "caller": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "callee": "client.post",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "callee": "client.post",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_transfer_preview_approval_and_consume_are_hash_bound",
+          "callee": "client.post",
+          "lineNumber": 115
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 8,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/unit/test_database_gate.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 18,
+      "nonEmptyLines": 12,
+      "functions": [
+        {
+          "name": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "startLine": 8,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "test_runtime_sqlite_version_is_visible",
+          "startLine": 17,
+          "endLine": 18,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "test_runtime_sqlite_version_is_visible",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "callee": "sqlite_version_tuple",
+          "lineNumber": 9
+        },
+        {
+          "caller": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "callee": "wal_supported",
+          "lineNumber": 10
+        },
+        {
+          "caller": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "callee": "wal_supported",
+          "lineNumber": 11
+        },
+        {
+          "caller": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "callee": "wal_supported",
+          "lineNumber": 12
+        },
+        {
+          "caller": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "callee": "wal_supported",
+          "lineNumber": 13
+        },
+        {
+          "caller": "test_sqlite_version_gate_accepts_only_fixed_versions",
+          "callee": "wal_supported",
+          "lineNumber": 14
+        },
+        {
+          "caller": "test_runtime_sqlite_version_is_visible",
+          "callee": "len",
+          "lineNumber": 18
+        },
+        {
+          "caller": "test_runtime_sqlite_version_is_visible",
+          "callee": "sqlite3.sqlite_version.split",
+          "lineNumber": 18
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/unit/test_security.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 119,
+      "nonEmptyLines": 97,
+      "functions": [
+        {
+          "name": "test_html_sanitizer_removes_scripts_and_event_handlers",
+          "startLine": 15,
+          "endLine": 20,
+          "params": []
+        },
+        {
+          "name": "test_html_sanitizer_reescapes_entity_decoded_text",
+          "startLine": 23,
+          "endLine": 26,
+          "params": []
+        },
+        {
+          "name": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "startLine": 29,
+          "endLine": 34,
+          "params": []
+        },
+        {
+          "name": "test_svg_and_mermaid_reject_active_markup",
+          "startLine": 37,
+          "endLine": 41,
+          "params": []
+        },
+        {
+          "name": "test_windows_path_rules_reject_unsafe_paths",
+          "startLine": 45,
+          "endLine": 47,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "test_course_lifecycle_cannot_skip_trust",
+          "startLine": 50,
+          "endLine": 57,
+          "params": []
+        },
+        {
+          "name": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "startLine": 60,
+          "endLine": 72,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_docker_command_is_argument_list_and_requires_digest",
+          "startLine": 75,
+          "endLine": 95,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_transfer_preview_is_single_use_and_hash_bound",
+          "startLine": 98,
+          "endLine": 119,
+          "params": [
+            "tmp_path"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_html_sanitizer_removes_scripts_and_event_handlers",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "test_html_sanitizer_reescapes_entity_decoded_text",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "test_svg_and_mermaid_reject_active_markup",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "test_windows_path_rules_reject_unsafe_paths",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "test_course_lifecycle_cannot_skip_trust",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "test_docker_command_is_argument_list_and_requires_digest",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "test_transfer_preview_is_single_use_and_hash_bound",
+          "line": 98,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_html_sanitizer_removes_scripts_and_event_handlers",
+          "callee": "sanitize_html",
+          "lineNumber": 16
+        },
+        {
+          "caller": "test_html_sanitizer_removes_scripts_and_event_handlers",
+          "callee": "result.value.lower",
+          "lineNumber": 17
+        },
+        {
+          "caller": "test_html_sanitizer_removes_scripts_and_event_handlers",
+          "callee": "result.value.lower",
+          "lineNumber": 18
+        },
+        {
+          "caller": "test_html_sanitizer_reescapes_entity_decoded_text",
+          "callee": "sanitize_html",
+          "lineNumber": 24
+        },
+        {
+          "caller": "test_html_sanitizer_reescapes_entity_decoded_text",
+          "callee": "result.value.lower",
+          "lineNumber": 26
+        },
+        {
+          "caller": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "callee": "sanitize_notebook",
+          "lineNumber": 30
+        },
+        {
+          "caller": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "callee": "json.dumps",
+          "lineNumber": 30
+        },
+        {
+          "caller": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "callee": "json.loads",
+          "lineNumber": 31
+        },
+        {
+          "caller": "test_notebook_sanitizer_drops_html_and_javascript_outputs",
+          "callee": "value[\"cells\"][0][\"outputs\"][0].get",
+          "lineNumber": 32
+        },
+        {
+          "caller": "test_svg_and_mermaid_reject_active_markup",
+          "callee": "sanitize_svg",
+          "lineNumber": 38
+        },
+        {
+          "caller": "test_svg_and_mermaid_reject_active_markup",
+          "callee": "sanitize_mermaid",
+          "lineNumber": 39
+        },
+        {
+          "caller": "test_svg_and_mermaid_reject_active_markup",
+          "callee": "sanitize_mermaid(\"graph LR\\nA --> B\").value.startswith",
+          "lineNumber": 40
+        },
+        {
+          "caller": "test_svg_and_mermaid_reject_active_markup",
+          "callee": "sanitize_mermaid",
+          "lineNumber": 40
+        },
+        {
+          "caller": "test_svg_and_mermaid_reject_active_markup",
+          "callee": "sanitize_mermaid",
+          "lineNumber": 41
+        },
+        {
+          "caller": "test_windows_path_rules_reject_unsafe_paths",
+          "callee": "pytest.raises",
+          "lineNumber": 46
+        },
+        {
+          "caller": "test_windows_path_rules_reject_unsafe_paths",
+          "callee": "validate_relative_path",
+          "lineNumber": 47
+        },
+        {
+          "caller": "test_course_lifecycle_cannot_skip_trust",
+          "callee": "CoursePackageGate",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_course_lifecycle_cannot_skip_trust",
+          "callee": "gate.import_package",
+          "lineNumber": 52
+        },
+        {
+          "caller": "test_course_lifecycle_cannot_skip_trust",
+          "callee": "pytest.raises",
+          "lineNumber": 54
+        },
+        {
+          "caller": "test_course_lifecycle_cannot_skip_trust",
+          "callee": "gate.transition",
+          "lineNumber": 55
+        },
+        {
+          "caller": "test_course_lifecycle_cannot_skip_trust",
+          "callee": "gate.transition",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_course_lifecycle_cannot_skip_trust",
+          "callee": "gate.transition",
+          "lineNumber": 57
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "zipfile.ZipFile",
+          "lineNumber": 62
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "archive.writestr",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "pytest.raises",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "inspect_zip",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "str",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "zipfile.ZipFile",
+          "lineNumber": 68
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "archive.writestr",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "archive.writestr",
+          "lineNumber": 70
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "pytest.raises",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "inspect_zip",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_zip_path_traversal_and_casefold_collision_are_rejected",
+          "callee": "str",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "workspace.mkdir",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "build_run_command",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "pytest.raises",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "build_run_command",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "pytest.raises",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "build_run_command",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_docker_command_is_argument_list_and_requires_digest",
+          "callee": "DockerPolicy",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_transfer_preview_is_single_use_and_hash_bound",
+          "callee": "TransferPreviewManager",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_transfer_preview_is_single_use_and_hash_bound",
+          "callee": "manager.create",
+          "lineNumber": 100
+        },
+        {
+          "caller": "test_transfer_preview_is_single_use_and_hash_bound",
+          "callee": "manager.approve",
+          "lineNumber": 106
+        },
+        {
+          "caller": "test_transfer_preview_is_single_use_and_hash_bound",
+          "callee": "manager.consume",
+          "lineNumber": 107
+        },
+        {
+          "caller": "test_transfer_preview_is_single_use_and_hash_bound",
+          "callee": "pytest.raises",
+          "lineNumber": 113
+        },
+        {
+          "caller": "test_transfer_preview_is_single_use_and_hash_bound",
+          "callee": "manager.consume",
+          "lineNumber": 114
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 9,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    }
+  ]
+}

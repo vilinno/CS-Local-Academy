@@ -32,7 +32,7 @@ def test_locked_cs106a_sample_imports_as_validated_without_execution_authority(
     tmp_path,
 ):
     archive = tmp_path / "cs106a-u0-sample.academy-course"
-    pack(SAMPLE, archive)
+    pack(SAMPLE, archive, learning_gate=True)
     handle_id = register_archive(client, tokens[1], archive)
 
     imported = client.post(
@@ -44,7 +44,7 @@ def test_locked_cs106a_sample_imports_as_validated_without_execution_authority(
     assert imported.status_code == 200
     package_record = imported.json()["package_record"]
     assert package_record["package_key"] == "local.cs106a.u0-sample"
-    assert package_record["package_version"] == "0.1.0"
+    assert package_record["package_version"] == "0.2.0"
     assert package_record["lifecycle_status"] == "Validated"
     assert package_record["warnings"] == []
 
@@ -61,7 +61,7 @@ def test_locked_cs106a_sample_imports_as_validated_without_execution_authority(
 
 def test_course_package_import_handle_is_single_use(client, tokens, tmp_path):
     archive = tmp_path / "cs106a-u0-sample.academy-course"
-    pack(SAMPLE, archive)
+    pack(SAMPLE, archive, learning_gate=True)
     handle_id = register_archive(client, tokens[1], archive)
     payload = {"file_handle_id": handle_id}
 
@@ -87,7 +87,7 @@ def test_course_package_requires_separate_trust_execution_and_pins_enrollment(
     tmp_path,
 ):
     archive = tmp_path / "cs106a-u0-sample.academy-course"
-    pack(SAMPLE, archive)
+    pack(SAMPLE, archive, learning_gate=True)
     handle_id = register_archive(client, tokens[1], archive)
     headers = auth(tokens[0])
     record = client.post(
@@ -167,3 +167,131 @@ def test_course_package_requires_separate_trust_execution_and_pins_enrollment(
 
     today = client.get("/api/v1/today/brief", headers=headers).json()
     assert today["next_task"]["course_id"] == record["id"]
+    assert today["next_task"]["kind"] == "lesson"
+    assert today["next_task"]["target_definition_id"]
+
+    started = client.post(
+        "/api/v1/study-sessions",
+        headers=headers,
+        json={"task_id": today["next_task"]["id"]},
+    )
+    assert started.status_code == 200, started.text
+    session = started.json()["session"]
+    assert session["current_stage"] == "retrieval"
+    assert session["delivery"]["current"]["resources"][0]["resource_key"] == (
+        "u00-prior-experience-prompt"
+    )
+    assert "开始前的独立判断" in session["delivery"]["current"]["resources"][0]["content_text"]
+    assert "correct_option_id" not in started.text
+
+    too_short = client.post(
+        f"/api/v1/study-sessions/{session['id']}/stages/retrieval/complete",
+        headers=headers,
+        json={"response": {"text": "不知道"}},
+    )
+    assert too_short.status_code == 409
+    instruction = client.post(
+        f"/api/v1/study-sessions/{session['id']}/stages/retrieval/complete",
+        headers=headers,
+        json={
+            "response": {
+                "text": "环境可学习至少要能运行解释器，并能用可重复测试检查版本和输出。"
+            }
+        },
+    )
+    assert instruction.status_code == 200, instruction.text
+    assert instruction.json()["current_stage"] == "instruction"
+    practice = client.post(
+        f"/api/v1/study-sessions/{session['id']}/stages/instruction/complete",
+        headers=headers,
+        json={
+            "response": {
+                "text": "看过内容只证明接触；在新输入上独立完成并说明依据才是应用证据。"
+            }
+        },
+    )
+    assert practice.status_code == 200, practice.text
+    practice_session = practice.json()
+    assert practice_session["current_stage"] == "practice"
+    assert "correct_option_id" not in practice.text
+    assert "correct_option_ids" not in practice.text
+    assert "correct_feedback" not in practice.text
+    assert "incorrect_feedback" not in practice.text
+    items = {
+        item["item_key"]: item
+        for item in practice_session["delivery"]["current"]["assessment_group"]["items"]
+    }
+
+    wrong = client.post(
+        f"/api/v1/assessment-items/{items['u00-evidence-classification']['id']}/attempts",
+        headers=headers,
+        json={"session_id": session["id"], "answer": "opened"},
+    )
+    assert wrong.status_code == 200
+    assert wrong.json()["outcome"] == "incorrect"
+    correct = client.post(
+        f"/api/v1/assessment-items/{items['u00-evidence-classification']['id']}/attempts",
+        headers=headers,
+        json={"session_id": session["id"], "answer": "transferred"},
+    )
+    assert correct.json()["outcome"] == "correct"
+    open_answer = client.post(
+        f"/api/v1/assessment-items/{items['u00-evidence-example']['id']}/attempts",
+        headers=headers,
+        json={
+            "session_id": session["id"],
+            "answer": "只是看完一页是接触；不看旧答案在新输入上完成并解释依据才是应用证据。",
+        },
+    )
+    assert open_answer.json()["outcome"] == "submitted"
+    observation = client.post(
+        f"/api/v1/assessment-items/{items['u00-run-observation']['id']}/attempts",
+        headers=headers,
+        json={"session_id": session["id"], "answer": ["major", "minor"]},
+    )
+    assert observation.json()["outcome"] == "correct"
+
+    reflection = client.post(
+        f"/api/v1/study-sessions/{session['id']}/stages/practice/complete",
+        headers=headers,
+        json={"response": {}},
+    )
+    assert reflection.status_code == 200, reflection.text
+    assert reflection.json()["current_stage"] == "reflection"
+    completed = client.post(
+        f"/api/v1/study-sessions/{session['id']}/complete",
+        headers=headers,
+        json={
+            "reflection": (
+                "我原先把能运行一次当成环境就绪，现在会分别记录解释器版本、"
+                "公开测试结果和失败现象，并先区分环境事实与代码事实。"
+            )
+        },
+    )
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["status"] == "completed"
+
+    next_today = client.get("/api/v1/today/brief", headers=headers).json()
+    assert next_today["next_task"]["kind"] == "lab"
+    lab_id = next_today["next_task"]["target_definition_id"]
+    definitions = client.get("/api/v1/lab-definitions", headers=headers).json()["items"]
+    package_lab = next(item for item in definitions if item["id"] == lab_id)
+    assert package_lab["learning_task_id"] == next_today["next_task"]["id"]
+    assert "definition_json" not in package_lab
+
+    workspace = client.post(
+        f"/api/v1/lab-definitions/{lab_id}/workspaces",
+        headers=headers,
+    )
+    assert workspace.status_code == 200, workspace.text
+    workspace_value = workspace.json()
+    assert workspace_value["editable_files"] == ["diagnose.py"]
+    workspace_path = client.app.state.runtime.labs.resolve_workspace_path(workspace_value["id"])
+    assert (workspace_path / "diagnose.py").is_file()
+    assert not (workspace_path / "tests").exists()
+    snapshot = client.post(
+        f"/api/v1/lab-workspaces/{workspace_value['id']}/snapshots",
+        headers=headers,
+    )
+    assert snapshot.status_code == 200, snapshot.text
+    assert snapshot.json()["file_count"] == 1

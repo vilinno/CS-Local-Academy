@@ -1,0 +1,113 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "type": "document",
+      "name": "ADR-0001-tauri-python-sidecar.md",
+      "filePath": "docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "summary": "决定桌面层采用 Tauri 2，并以 Python Sidecar 承载教学核心，同时规定生命周期、风险验证和回滚条件。",
+      "tags": ["documentation", "architecture-decision", "desktop-sidecar"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0002-loopback-http-business-api.md",
+      "type": "document",
+      "name": "ADR-0002-loopback-http-business-api.md",
+      "filePath": "docs/adr/ADR-0002-loopback-http-business-api.md",
+      "summary": "决定普通业务通信采用受认证的 loopback HTTP，并明确令牌、安全边界、验证方式与回滚条件。",
+      "tags": ["documentation", "architecture-decision", "loopback-http"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "type": "document",
+      "name": "ADR-0003-privileged-tauri-command-surface.md",
+      "filePath": "docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "summary": "将凭据、文件选择、通知和外部工具启动等高权限能力限制在窄化的 Tauri Command Surface 中。",
+      "tags": ["documentation", "architecture-decision", "privilege-boundary"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "type": "document",
+      "name": "ADR-0004-paused-primary-does-not-release-slot.md",
+      "filePath": "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "summary": "确立主线课程暂停时仍占用唯一主线名额，只有正式退课完成后才能释放名额。",
+      "tags": ["documentation", "product-decision", "enrollment-policy"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "type": "document",
+      "name": "ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "filePath": "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "summary": "区分 V1 工程发布验收与真实学习效果验证，防止以技术完成替代产品有效性证据。",
+      "tags": ["documentation", "product-decision", "acceptance-gate"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "type": "document",
+      "name": "ADR-0006-untrusted-course-package-lifecycle.md",
+      "filePath": "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "summary": "规定不可信课程包必须经过导入、验证、显式信任与执行授权等门控后才能激活使用。",
+      "tags": ["documentation", "security-decision", "course-package-trust"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "type": "document",
+      "name": "ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "filePath": "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "summary": "要求每次云端发送批准绑定不可变内容快照，并以一次性消费阻止源内容变化后的授权重放。",
+      "tags": ["documentation", "privacy-decision", "immutable-snapshot"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "type": "document",
+      "name": "ADR-0008-active-enrollment-pins-course-content.md",
+      "filePath": "docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "summary": "要求活动课程固定课程包版本、内容哈希与相关执行摘要，使学习和评分证据保持可追溯。",
+      "tags": ["documentation", "data-integrity", "content-pinning"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "type": "document",
+      "name": "ADR-0009-rich-content-is-untrusted.md",
+      "filePath": "docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "summary": "将课程和模型产生的 Markdown、HTML、SVG 与 Notebook 输出视为不可信内容并要求清洗与能力隔离。",
+      "tags": ["documentation", "security-decision", "content-sanitization"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0010-fetch-stream-sse.md",
+      "type": "document",
+      "name": "ADR-0010-fetch-stream-sse.md",
+      "filePath": "docs/adr/ADR-0010-fetch-stream-sse.md",
+      "summary": "决定长任务事件使用可携带认证头的 fetch 流读取 SSE，并规定断线、取消和事件序号语义。",
+      "tags": ["documentation", "architecture-decision", "streaming-events"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "type": "document",
+      "name": "ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "filePath": "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "summary": "决定本地持久化采用 SQLite、SQLAlchemy 2.x 与 Alembic，并约束版本门、迁移和恢复验证。",
+      "tags": ["documentation", "architecture-decision", "database-migration"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {"source":"document:docs/adr/ADR-0001-tauri-python-sidecar.md","target":"document:docs/adr/ADR-0002-loopback-http-business-api.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0001-tauri-python-sidecar.md","target":"document:docs/adr/ADR-0003-privileged-tauri-command-surface.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0002-loopback-http-business-api.md","target":"document:docs/adr/ADR-0010-fetch-stream-sse.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0004-paused-primary-does-not-release-slot.md","target":"document:docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md","target":"document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0006-untrusted-course-package-lifecycle.md","target":"document:docs/adr/ADR-0009-rich-content-is-untrusted.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md","target":"document:docs/adr/ADR-0009-rich-content-is-untrusted.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md","target":"document:docs/adr/ADR-0008-active-enrollment-pins-course-content.md","type":"related","direction":"forward","weight":0.5}
+  ]
+}

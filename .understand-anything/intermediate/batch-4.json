@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    {"id":"document:AGENTS.md","type":"document","name":"AGENTS.md","filePath":"AGENTS.md","summary":"仓库级智能体长期约束，规定文档优先级、M0 范围门、架构与安全边界、修改质量规则及完成交接标准。","tags":["项目治理","安全约束","范围门","智能体规范"],"complexity":"moderate"},
+    {"id":"document:HANDOVER.md","type":"document","name":"HANDOVER.md","filePath":"HANDOVER.md","summary":"项目当前事实快照，记录 M0 已实现和已验证内容、尚未验证项、Docker 阻塞、冻结决策及下一步最小任务。","tags":["项目交接","m0","验证状态","风险记录"],"complexity":"complex"},
+    {"id":"document:README.md","type":"document","name":"README.md","filePath":"README.md","summary":"仓库开发入口，简述单用户本地学习系统定位、M0 当前实现范围以及 Python、合约和前端检查命令。","tags":["documentation","入口点","m0","开发指南"],"complexity":"simple"},
+    {"id":"config:package.json","type":"config","name":"package.json","filePath":"package.json","summary":"定义 Node workspace、项目元数据，以及合约生成、Python 测试、桌面类型检查和构建脚本。","tags":["configuration","npm-workspace","build-system","脚本"],"complexity":"simple"},
+    {"id":"config:pyproject.toml","type":"config","name":"pyproject.toml","filePath":"pyproject.toml","summary":"定义 Python 3.12 项目、FastAPI/SQLAlchemy/Alembic 等 M0 依赖、setuptools 包发现规则和 pytest 配置。","tags":["configuration","python","依赖管理","pytest"],"complexity":"simple"},
+    {"id":"document:requirements.txt","type":"document","name":"requirements.txt","filePath":"requirements.txt","summary":"开发与测试环境的最小安装入口，通过可编辑安装复用 pyproject 依赖并额外固定 pytest 版本范围。","tags":["依赖清单","python","测试环境"],"complexity":"simple"}
+  ],
+  "edges": [
+    {"source":"document:README.md","target":"document:AGENTS.md","type":"documents","direction":"forward","weight":0.5},
+    {"source":"document:README.md","target":"document:HANDOVER.md","type":"documents","direction":"forward","weight":0.5},
+    {"source":"document:HANDOVER.md","target":"document:AGENTS.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:requirements.txt","target":"config:pyproject.toml","type":"depends_on","direction":"forward","weight":0.6},
+    {"source":"config:package.json","target":"config:pyproject.toml","type":"related","direction":"forward","weight":0.5}
+  ]
+}

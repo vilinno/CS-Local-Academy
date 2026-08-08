@@ -6,7 +6,9 @@ import {
   approveTransferPreview,
   completeReview,
   completeSession,
+  completeSessionStage,
   createBackup,
+  createLearningNote,
   createRecoveryCase,
   createLabWorkspace,
   createNote,
@@ -19,12 +21,14 @@ import {
   getCourses,
   getAutostart,
   getBackups,
-  getHealth,
   getDataInventory,
+  getDocumentLocators,
+  getHealth,
   getJob,
   getLabDefinitions,
   getLabWorkspace,
   getLearningReportMarkdown,
+  getLearningNotes,
   getNotebookOutput,
   getNotes,
   getProfile,
@@ -35,8 +39,10 @@ import {
   getTestRun,
   getTestRunCases,
   getToday,
+  getUserDocuments,
   getWorkspaceSnapshots,
   importCoursePackage,
+  importUserDocument,
   generateLearningReport,
   openWorkspaceEditor,
   pickCoursePackage,
@@ -50,18 +56,22 @@ import {
   startLabRun,
   startSession,
   storeProviderSecret,
+  submitAssessmentAttempt,
   trustCoursePackage,
   updateEnrollment,
+  updateLearningNote,
   updateProfile,
   validateBackup,
   type Backup,
   type Course,
   type CoursePackageRecord,
   type DataInventory,
+  type DocumentLocator,
   type Health,
   type Job,
   type LabDefinition,
   type LabWorkspace,
+  type LearningNote,
   type LearningReport,
   type LearningSession,
   type NotebookOutput,
@@ -79,6 +89,7 @@ import {
   type TodayPlan,
   type TransferPreview,
   type TutorRequest,
+  type UserDocument,
   type WorkspaceSnapshot,
 } from "./api";
 import "./styles.css";
@@ -109,6 +120,18 @@ const RECOVERY_ACTION_LABELS: Record<RecoveryAction, string> = {
   fix_environment: "先修复环境",
 };
 
+const STAGE_LABELS: Record<string, string> = {
+  resume: "恢复",
+  retrieval: "旧知识提取",
+  instruction: "定向教学",
+  teaching: "学习",
+  practice: "即时练习",
+  lab: "实验",
+  assessment: "评价",
+  reflection: "复盘",
+  review: "复测",
+};
+
 const TABS = [
   ["today", "今日学习"],
   ["courses", "课程"],
@@ -136,6 +159,13 @@ function EmptyState({ title, body }: { title: string; body: string }) {
   );
 }
 
+function assessmentSatisfied(item: { type: string; latest_outcome: string | null }) {
+  if (item.type === "short_text" || item.type === "structured_text") {
+    return item.latest_outcome === "submitted" || item.latest_outcome === "correct";
+  }
+  return item.latest_outcome === "correct";
+}
+
 export default function App() {
   const [tab, setTab] = useState<Tab>("today");
   const [health, setHealth] = useState<Health | null>(null);
@@ -149,6 +179,19 @@ export default function App() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [packageRecords, setPackageRecords] = useState<CoursePackageRecord[]>([]);
   const [notes, setNotes] = useState<QuickNote[]>([]);
+  const [documents, setDocuments] = useState<UserDocument[]>([]);
+  const [documentSearch, setDocumentSearch] = useState("");
+  const [documentQuery, setDocumentQuery] = useState("");
+  const [materialCourseId, setMaterialCourseId] = useState("");
+  const [selectedDocumentId, setSelectedDocumentId] = useState("");
+  const [documentLocators, setDocumentLocators] = useState<DocumentLocator[]>([]);
+  const [learningNotes, setLearningNotes] = useState<LearningNote[]>([]);
+  const [editingLearningNoteId, setEditingLearningNoteId] = useState<string | null>(null);
+  const [learningNoteDraft, setLearningNoteDraft] = useState({
+    title: "",
+    body_markdown: "",
+    course_id: "",
+  });
   const [reviews, setReviews] = useState<ReviewTask[]>([]);
   const [backups, setBackups] = useState<Backup[]>([]);
   const [dataInventory, setDataInventory] = useState<DataInventory | null>(null);
@@ -173,6 +216,7 @@ export default function App() {
   const [tutorRequest, setTutorRequest] = useState<TutorRequest | null>(null);
   const [session, setSession] = useState<LearningSession | null>(null);
   const [sessionDraft, setSessionDraft] = useState("");
+  const [assessmentAnswers, setAssessmentAnswers] = useState<Record<string, string | string[]>>({});
   const [quickNote, setQuickNote] = useState("");
   const [reviewAnswer, setReviewAnswer] = useState("");
   const [timezone, setTimezone] = useState("Asia/Shanghai");
@@ -184,12 +228,14 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   const refreshProduct = useCallback(async () => {
-    const [nextProfile, nextToday, nextRecovery, courseResult, noteResult, reviewResult, labResult, backupResult, inventory, autostartEnabled] = await Promise.all([
+    const [nextProfile, nextToday, nextRecovery, courseResult, noteResult, documentResult, learningNoteResult, reviewResult, labResult, backupResult, inventory, autostartEnabled] = await Promise.all([
       getProfile(),
       getToday(),
       getRecoveryStatus(),
       getCourses(),
       getNotes(),
+      getUserDocuments(documentQuery),
+      getLearningNotes(),
       getReviews(),
       getLabDefinitions(),
       getBackups(),
@@ -203,13 +249,20 @@ export default function App() {
     setCourses(courseResult.items);
     setPackageRecords(courseResult.package_records);
     setNotes(noteResult.items);
+    setDocuments(documentResult.items);
+    setSelectedDocumentId((current) => (
+      documentResult.items.some((item) => item.id === current)
+        ? current
+        : documentResult.items[0]?.id ?? ""
+    ));
+    setLearningNotes(learningNoteResult.items);
     setReviews(reviewResult.items);
     setLabDefinitions(labResult.items);
     setSelectedLabDefinitionId((current) => current || labResult.items[0]?.id || "");
     setBackups(backupResult.items);
     setDataInventory(inventory);
     setAutostartState(autostartEnabled);
-  }, []);
+  }, [documentQuery]);
 
   const refresh = useCallback(async () => {
     try {
@@ -246,6 +299,26 @@ export default function App() {
   }, [job]);
 
   useEffect(() => {
+    if (!selectedDocumentId) {
+      setDocumentLocators([]);
+      return;
+    }
+    let active = true;
+    void getDocumentLocators(selectedDocumentId, documentQuery)
+      .then((result) => {
+        if (active) setDocumentLocators(result.items);
+      })
+      .catch((error) => {
+        if (active) {
+          setMessage(error instanceof Error ? error.message : "教材定位片段加载失败");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [documentQuery, selectedDocumentId]);
+
+  useEffect(() => {
     const definition = labDefinitions.find((item) => item.id === selectedLabDefinitionId);
     const workspaceId = definition?.workspace_id;
     if (!workspaceId) {
@@ -279,6 +352,7 @@ export default function App() {
               setNotebookOutput(await getNotebookOutput(nextRun.id));
             }
             setMessage(nextRun.summary.message ?? "实验运行已完成");
+            await refreshProduct();
           }
         }
       } catch {
@@ -286,7 +360,7 @@ export default function App() {
       }
     }, 300);
     return () => window.clearInterval(timer);
-  }, [labWorkspace?.runner_type, testRun?.id, testRun?.status]);
+  }, [labWorkspace?.runner_type, refreshProduct, testRun?.id, testRun?.status]);
 
   async function runAction(action: () => Promise<void>) {
     setBusy(true);
@@ -307,8 +381,11 @@ export default function App() {
       return;
     }
     if (!active && task?.kind === "lab") {
+      if (task.target_definition_id) {
+        setSelectedLabDefinitionId(task.target_definition_id);
+      }
       setTab("labs");
-      setMessage("进入实验后，先打开工作区，再为本次提交创建不可变快照");
+      setMessage("进入课程实验后，先阅读要求并创建工作区，再为本次提交创建不可变快照");
       return;
     }
     await runAction(async () => {
@@ -317,6 +394,7 @@ export default function App() {
         : (await startSession(task!.id)).session;
       setSession(nextSession);
       setSessionDraft(String(nextSession.resume.draft ?? nextSession.resume.reflection ?? ""));
+      setAssessmentAnswers({});
       setTab("session");
       setMessage(active ? "已恢复到上次学习阶段" : "学习会话已开始");
       await refreshProduct();
@@ -343,6 +421,46 @@ export default function App() {
     });
   }
 
+  async function advanceSessionStage() {
+    if (!session?.delivery) return;
+    await runAction(async () => {
+      const current = session.delivery!.current;
+      const updated = await completeSessionStage(
+        session.id,
+        session.current_stage,
+        current.assessment_group ? {} : { text: sessionDraft },
+      );
+      setSession(updated);
+      setSessionDraft(String(updated.resume.draft ?? ""));
+      setAssessmentAnswers({});
+      setMessage("阶段证据已记录，已进入下一阶段");
+      await refreshProduct();
+    });
+  }
+
+  async function submitSessionAssessment(
+    itemId: string,
+    itemType: string,
+  ) {
+    if (!session) return;
+    const answer = assessmentAnswers[itemId];
+    if (
+      answer === undefined
+      || (typeof answer === "string" && !answer.trim())
+      || (Array.isArray(answer) && answer.length === 0)
+    ) return;
+    await runAction(async () => {
+      const attempt = await submitAssessmentAttempt(
+        session.id,
+        itemId,
+        itemType === "true_false" ? answer === "true" : answer,
+      );
+      const updated = await getSession(session.id);
+      setSession(updated);
+      setMessage(attempt.feedback.message);
+    });
+  }
+
   async function submitQuickNote() {
     if (!quickNote.trim()) return;
     await runAction(async () => {
@@ -350,6 +468,89 @@ export default function App() {
       setQuickNote("");
       setNotes((await getNotes()).items);
       setMessage("问题已记录到本机");
+    });
+  }
+
+  async function importMaterial() {
+    await runAction(async () => {
+      const handle = await pickUserDocument();
+      setSelectedHandle(handle);
+      const result = await importUserDocument(
+        handle.file_handle_id,
+        materialCourseId || null,
+      );
+      const [documentResult, inventory] = await Promise.all([
+        getUserDocuments(documentQuery),
+        getDataInventory(),
+      ]);
+      setDocuments(documentResult.items);
+      setSelectedDocumentId(result.document.id);
+      setDocumentLocators(
+        (await getDocumentLocators(result.document.id, documentQuery)).items,
+      );
+      setDataInventory(inventory);
+      setMessage(
+        result.document.status === "ready"
+          ? `教材“${result.document.title}”已复制到本机、建立哈希并完成定位索引`
+          : `教材“${result.document.title}”已安全保存；当前 PDF 没有可提取文本`,
+      );
+    });
+  }
+
+  function searchMaterials() {
+    setDocumentQuery(documentSearch.trim());
+    setMessage(
+      documentSearch.trim()
+        ? "正在本机教材标题和定位片段中检索"
+        : "已显示全部本地教材",
+    );
+  }
+
+  function editLearningNote(note: LearningNote | null) {
+    setEditingLearningNoteId(note?.id ?? null);
+    setLearningNoteDraft({
+      title: note?.title ?? "",
+      body_markdown: note?.body_markdown ?? "",
+      course_id: note?.course_id ?? "",
+    });
+  }
+
+  async function loadMoreDocumentLocators() {
+    if (!selectedDocumentId || documentQuery) return;
+    await runAction(async () => {
+      const result = await getDocumentLocators(
+        selectedDocumentId,
+        "",
+        documentLocators.length,
+      );
+      setDocumentLocators((current) => [...current, ...result.items]);
+      setMessage(`已加载 ${documentLocators.length + result.items.length} 个教材定位片段`);
+    });
+  }
+
+  async function saveLearningNote() {
+    if (!learningNoteDraft.title.trim() || !learningNoteDraft.body_markdown.trim()) return;
+    await runAction(async () => {
+      const payload = {
+        title: learningNoteDraft.title.trim(),
+        body_markdown: learningNoteDraft.body_markdown.trim(),
+        course_id: learningNoteDraft.course_id || null,
+      };
+      if (editingLearningNoteId) {
+        const current = learningNotes.find((note) => note.id === editingLearningNoteId);
+        if (!current) throw new Error("学习笔记已变化，请刷新后重试");
+        await updateLearningNote(current.id, current.version, payload);
+      } else {
+        await createLearningNote(payload);
+      }
+      const [noteResult, inventory] = await Promise.all([
+        getLearningNotes(),
+        getDataInventory(),
+      ]);
+      setLearningNotes(noteResult.items);
+      editLearningNote(null);
+      setDataInventory(inventory);
+      setMessage(editingLearningNoteId ? "学习笔记已更新并保存在本机" : "学习笔记已保存在本机");
     });
   }
 
@@ -642,6 +843,9 @@ export default function App() {
 
   const pendingReviews = reviews.filter((review) => review.status === "pending");
   const coreState = health?.status ?? "unknown";
+  const selectedDocument = documents.find(
+    (document) => document.id === selectedDocumentId,
+  ) ?? null;
   const selectedLabDefinition = labDefinitions.find(
     (definition) => definition.id === selectedLabDefinitionId,
   ) ?? null;
@@ -790,27 +994,197 @@ export default function App() {
               <p className="eyebrow">{session.task_kind}</p>
               <h2>{session.task_title}</h2>
               <p>{session.task_reason}</p>
-              <div className="stage-row" aria-label="学习阶段">
-                {(["teaching", "practice", "reflection"] as const).map((stage) => (
-                  <button
-                    className={session.current_stage === stage ? "active" : ""}
-                    key={stage}
-                    onClick={() => void changeStage(stage)}
-                  >
-                    {stage === "teaching" ? "学习" : stage === "practice" ? "练习" : "复盘"}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                className="session-editor"
-                value={sessionDraft}
-                onChange={(event) => setSessionDraft(event.target.value)}
-                placeholder="写下你的目标、尝试、反例和复盘。系统不会替你作答。"
-              />
-              <div className="action-row">
-                <button className="button secondary" disabled={busy} onClick={() => void changeStage(session.current_stage)}>保存现场</button>
-                <button className="button primary" disabled={busy || sessionDraft.trim().length < 3} onClick={() => void finishSession()}>完成并安排复测</button>
-              </div>
+              {session.delivery ? (
+                <>
+                  <div className="stage-row" aria-label="课程包学习阶段">
+                    {session.delivery.stages.map((stage) => (
+                      <span
+                        className={`stage-chip stage-${stage.status}`}
+                        key={stage.key}
+                      >
+                        {STAGE_LABELS[stage.key] ?? stage.key}
+                        <small>{stage.estimated_minutes} 分钟</small>
+                      </span>
+                    ))}
+                  </div>
+
+                  <section className="lesson-stage">
+                    <div className="lesson-stage-heading">
+                      <div>
+                        <p className="eyebrow">CURRENT STAGE</p>
+                        <h3>{STAGE_LABELS[session.delivery.current.key] ?? session.delivery.current.key}</h3>
+                      </div>
+                      <span className="state-pill">
+                        {session.delivery.current.estimated_minutes} 分钟
+                      </span>
+                    </div>
+                    {session.delivery.current.resources.map((resource) => (
+                      <article className="course-resource" key={resource.id}>
+                        <h4>{resource.title}</h4>
+                        {resource.content_text ? (
+                          <pre className="markdown-source">{resource.content_text}</pre>
+                        ) : null}
+                        {resource.external_url ? (
+                          <p className="external-reference">
+                            外部参考仅登记链接，不包含在课程包中：
+                            <code>{resource.external_url}</code>
+                          </p>
+                        ) : null}
+                      </article>
+                    ))}
+
+                    {session.delivery.current.assessment_group ? (
+                      <section className="assessment-group">
+                        <h4>{session.delivery.current.assessment_group.title}</h4>
+                        <p>判断题必须正确；开放题只检查是否留下足够的独立解释，不把长度冒充正确性。</p>
+                        {session.delivery.current.assessment_group.items.map((item) => (
+                          <article className="assessment-item" key={item.id}>
+                            <div className="assessment-heading">
+                              <strong>{item.prompt}</strong>
+                              {item.latest_outcome ? (
+                                <span className={`case-status case-${item.latest_outcome === "correct" || item.latest_outcome === "submitted" ? "passed" : "failed"}`}>
+                                  {item.latest_outcome === "correct"
+                                    ? "正确"
+                                    : item.latest_outcome === "submitted"
+                                      ? "已记录"
+                                      : "需修正"}
+                                </span>
+                              ) : null}
+                            </div>
+                            {item.config.options ? (
+                              <div className="assessment-options">
+                                {item.config.options.map((option) => {
+                                  const multiple = item.type === "multiple_choice";
+                                  const current = assessmentAnswers[item.id];
+                                  const checked = multiple
+                                    ? Array.isArray(current) && current.includes(option.id)
+                                    : current === option.id;
+                                  return (
+                                    <label key={option.id}>
+                                      <input
+                                        checked={checked}
+                                        name={item.id}
+                                        type={multiple ? "checkbox" : "radio"}
+                                        onChange={(event) => {
+                                          if (multiple) {
+                                            const values = Array.isArray(current) ? current : [];
+                                            setAssessmentAnswers((answers) => ({
+                                              ...answers,
+                                              [item.id]: event.target.checked
+                                                ? [...values, option.id]
+                                                : values.filter((value) => value !== option.id),
+                                            }));
+                                          } else {
+                                            setAssessmentAnswers((answers) => ({
+                                              ...answers,
+                                              [item.id]: option.id,
+                                            }));
+                                          }
+                                        }}
+                                      />
+                                      <span>{option.label}</span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <textarea
+                                value={typeof assessmentAnswers[item.id] === "string" ? assessmentAnswers[item.id] as string : ""}
+                                onChange={(event) => setAssessmentAnswers((answers) => ({
+                                  ...answers,
+                                  [item.id]: event.target.value,
+                                }))}
+                                placeholder={`用自己的话作答，至少 ${item.config.minimum_characters ?? 1} 个字符。`}
+                              />
+                            )}
+                            {item.latest_feedback ? <p>{item.latest_feedback.message}</p> : null}
+                            <button
+                              className="button secondary"
+                              disabled={busy || assessmentAnswers[item.id] === undefined}
+                              onClick={() => void submitSessionAssessment(item.id, item.type)}
+                            >
+                              提交本题
+                            </button>
+                          </article>
+                        ))}
+                      </section>
+                    ) : (
+                      <textarea
+                        className="session-editor"
+                        value={sessionDraft}
+                        onChange={(event) => setSessionDraft(event.target.value)}
+                        placeholder={
+                          session.delivery.current.key === "reflection"
+                            ? "比较学习前判断、练习证据和下一步；不要把“看完了”写成掌握。"
+                            : "先独立写下判断和依据；这份证据会用于恢复与后续复盘。"
+                        }
+                      />
+                    )}
+                  </section>
+
+                  <div className="action-row">
+                    {!session.delivery.current.assessment_group ? (
+                      <button
+                        className="button secondary"
+                        disabled={busy}
+                        onClick={() => void changeStage(session.current_stage)}
+                      >
+                        保存当前现场
+                      </button>
+                    ) : null}
+                    {session.delivery.current.key === "reflection" ? (
+                      <button
+                        className="button primary"
+                        disabled={busy || sessionDraft.trim().length < 40}
+                        onClick={() => void finishSession()}
+                      >
+                        提交复盘并安排两天后复测
+                      </button>
+                    ) : (
+                      <button
+                        className="button primary"
+                        disabled={
+                          busy
+                          || (!session.delivery.current.assessment_group && sessionDraft.trim().length < 20)
+                          || (
+                            session.delivery.current.assessment_group?.required
+                            && !session.delivery.current.assessment_group.items.every(
+                              assessmentSatisfied,
+                            )
+                          )
+                        }
+                        onClick={() => void advanceSessionStage()}
+                      >
+                        提交阶段证据并继续
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="stage-row" aria-label="学习阶段">
+                    {(["teaching", "practice", "reflection"] as const).map((stage) => (
+                      <button
+                        className={session.current_stage === stage ? "active" : ""}
+                        key={stage}
+                        onClick={() => void changeStage(stage)}
+                      >
+                        {STAGE_LABELS[stage]}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    className="session-editor"
+                    value={sessionDraft}
+                    onChange={(event) => setSessionDraft(event.target.value)}
+                    placeholder="写下你的目标、尝试、反例和复盘。系统不会替你作答。"
+                  />
+                  <div className="action-row">
+                    <button className="button secondary" disabled={busy} onClick={() => void changeStage(session.current_stage)}>保存现场</button>
+                    <button className="button primary" disabled={busy || sessionDraft.trim().length < 3} onClick={() => void finishSession()}>完成并安排复测</button>
+                  </div>
+                </>
+              )}
             </article>
           </section>
         ) : null}
@@ -919,7 +1293,11 @@ export default function App() {
                   <ol>
                     <li>
                       创建核心托管工作区，并在 VS Code 中完成
-                      {selectedLabDefinition?.runner_type === "notebook" ? " analysis.ipynb。" : " solution.py。"}
+                      {selectedLabDefinition?.runner_type === "notebook"
+                        ? " analysis.ipynb。"
+                        : labWorkspace?.editable_files.length
+                          ? ` ${labWorkspace.editable_files.join("、")}。`
+                          : "课程包登记的可编辑文件。"}
                     </li>
                     <li>每次评分前创建不可变快照；评分只读取该快照的副本。</li>
                     <li>
@@ -1151,15 +1529,226 @@ export default function App() {
         ) : null}
 
         {tab === "records" ? (
-          <section className="card-list">
-            {notes.length === 0 ? (
-              <EmptyState title="还没有学习记录" body="在今日页或学习会话中记录第一个问题。" />
-            ) : notes.map((note) => (
-              <article className="note-card" key={note.id}>
-                <p>{note.body}</p>
-                <time>{new Date(note.created_at).toLocaleString()}</time>
-              </article>
-            ))}
+          <section className="records-layout">
+            <article className="materials-panel">
+              <div className="records-heading">
+                <div>
+                  <p className="eyebrow">LOCAL MATERIALS</p>
+                  <h2>本地教材与定位检索</h2>
+                  <p>支持 PDF、Markdown 和 UTF-8 纯文本。原文件、哈希和定位片段只保存在本机。</p>
+                </div>
+                <div className="material-import">
+                  <label>
+                    关联课程
+                    <select
+                      value={materialCourseId}
+                      onChange={(event) => setMaterialCourseId(event.target.value)}
+                    >
+                      <option value="">暂不关联</option>
+                      {courses.map((course) => (
+                        <option key={course.id} value={course.id}>{course.title}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button className="button primary" disabled={busy} onClick={() => void importMaterial()}>
+                    导入本地教材
+                  </button>
+                </div>
+              </div>
+              <div className="material-search">
+                <label>
+                  本机检索
+                  <input
+                    value={documentSearch}
+                    onChange={(event) => setDocumentSearch(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") searchMaterials();
+                    }}
+                    placeholder="搜索标题或教材正文片段"
+                  />
+                </label>
+                <button className="button secondary" onClick={searchMaterials}>检索</button>
+                {documentQuery ? (
+                  <button
+                    className="button secondary"
+                    onClick={() => {
+                      setDocumentSearch("");
+                      setDocumentQuery("");
+                    }}
+                  >
+                    清除
+                  </button>
+                ) : null}
+              </div>
+              <div className="materials-split">
+                <div className="document-list" aria-label="本地教材列表">
+                  {documents.length === 0 ? (
+                    <p className="empty-copy">
+                      {documentQuery ? "没有匹配的本地教材。" : "还没有导入本地教材。"}
+                    </p>
+                  ) : documents.map((document) => (
+                    <button
+                      key={document.id}
+                      className={`document-item ${document.id === selectedDocumentId ? "active" : ""}`}
+                      aria-pressed={document.id === selectedDocumentId}
+                      onClick={() => setSelectedDocumentId(document.id)}
+                    >
+                      <strong>{document.title}</strong>
+                      <span>{document.course_title ?? "未关联课程"}</span>
+                      <small>
+                        {document.page_count
+                          ? `${document.page_count} 页`
+                          : `${document.locator_count} 个定位片段`}
+                        {" · "}
+                        {(document.size_bytes / 1024).toFixed(1)} KB
+                      </small>
+                    </button>
+                  ))}
+                </div>
+                <div className="document-reader">
+                  {selectedDocument ? (
+                    <>
+                      <div className="document-reader-heading">
+                        <div>
+                          <p className="eyebrow">{selectedDocument.mime_type}</p>
+                          <h3>{selectedDocument.title}</h3>
+                          <span>{selectedDocument.source_name} · SHA-256 {selectedDocument.sha256.slice(0, 12)}…</span>
+                        </div>
+                        <span className="state-pill">
+                          {selectedDocument.status === "ready" ? "可检索" : "无可提取文本"}
+                        </span>
+                      </div>
+                      {documentLocators.length === 0 ? (
+                        <p className="empty-copy">
+                          {documentQuery
+                            ? "当前教材没有匹配的定位片段。"
+                            : "该文件已安全保存，但没有可显示的文本定位片段。"}
+                        </p>
+                      ) : (
+                        <div className="locator-list">
+                          {documentLocators.map((locator) => (
+                            <section className="locator-card" key={locator.id}>
+                              <div>
+                                <strong>{locator.label}</strong>
+                                <span>{locator.locator_type} · {locator.content_hash.slice(0, 10)}…</span>
+                              </div>
+                              <pre>{locator.content_text || "此页没有可提取文本。"}</pre>
+                            </section>
+                          ))}
+                          {!documentQuery && documentLocators.length < selectedDocument.locator_count ? (
+                            <button
+                              className="button secondary"
+                              disabled={busy}
+                              onClick={() => void loadMoreDocumentLocators()}
+                            >
+                              加载更多定位片段
+                            </button>
+                          ) : null}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="empty-copy">选择一份教材查看它的本地定位片段。</p>
+                  )}
+                </div>
+              </div>
+            </article>
+
+            <article className="learning-note-panel">
+              <div>
+                <p className="eyebrow">LEARNING NOTES</p>
+                <h2>{editingLearningNoteId ? "编辑学习笔记" : "新建学习笔记"}</h2>
+                <p>正文按 Markdown 原文保存；不会自动发送给 AI，也不会执行其中的 HTML 或脚本。</p>
+              </div>
+              <div className="learning-note-editor">
+                <label>
+                  标题
+                  <input
+                    value={learningNoteDraft.title}
+                    onChange={(event) => setLearningNoteDraft((current) => ({
+                      ...current,
+                      title: event.target.value,
+                    }))}
+                    placeholder="这份笔记要解决什么问题？"
+                  />
+                </label>
+                <label>
+                  关联课程
+                  <select
+                    value={learningNoteDraft.course_id}
+                    onChange={(event) => setLearningNoteDraft((current) => ({
+                      ...current,
+                      course_id: event.target.value,
+                    }))}
+                  >
+                    <option value="">暂不关联</option>
+                    {courses.map((course) => (
+                      <option key={course.id} value={course.id}>{course.title}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="note-body-field">
+                  Markdown 正文
+                  <textarea
+                    value={learningNoteDraft.body_markdown}
+                    onChange={(event) => setLearningNoteDraft((current) => ({
+                      ...current,
+                      body_markdown: event.target.value,
+                    }))}
+                    placeholder={"## 当前理解\n\n写下自己的解释、反例和仍需验证的问题。"}
+                  />
+                </label>
+                <div className="action-row">
+                  <button
+                    className="button primary"
+                    disabled={
+                      busy
+                      || !learningNoteDraft.title.trim()
+                      || !learningNoteDraft.body_markdown.trim()
+                    }
+                    onClick={() => void saveLearningNote()}
+                  >
+                    {editingLearningNoteId ? "保存更新" : "保存笔记"}
+                  </button>
+                  {editingLearningNoteId ? (
+                    <button className="button secondary" onClick={() => editLearningNote(null)}>
+                      取消编辑
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <div className="learning-note-list">
+                {learningNotes.length === 0 ? (
+                  <p className="empty-copy">还没有学习笔记。</p>
+                ) : learningNotes.map((note) => (
+                  <button
+                    className={`learning-note-item ${note.id === editingLearningNoteId ? "active" : ""}`}
+                    key={note.id}
+                    onClick={() => editLearningNote(note)}
+                  >
+                    <strong>{note.title}</strong>
+                    <span>{note.course_title ?? "未关联课程"} · 版本 {note.version}</span>
+                    <p>{note.body_markdown.slice(0, 150)}</p>
+                    <time>{new Date(note.updated_at).toLocaleString()}</time>
+                  </button>
+                ))}
+              </div>
+            </article>
+
+            <article className="quick-note-history">
+              <div>
+                <p className="eyebrow">QUICK NOTES</p>
+                <h2>快速问题记录</h2>
+              </div>
+              {notes.length === 0 ? (
+                <p className="empty-copy">在今日页或学习会话中记录第一个问题。</p>
+              ) : notes.map((note) => (
+                <div className="note-card" key={note.id}>
+                  <p>{note.body}</p>
+                  <time>{new Date(note.created_at).toLocaleString()}</time>
+                </div>
+              ))}
+            </article>
           </section>
         ) : null}
 

@@ -1,0 +1,39 @@
+{
+  "issues": [],
+  "warnings": [
+    "Node 'file:.understand-anything/.understandignore' has no edges (orphan)",
+    "Node 'config:.understand-anything/config.json' has no edges (orphan)",
+    "Node 'document:.understand-anything/tmp/ua-scan-files.stderr.txt' has no edges (orphan)",
+    "Node 'file:apps/desktop/src-tauri/icons/icon.icns' has no edges (orphan)",
+    "Node 'file:apps/desktop/src/vite-env.d.ts' has no edges (orphan)",
+    "Node 'document:packages/runner/README.md' has no edges (orphan)",
+    "Node 'file:services/academy-core/academy_core/__init__.py' has no edges (orphan)",
+    "Node 'file:services/academy-core/academy_core/security/__init__.py' has no edges (orphan)",
+    "Node 'file:services/academy-core/academy_core/storage/__init__.py' has no edges (orphan)",
+    "Node 'config:services/academy-core/alembic.ini' has no edges (orphan)"
+  ],
+  "stats": {
+    "totalNodes": 215,
+    "totalEdges": 316,
+    "totalLayers": 7,
+    "tourSteps": 8,
+    "nodeTypes": {
+      "file": 41,
+      "function": 91,
+      "class": 29,
+      "document": 36,
+      "config": 18
+    },
+    "edgeTypes": {
+      "imports": 15,
+      "contains": 120,
+      "exports": 116,
+      "depends_on": 12,
+      "calls": 12,
+      "documents": 9,
+      "related": 26,
+      "configures": 5,
+      "validates": 1
+    }
+  }
+}

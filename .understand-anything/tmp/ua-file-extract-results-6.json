@@ -1,0 +1,897 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "docs/00-设计治理与ADR规范.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 625,
+      "nonEmptyLines": 434,
+      "sections": [
+        {
+          "heading": "CS Academy Local 设计治理与 ADR 规范",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 文档目的",
+          "level": 1,
+          "line": 14
+        },
+        {
+          "heading": "2. 设计资料分层",
+          "level": 1,
+          "line": 29
+        },
+        {
+          "heading": "L0：产品宪章",
+          "level": 2,
+          "line": 33
+        },
+        {
+          "heading": "L1：产品需求基线",
+          "level": 2,
+          "line": 55
+        },
+        {
+          "heading": "L2：架构决策",
+          "level": 2,
+          "line": 73
+        },
+        {
+          "heading": "L3：详细技术规范",
+          "level": 2,
+          "line": 93
+        },
+        {
+          "heading": "L4：机器可读契约",
+          "level": 2,
+          "line": 108
+        },
+        {
+          "heading": "L5：实现与测试",
+          "level": 2,
+          "line": 129
+        },
+        {
+          "heading": "3. 文档优先级",
+          "level": 1,
+          "line": 143
+        },
+        {
+          "heading": "3.1 产品目标冲突",
+          "level": 2,
+          "line": 147
+        },
+        {
+          "heading": "3.2 技术契约冲突",
+          "level": 2,
+          "line": 158
+        },
+        {
+          "heading": "3.3 代码与文档冲突",
+          "level": 2,
+          "line": 175
+        },
+        {
+          "heading": "4. 概要示例规则",
+          "level": 1,
+          "line": 187
+        },
+        {
+          "heading": "5. 文档元数据",
+          "level": 1,
+          "line": 210
+        },
+        {
+          "heading": "5.1 status",
+          "level": 2,
+          "line": 229
+        },
+        {
+          "heading": "5.2 owner",
+          "level": 2,
+          "line": 242
+        },
+        {
+          "heading": "6. 版本规则",
+          "level": 1,
+          "line": 256
+        },
+        {
+          "heading": "MAJOR",
+          "level": 2,
+          "line": 260
+        },
+        {
+          "heading": "MINOR",
+          "level": 2,
+          "line": 270
+        },
+        {
+          "heading": "PATCH",
+          "level": 2,
+          "line": 278
+        },
+        {
+          "heading": "7. 架构决策记录 ADR",
+          "level": 1,
+          "line": 289
+        },
+        {
+          "heading": "7.1 何时必须创建 ADR",
+          "level": 2,
+          "line": 291
+        },
+        {
+          "heading": "7.2 ADR 文件名",
+          "level": 2,
+          "line": 312
+        },
+        {
+          "heading": "7.3 ADR 模板",
+          "level": 2,
+          "line": 320
+        },
+        {
+          "heading": "7.4 ADR 状态",
+          "level": 2,
+          "line": 351
+        },
+        {
+          "heading": "7.5 第一批 ADR",
+          "level": 2,
+          "line": 360
+        },
+        {
+          "heading": "8. 开放问题管理",
+          "level": 1,
+          "line": 379
+        },
+        {
+          "heading": "8.1 开放问题状态",
+          "level": 2,
+          "line": 381
+        },
+        {
+          "heading": "8.2 开放问题必须包含",
+          "level": 2,
+          "line": 389
+        },
+        {
+          "heading": "8.3 关闭规则",
+          "level": 2,
+          "line": 403
+        },
+        {
+          "heading": "8.4 当前已关闭问题",
+          "level": 2,
+          "line": 414
+        },
+        {
+          "heading": "9. 需求与设计追踪",
+          "level": 1,
+          "line": 426
+        },
+        {
+          "heading": "10. 代码生成和契约单一来源",
+          "level": 1,
+          "line": 450
+        },
+        {
+          "heading": "10.1 课程包",
+          "level": 2,
+          "line": 452
+        },
+        {
+          "heading": "10.2 API",
+          "level": 2,
+          "line": 468
+        },
+        {
+          "heading": "10.3 枚举",
+          "level": 2,
+          "line": 483
+        },
+        {
+          "heading": "10.4 数据库",
+          "level": 2,
+          "line": 494
+        },
+        {
+          "heading": "11. 联动复审",
+          "level": 1,
+          "line": 502
+        },
+        {
+          "heading": "12. 变更流程",
+          "level": 1,
+          "line": 522
+        },
+        {
+          "heading": "12.1 普通修改",
+          "level": 2,
+          "line": 524
+        },
+        {
+          "heading": "12.2 重大修改",
+          "level": 2,
+          "line": 536
+        },
+        {
+          "heading": "12.3 紧急安全修改",
+          "level": 2,
+          "line": 549
+        },
+        {
+          "heading": "13. 文档质量检查",
+          "level": 1,
+          "line": 560
+        },
+        {
+          "heading": "14. 本轮评审意见关闭机制",
+          "level": 1,
+          "line": 577
+        },
+        {
+          "heading": "15. 生效规则",
+          "level": 1,
+          "line": 603
+        },
+        {
+          "heading": "16. 验收标准",
+          "level": 1,
+          "line": 615
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 47
+      }
+    },
+    {
+      "path": "docs/01-CS_Academy_Local_PRD_V1.1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 1050,
+      "nonEmptyLines": 736,
+      "sections": [
+        {
+          "heading": "CS Academy Local 产品需求文档 V1.1",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 修订摘要",
+          "level": 1,
+          "line": 15
+        },
+        {
+          "heading": "1. 产品定义",
+          "level": 1,
+          "line": 34
+        },
+        {
+          "heading": "1.1 一句话定义",
+          "level": 2,
+          "line": 36
+        },
+        {
+          "heading": "1.2 核心问题",
+          "level": 2,
+          "line": 40
+        },
+        {
+          "heading": "1.3 产品关系",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "2. 成功标准",
+          "level": 1,
+          "line": 60
+        },
+        {
+          "heading": "2.1 V1 工程发布验收",
+          "level": 2,
+          "line": 62
+        },
+        {
+          "heading": "2.2 产品有效性验证",
+          "level": 2,
+          "line": 85
+        },
+        {
+          "heading": "2.3 发布命名",
+          "level": 2,
+          "line": 99
+        },
+        {
+          "heading": "3. V1 范围",
+          "level": 1,
+          "line": 113
+        },
+        {
+          "heading": "3.1 完整支持",
+          "level": 2,
+          "line": 115
+        },
+        {
+          "heading": "3.2 示范支持",
+          "level": 2,
+          "line": 136
+        },
+        {
+          "heading": "3.3 明确排除",
+          "level": 2,
+          "line": 155
+        },
+        {
+          "heading": "4. 课程制度",
+          "level": 1,
+          "line": 174
+        },
+        {
+          "heading": "4.1 一主一副",
+          "level": 1,
+          "line": 176
+        },
+        {
+          "heading": "4.2 主线课程状态机",
+          "level": 1,
+          "line": 196
+        },
+        {
+          "heading": "4.2.1 主线名额占用",
+          "level": 2,
+          "line": 216
+        },
+        {
+          "heading": "4.2.2 暂停",
+          "level": 2,
+          "line": 235
+        },
+        {
+          "heading": "4.3 探索课程状态机",
+          "level": 1,
+          "line": 255
+        },
+        {
+          "heading": "4.3.1 探索课程规则",
+          "level": 2,
+          "line": 273
+        },
+        {
+          "heading": "4.3.2 更换事务",
+          "level": 2,
+          "line": 284
+        },
+        {
+          "heading": "4.4 退课制度",
+          "level": 1,
+          "line": 296
+        },
+        {
+          "heading": "5. 课程包信任模型",
+          "level": 1,
+          "line": 319
+        },
+        {
+          "heading": "5.1 Imported",
+          "level": 2,
+          "line": 336
+        },
+        {
+          "heading": "5.2 Validated",
+          "level": 2,
+          "line": 351
+        },
+        {
+          "heading": "5.3 Trusted",
+          "level": 2,
+          "line": 365
+        },
+        {
+          "heading": "5.4 Executable",
+          "level": 2,
+          "line": 376
+        },
+        {
+          "heading": "5.5 Active",
+          "level": 2,
+          "line": 389
+        },
+        {
+          "heading": "6. 课程包升级",
+          "level": 1,
+          "line": 404
+        },
+        {
+          "heading": "6.1 固定原则",
+          "level": 2,
+          "line": 406
+        },
+        {
+          "heading": "6.2 升级流程",
+          "level": 2,
+          "line": 412
+        },
+        {
+          "heading": "6.3 禁止",
+          "level": 2,
+          "line": 423
+        },
+        {
+          "heading": "7. 核心学习流程",
+          "level": 1,
+          "line": 432
+        },
+        {
+          "heading": "8. 今日学习与桌面常驻",
+          "level": 1,
+          "line": 451
+        },
+        {
+          "heading": "8.1 开机行为",
+          "level": 2,
+          "line": 453
+        },
+        {
+          "heading": "8.2 今日简报",
+          "level": 2,
+          "line": 463
+        },
+        {
+          "heading": "8.3 快速记录问题",
+          "level": 2,
+          "line": 476
+        },
+        {
+          "heading": "9. 教材与学习笔记",
+          "level": 1,
+          "line": 503
+        },
+        {
+          "heading": "9.1 用户文档",
+          "level": 2,
+          "line": 505
+        },
+        {
+          "heading": "9.2 学习笔记",
+          "level": 2,
+          "line": 533
+        },
+        {
+          "heading": "10. 富内容信任边界",
+          "level": 1,
+          "line": 555
+        },
+        {
+          "heading": "11. AI 私教边界",
+          "level": 1,
+          "line": 582
+        },
+        {
+          "heading": "12. 云端发送隐私",
+          "level": 1,
+          "line": 617
+        },
+        {
+          "heading": "12.1 默认规则",
+          "level": 2,
+          "line": 619
+        },
+        {
+          "heading": "12.2 本地严格数据",
+          "level": 2,
+          "line": 625
+        },
+        {
+          "heading": "12.3 可选择数据",
+          "level": 2,
+          "line": 637
+        },
+        {
+          "heading": "12.4 不可变批准",
+          "level": 2,
+          "line": 646
+        },
+        {
+          "heading": "13. 实验和 VS Code",
+          "level": 1,
+          "line": 665
+        },
+        {
+          "heading": "14. 评分与掌握",
+          "level": 1,
+          "line": 679
+        },
+        {
+          "heading": "14.1 P0 验收示例",
+          "level": 2,
+          "line": 690
+        },
+        {
+          "heading": "AI 不提供完整代码",
+          "level": 3,
+          "line": 692
+        },
+        {
+          "heading": "恢复现场",
+          "level": 3,
+          "line": 709
+        },
+        {
+          "heading": "实际学习时间",
+          "level": 3,
+          "line": 720
+        },
+        {
+          "heading": "解释能力",
+          "level": 3,
+          "line": 728
+        },
+        {
+          "heading": "15. 性能目标与口径",
+          "level": 1,
+          "line": 739
+        },
+        {
+          "heading": "15.1 热路径",
+          "level": 2,
+          "line": 741
+        },
+        {
+          "heading": "15.2 冷启动",
+          "level": 2,
+          "line": 757
+        },
+        {
+          "heading": "15.3 内存口径",
+          "level": 2,
+          "line": 769
+        },
+        {
+          "heading": "16. 数据结构、GPU 与可视化",
+          "level": 1,
+          "line": 790
+        },
+        {
+          "heading": "16.1 可视化",
+          "level": 2,
+          "line": 792
+        },
+        {
+          "heading": "16.2 GPU",
+          "level": 2,
+          "line": 813
+        },
+        {
+          "heading": "17. 功能需求补充",
+          "level": 1,
+          "line": 833
+        },
+        {
+          "heading": "FR-NOTE-001 P0",
+          "level": 2,
+          "line": 835
+        },
+        {
+          "heading": "FR-DOC-001 P0",
+          "level": 2,
+          "line": 839
+        },
+        {
+          "heading": "FR-DOC-002 P0",
+          "level": 2,
+          "line": 843
+        },
+        {
+          "heading": "FR-NOTE-002 P1",
+          "level": 2,
+          "line": 847
+        },
+        {
+          "heading": "FR-TRUST-001 P0",
+          "level": 2,
+          "line": 851
+        },
+        {
+          "heading": "FR-TRUST-002 P0",
+          "level": 2,
+          "line": 855
+        },
+        {
+          "heading": "FR-VIS-001 P1",
+          "level": 2,
+          "line": 859
+        },
+        {
+          "heading": "FR-GPU-001 P1",
+          "level": 2,
+          "line": 863
+        },
+        {
+          "heading": "FR-VERSION-001 P0",
+          "level": 2,
+          "line": 867
+        },
+        {
+          "heading": "FR-PRIV-007 P0",
+          "level": 2,
+          "line": 871
+        },
+        {
+          "heading": "18. 非功能需求补充",
+          "level": 1,
+          "line": 877
+        },
+        {
+          "heading": "NFR-WEBVIEW-001",
+          "level": 2,
+          "line": 879
+        },
+        {
+          "heading": "NFR-CSP-001",
+          "level": 2,
+          "line": 883
+        },
+        {
+          "heading": "NFR-SANITIZE-001",
+          "level": 2,
+          "line": 887
+        },
+        {
+          "heading": "NFR-TRUST-001",
+          "level": 2,
+          "line": 891
+        },
+        {
+          "heading": "NFR-BACKUP-001",
+          "level": 2,
+          "line": 895
+        },
+        {
+          "heading": "NFR-VERSION-001",
+          "level": 2,
+          "line": 899
+        },
+        {
+          "heading": "19. 开放问题",
+          "level": 1,
+          "line": 905
+        },
+        {
+          "heading": "20. 里程碑修订",
+          "level": 1,
+          "line": 927
+        },
+        {
+          "heading": "M0",
+          "level": 2,
+          "line": 929
+        },
+        {
+          "heading": "M7",
+          "level": 2,
+          "line": 943
+        },
+        {
+          "heading": "M8",
+          "level": 2,
+          "line": 952
+        },
+        {
+          "heading": "M8A 工程发布",
+          "level": 3,
+          "line": 956
+        },
+        {
+          "heading": "M8B 产品验证",
+          "level": 3,
+          "line": 960
+        },
+        {
+          "heading": "21. 验收标准修订",
+          "level": 1,
+          "line": 966
+        },
+        {
+          "heading": "21.1 工程验收",
+          "level": 2,
+          "line": 968
+        },
+        {
+          "heading": "21.2 产品验证",
+          "level": 2,
+          "line": 972
+        },
+        {
+          "heading": "21.3 教学制度验收",
+          "level": 2,
+          "line": 976
+        },
+        {
+          "heading": "21.4 隐私验收",
+          "level": 2,
+          "line": 984
+        },
+        {
+          "heading": "21.5 内容安全验收",
+          "level": 2,
+          "line": 993
+        },
+        {
+          "heading": "22. 详细规范引用",
+          "level": 1,
+          "line": 1003
+        },
+        {
+          "heading": "23. 评审结论模板",
+          "level": 1,
+          "line": 1027
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 95
+      }
+    },
+    {
+      "path": "docs/02-评审意见修订追踪表.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 86,
+      "nonEmptyLines": 69,
+      "sections": [
+        {
+          "heading": "2026-07-16 评审意见修订追踪表",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 本批已处理",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "2. 第二批已处理",
+          "level": 2,
+          "line": 26
+        },
+        {
+          "heading": "3. 联动复审",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "4. 新增开发前最小文档",
+          "level": 2,
+          "line": 75
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/03-开发前文档评审记录.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 116,
+      "nonEmptyLines": 86,
+      "sections": [
+        {
+          "heading": "CS Academy Local 开发前文档评审记录",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 评审准则",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "2. 第一轮结果：未通过",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "3. 第二轮一致性审查",
+          "level": 2,
+          "line": 33
+        },
+        {
+          "heading": "3.1 自动结构检查",
+          "level": 3,
+          "line": 35
+        },
+        {
+          "heading": "3.2 跨文档检查",
+          "level": 3,
+          "line": 46
+        },
+        {
+          "heading": "4. 范围审查",
+          "level": 2,
+          "line": 63
+        },
+        {
+          "heading": "5. 安全审查",
+          "level": 2,
+          "line": 71
+        },
+        {
+          "heading": "6. 非阻塞待测项",
+          "level": 2,
+          "line": 88
+        },
+        {
+          "heading": "7. 最终结论",
+          "level": 2,
+          "line": 101
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "docs/README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 37,
+      "nonEmptyLines": 28,
+      "sections": [
+        {
+          "heading": "CS Academy Local 正式开发前最小文档包",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 当前基线",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "2. 评审顺序",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "3. 开发门",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "4. 历史文档",
+          "level": 2,
+          "line": 35
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    }
+  ]
+}

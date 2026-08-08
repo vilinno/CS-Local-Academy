@@ -8,11 +8,13 @@ import subprocess
 import threading
 import time
 import uuid
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Engine, text
 
+from .course_packages import read_package_archive
 from .jobs import TERMINAL_STATUSES, request_hash
 from .learning import now_utc, public_row
 from .notebooks import (
@@ -164,6 +166,56 @@ Path("/workspace/result.json").write_text(
 )
 '''
 
+COURSE_GRADER_TEMPLATE = r'''from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+COMMAND = __COMMAND_JSON__
+
+try:
+    completed = subprocess.run(
+        COMMAND,
+        cwd="/workspace",
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    passed = completed.returncode == 0
+    status = "passed" if passed else "failed"
+    message = (
+        "课程包公开测试全部通过。"
+        if passed
+        else "课程包公开测试未通过；请回到公开测试名称和实验要求检查现象。"
+    )
+except Exception:
+    passed = False
+    status = "error"
+    message = "课程包公开测试未能安全完成。"
+
+payload = {
+    "score": 1 if passed else 0,
+    "max_score": 1,
+    "summary": "公开测试通过。" if passed else "公开测试仍需修正。",
+    "cases": [
+        {
+            "public_id": "visible-suite",
+            "visibility": "public",
+            "status": status,
+            "points": 1 if passed else 0,
+            "max_points": 1,
+            "message": message,
+        }
+    ],
+}
+Path("/workspace/result.json").write_text(
+    json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+    encoding="utf-8",
+)
+'''
+
 
 class LabNotFound(ValueError):
     pass
@@ -183,6 +235,14 @@ def _is_reparse_point(path: Path) -> bool:
     except AttributeError:
         return False
     return bool(attributes & 0x400)
+
+
+def _digest_suffix(value: str) -> str | None:
+    marker = "sha256:"
+    if marker not in value:
+        return None
+    suffix = value.rsplit(marker, 1)[1].strip()
+    return suffix if len(suffix) == 64 else None
 
 
 def _canonical_json(value: Any) -> bytes:
@@ -257,7 +317,9 @@ class LabService:
             rows = connection.execute(
                 text(
                     """
-                    SELECT d.*, w.id AS workspace_id, w.status AS workspace_status
+                    SELECT d.id, d.course_id, d.title, d.summary, d.runner_type,
+                           d.source_kind, d.learning_task_id, d.created_at,
+                           w.id AS workspace_id, w.status AS workspace_status
                     FROM lab_definitions d
                     LEFT JOIN lab_workspaces w ON w.lab_definition_id = d.id
                       AND w.status IN ('ready', 'running')
@@ -267,10 +329,37 @@ class LabService:
             ).all()
         return [public_row(row) for row in rows]
 
+    def _package_files(self, course_id: str) -> dict[str, bytes]:
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                text(
+                    """
+                    SELECT validation_report_json, lifecycle_status
+                    FROM course_packages WHERE id = :id
+                    """
+                ),
+                {"id": course_id},
+            ).first()
+        if not row or row.lifecycle_status not in {"Executable", "Active"}:
+            raise LabConflict("课程包没有执行授权。")
+        report = json.loads(row.validation_report_json)
+        relative_archive = Path(str(report.get("archive_path", "")))
+        if (
+            not relative_archive.parts
+            or relative_archive.is_absolute()
+            or ".." in relative_archive.parts
+        ):
+            raise LabConflict("课程包归档索引无效。")
+        archive_path = (self.data_dir / relative_archive).resolve()
+        package_root = (self.data_dir / "course-packages").resolve()
+        if package_root not in archive_path.parents:
+            raise LabConflict("课程包归档越过受管理目录。")
+        return read_package_archive(archive_path)
+
     def create_workspace(self, lab_definition_id: str) -> dict[str, Any]:
         with self.engine.connect() as connection:
             definition = connection.execute(
-                text("SELECT id, runner_type FROM lab_definitions WHERE id = :id"),
+                text("SELECT * FROM lab_definitions WHERE id = :id"),
                 {"id": lab_definition_id},
             ).first()
             existing = connection.execute(
@@ -292,7 +381,19 @@ class LabService:
         workspace_path = self.workspaces_dir / workspace_id
         workspace_path.mkdir(parents=False, exist_ok=False)
         try:
-            if definition.runner_type == "notebook":
+            if definition.source_kind == "course_package":
+                definition_value = json.loads(definition.definition_json or "{}")
+                package_files = self._package_files(definition.course_id)
+                starter_dir = str(definition_value["starter_dir"]).rstrip("/")
+                for relative_name in definition_value.get("starter_files", []):
+                    source_name = f"{starter_dir}/{relative_name}"
+                    if source_name not in package_files:
+                        raise LabConflict(f"课程包 starter 文件缺失：{relative_name}")
+                    target = workspace_path / Path(relative_name)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(package_files[source_name])
+                readme = None
+            elif definition.runner_type == "notebook":
                 notebook = json.dumps(STARTER_NOTEBOOK, ensure_ascii=False, indent=2)
                 (workspace_path / NOTEBOOK_FILENAME).write_text(
                     notebook,
@@ -307,7 +408,12 @@ class LabService:
                     newline="\n",
                 )
                 readme = WORKSPACE_README
-            (workspace_path / "README.md").write_text(readme, encoding="utf-8", newline="\n")
+            if readme is not None:
+                (workspace_path / "README.md").write_text(
+                    readme,
+                    encoding="utf-8",
+                    newline="\n",
+                )
             timestamp = now_utc()
             with self.engine.begin() as connection:
                 connection.execute(
@@ -331,7 +437,8 @@ class LabService:
                 text(
                     """
                     SELECT w.*, d.title AS lab_title, d.summary AS lab_summary,
-                           d.runner_type
+                           d.runner_type, d.source_kind, d.definition_json,
+                           d.learning_task_id
                     FROM lab_workspaces w
                     JOIN lab_definitions d ON d.id = w.lab_definition_id
                     WHERE w.id = :id
@@ -342,7 +449,14 @@ class LabService:
         if not row:
             raise LabNotFound("实验工作区不存在。")
         value = public_row(row)
-        value["editable_files"] = list(WORKSPACE_FILES[value["runner_type"]])
+        definition_json = value.pop("definition_json", None)
+        if value["source_kind"] == "course_package":
+            definition = json.loads(definition_json or "{}")
+            value["editable_files"] = list(definition.get("editable_files", []))
+            value["snapshot_files"] = list(definition.get("snapshot_files", []))
+        else:
+            value["editable_files"] = list(WORKSPACE_FILES[value["runner_type"]])
+            value["snapshot_files"] = list(WORKSPACE_FILES[value["runner_type"]])
         return value
 
     def resolve_workspace_path(self, workspace_id: str) -> Path:
@@ -364,7 +478,7 @@ class LabService:
         files: list[dict[str, Any]] = []
         contents: dict[str, bytes] = {}
         total_bytes = 0
-        for relative_name in WORKSPACE_FILES[runner_type]:
+        for relative_name in workspace["snapshot_files"]:
             candidate = workspace_path / relative_name
             try:
                 metadata = candidate.stat(follow_symlinks=False)
@@ -375,7 +489,7 @@ class LabService:
                 candidate.is_symlink()
                 or _is_reparse_point(candidate)
                 or not candidate.is_file()
-                or resolved.parent != workspace_path
+                or workspace_path not in resolved.parents
             ):
                 raise LabConflict("快照包含越界、链接或重解析点。")
             if metadata.st_size > MAX_SNAPSHOT_FILE_BYTES:
@@ -415,7 +529,9 @@ class LabService:
         staging_path.mkdir(parents=False, exist_ok=False)
         try:
             for relative_name, content in contents.items():
-                (staging_path / relative_name).write_bytes(content)
+                target = staging_path / relative_name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
             (staging_path / "manifest.json").write_bytes(manifest_bytes)
             os.replace(staging_path, final_path)
             with self.engine.begin() as connection:
@@ -552,13 +668,38 @@ class LabService:
         if not docker_available():
             raise RunnerUnavailable("Docker Desktop 不可用；非实验学习仍可继续。")
         runner_type = workspace["runner_type"]
+        with self.engine.connect() as connection:
+            definition_row = connection.execute(
+                text(
+                    """
+                    SELECT d.*
+                    FROM lab_workspaces w
+                    JOIN lab_definitions d ON d.id = w.lab_definition_id
+                    WHERE w.id = :workspace_id
+                    """
+                ),
+                {"workspace_id": workspace_id},
+            ).one()
+        package_definition = (
+            json.loads(definition_row.definition_json or "{}")
+            if definition_row.source_kind == "course_package"
+            else None
+        )
         image = self._resolve_image_digest(runner_type)
+        if package_definition:
+            expected_digest = _digest_suffix(
+                str(package_definition.get("runner_image_digest", ""))
+            )
+            actual_digest = _digest_suffix(image)
+            if not expected_digest or expected_digest != actual_digest:
+                raise RunnerUnavailable("本机 Runner 镜像与课程包固定摘要不一致。")
         payload = {
             "workspace_id": workspace_id,
             "snapshot_id": snapshot_id,
             "kind": kind,
             "reflection": reflection.strip() if reflection else None,
             "manifest_hash": snapshot["manifest_hash"],
+            "definition_hash": definition_row.definition_hash,
         }
         job = self.store.create_job(
             job_type=f"{runner_type}_{kind}",
@@ -578,7 +719,66 @@ class LabService:
         job_path.mkdir(parents=False, exist_ok=False)
         snapshot_path = self.snapshots_dir / snapshot_id
         try:
-            if runner_type == "notebook":
+            if package_definition:
+                for relative_name in workspace["snapshot_files"]:
+                    source = snapshot_path / relative_name
+                    target = job_path / relative_name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+                package_files = self._package_files(definition_row.course_id)
+                tests_root = str(package_definition["visible_tests_path"]).rstrip("/")
+                for relative_name in package_definition.get("visible_test_files", []):
+                    source_name = f"{tests_root}/{relative_name}"
+                    if source_name not in package_files:
+                        raise LabConflict(f"课程包公开测试文件缺失：{relative_name}")
+                    target = job_path / "tests" / relative_name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(package_files[source_name])
+                command_value = package_definition.get("command", {})
+                executable = command_value.get("executable")
+                command_args = command_value.get("args", [])
+                if not isinstance(executable, str) or not isinstance(command_args, list):
+                    raise LabConflict("课程包实验命令无效。")
+                grader = COURSE_GRADER_TEMPLATE.replace(
+                    "__COMMAND_JSON__",
+                    json.dumps(
+                        [executable, *command_args],
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    ),
+                )
+                (job_path / "course_grader.py").write_text(
+                    grader,
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                command = "python"
+                args = ["/workspace/course_grader.py"]
+                configured_limits = package_definition.get("limits", {})
+                limits = RunnerLimits(
+                    timeout_seconds=max(
+                        1,
+                        min(int(configured_limits.get("timeout_seconds", 30)), 120),
+                    ),
+                    memory_mb=max(
+                        64,
+                        min(int(configured_limits.get("memory_mb", 256)), 1024),
+                    ),
+                    cpu_count=max(
+                        0.25,
+                        min(float(configured_limits.get("cpu", 1.0)), 2.0),
+                    ),
+                    pids_limit=max(
+                        16,
+                        min(int(configured_limits.get("pids", 64)), 128),
+                    ),
+                    tmpfs_mb=64,
+                    output_bytes=max(
+                        4096,
+                        min(int(configured_limits.get("output_bytes", 65536)), 262144),
+                    ),
+                )
+            elif runner_type == "notebook":
                 shutil.copyfile(
                     snapshot_path / NOTEBOOK_FILENAME,
                     job_path / NOTEBOOK_FILENAME,
@@ -893,7 +1093,8 @@ class LabService:
             run = connection.execute(
                 text(
                     """
-                    SELECT r.kind, r.reflection, r.runner_image_digest, d.runner_type
+                    SELECT r.kind, r.reflection, r.runner_image_digest, d.runner_type,
+                           d.course_id, d.learning_task_id, d.source_kind
                     FROM test_runs r
                     JOIN lab_workspaces w ON w.id = r.workspace_id
                     JOIN lab_definitions d ON d.id = w.lab_definition_id
@@ -903,27 +1104,31 @@ class LabService:
                 {"id": run_id},
             ).first()
             if passed and run and run.kind == "test" and run.runner_type == "python_project":
+                task_id = run.learning_task_id or "starter-lab"
+                course_id = run.course_id or "cs-local-starter"
                 connection.execute(
                     text(
                         """
                         UPDATE learning_tasks
                         SET status = 'completed', completed_at = COALESCE(completed_at, :completed_at)
-                        WHERE id = 'starter-lab'
+                        WHERE id = :task_id
                         """
                     ),
-                    {"completed_at": now_utc()},
+                    {"task_id": task_id, "completed_at": now_utc()},
                 )
                 connection.execute(
                     text(
                         """
                         INSERT INTO mastery_evidence
                         (id, course_id, task_id, evidence_type, payload_json, created_at)
-                        VALUES (:id, 'cs-local-starter', 'starter-lab', 'lab_test',
+                        VALUES (:id, :course_id, :task_id, 'lab_test',
                                 :payload_json, :created_at)
                         """
                     ),
                     {
                         "id": str(uuid.uuid4()),
+                        "course_id": course_id,
+                        "task_id": task_id,
                         "payload_json": json.dumps(
                             {
                                 "test_run_id": run_id,
@@ -938,6 +1143,25 @@ class LabService:
                         "created_at": now_utc(),
                     },
                 )
+                if run.learning_task_id:
+                    connection.execute(
+                        text(
+                            """
+                            INSERT OR IGNORE INTO review_tasks
+                            (id, course_id, prompt, status, due_at)
+                            VALUES (:id, :course_id, :prompt, 'pending', :due_at)
+                            """
+                        ),
+                        {
+                            "id": f"review-{task_id}",
+                            "course_id": course_id,
+                            "prompt": (
+                                "不查看旧代码：说明实验通过依赖的两个环境事实，"
+                                "并写出遇到运行失败时先收集的三条现象。"
+                            ),
+                            "due_at": now_utc() + timedelta(days=2),
+                        },
+                    )
             elif passed and run and run.kind == "test" and run.runner_type == "notebook":
                 connection.execute(
                     text(
@@ -972,7 +1196,7 @@ class LabService:
                 text(
                     """
                     SELECT id, workspace_id, snapshot_id, job_id, kind, status, score,
-                           max_score, public_summary_json, error_code, created_at,
+                           max_score, public_summary_json, runner_image_digest, error_code, created_at,
                            started_at, finished_at
                     FROM test_runs WHERE id = :id
                     """

@@ -16,7 +16,7 @@ from sqlalchemy import Engine, text
 
 
 BACKUP_SCHEMA_VERSION = 1
-INCLUDED_ROOTS = ("snapshots", "transfer-staging")
+INCLUDED_ROOTS = ("snapshots", "transfer-staging", "user-documents")
 
 
 class BackupRejected(ValueError):
@@ -230,6 +230,8 @@ class BackupService:
                 if relative.as_posix() == "m0-runtime.json"
                 else "code_snapshot"
                 if relative.parts[0] == "snapshots"
+                else "user_document"
+                if relative.parts[0] == "user-documents"
                 else "transfer_snapshot"
             )
             records.append(
@@ -312,14 +314,39 @@ class BackupService:
                 row[0]
                 for row in database.execute("SELECT id FROM workspace_snapshots").fetchall()
             ]
+            has_user_documents = database.execute(
+                """
+                SELECT 1
+                FROM sqlite_master
+                WHERE type = 'table' AND name = 'user_documents'
+                """
+            ).fetchone()
+            document_records = (
+                database.execute(
+                    """
+                    SELECT d.id, f.relative_path, f.sha256, f.size_bytes
+                    FROM user_documents d
+                    JOIN file_records f ON f.id = d.file_record_id
+                    """
+                ).fetchall()
+                if has_user_documents
+                else []
+            )
         for snapshot_id in snapshot_ids:
             for name in ("solution.py", "manifest.json"):
                 relative = f"snapshots/{snapshot_id}/{name}"
                 if relative not in declared_paths:
                     raise BackupRejected("备份缺少评分所需的不可变快照文件。")
+        for _document_id, relative, digest, size_bytes in document_records:
+            if relative not in declared_paths:
+                raise BackupRejected("备份缺少已导入的本地教材文件。")
+            candidate = backup_dir / relative
+            if candidate.stat().st_size != int(size_bytes) or _sha256(candidate) != digest:
+                raise BackupRejected("备份中的本地教材与文件记录不一致。")
         return {
             "database_integrity": "ok",
             "foreign_key_issues": 0,
             "snapshot_reference_count": len(snapshot_ids),
+            "document_reference_count": len(document_records),
             "file_count": len(declared_paths),
         }

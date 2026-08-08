@@ -1,0 +1,437 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 129,
+      "nonEmptyLines": 117,
+      "functions": [
+        {
+          "name": "StatusDot",
+          "startLine": 5,
+          "endLine": 7,
+          "params": [
+            "{ state }"
+          ]
+        },
+        {
+          "name": "App",
+          "startLine": 9,
+          "endLine": 129,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "App",
+          "line": 9,
+          "isDefault": true
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "App",
+          "callee": "useState",
+          "lineNumber": 10
+        },
+        {
+          "caller": "App",
+          "callee": "useState",
+          "lineNumber": 11
+        },
+        {
+          "caller": "App",
+          "callee": "useState",
+          "lineNumber": 12
+        },
+        {
+          "caller": "App",
+          "callee": "useState",
+          "lineNumber": 13
+        },
+        {
+          "caller": "App",
+          "callee": "useCallback",
+          "lineNumber": 15
+        },
+        {
+          "caller": "App",
+          "callee": "getHealth",
+          "lineNumber": 17
+        },
+        {
+          "caller": "App",
+          "callee": "setHealth",
+          "lineNumber": 18
+        },
+        {
+          "caller": "App",
+          "callee": "setSystem",
+          "lineNumber": 20
+        },
+        {
+          "caller": "App",
+          "callee": "getSystemStatus",
+          "lineNumber": 20
+        },
+        {
+          "caller": "App",
+          "callee": "setMessage",
+          "lineNumber": 21
+        },
+        {
+          "caller": "App",
+          "callee": "setMessage",
+          "lineNumber": 23
+        },
+        {
+          "caller": "App",
+          "callee": "setMessage",
+          "lineNumber": 26
+        },
+        {
+          "caller": "App",
+          "callee": "useEffect",
+          "lineNumber": 30
+        },
+        {
+          "caller": "App",
+          "callee": "refresh",
+          "lineNumber": 31
+        },
+        {
+          "caller": "App",
+          "callee": "window.setInterval",
+          "lineNumber": 32
+        },
+        {
+          "caller": "App",
+          "callee": "refresh",
+          "lineNumber": 32
+        },
+        {
+          "caller": "App",
+          "callee": "window.clearInterval",
+          "lineNumber": 33
+        },
+        {
+          "caller": "App",
+          "callee": "useEffect",
+          "lineNumber": 36
+        },
+        {
+          "caller": "App",
+          "callee": "[\"completed\", \"cancelled\", \"failed\", \"interrupted\"].includes",
+          "lineNumber": 37
+        },
+        {
+          "caller": "App",
+          "callee": "window.setInterval",
+          "lineNumber": 38
+        },
+        {
+          "caller": "App",
+          "callee": "setJob",
+          "lineNumber": 40
+        },
+        {
+          "caller": "App",
+          "callee": "getJob",
+          "lineNumber": 40
+        },
+        {
+          "caller": "App",
+          "callee": "window.clearInterval",
+          "lineNumber": 45
+        },
+        {
+          "caller": "startProbe",
+          "callee": "createProbeJob",
+          "lineNumber": 50
+        },
+        {
+          "caller": "startProbe",
+          "callee": "setJob",
+          "lineNumber": 51
+        },
+        {
+          "caller": "startProbe",
+          "callee": "getJob",
+          "lineNumber": 51
+        },
+        {
+          "caller": "startProbe",
+          "callee": "setMessage",
+          "lineNumber": 52
+        },
+        {
+          "caller": "startProbe",
+          "callee": "setMessage",
+          "lineNumber": 54
+        },
+        {
+          "caller": "stopProbe",
+          "callee": "setJob",
+          "lineNumber": 61
+        },
+        {
+          "caller": "stopProbe",
+          "callee": "cancelJob",
+          "lineNumber": 61
+        },
+        {
+          "caller": "stopProbe",
+          "callee": "setMessage",
+          "lineNumber": 62
+        },
+        {
+          "caller": "stopProbe",
+          "callee": "setMessage",
+          "lineNumber": 64
+        },
+        {
+          "caller": "App",
+          "callee": "refresh",
+          "lineNumber": 118
+        },
+        {
+          "caller": "App",
+          "callee": "[\"completed\", \"cancelled\", \"failed\", \"interrupted\"].includes",
+          "lineNumber": 119
+        },
+        {
+          "caller": "App",
+          "callee": "stopProbe",
+          "lineNumber": 120
+        },
+        {
+          "caller": "App",
+          "callee": "startProbe",
+          "lineNumber": 122
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 92,
+      "nonEmptyLines": 81,
+      "functions": [
+        {
+          "name": "runtimeConfig",
+          "startLine": 41,
+          "endLine": 48,
+          "params": []
+        },
+        {
+          "name": "apiBaseUrl",
+          "startLine": 50,
+          "endLine": 52,
+          "params": []
+        },
+        {
+          "name": "request",
+          "startLine": 54,
+          "endLine": 65,
+          "params": [
+            "path",
+            "init"
+          ]
+        },
+        {
+          "name": "getHealth",
+          "startLine": 67,
+          "endLine": 72,
+          "params": []
+        },
+        {
+          "name": "getSystemStatus",
+          "startLine": 74,
+          "endLine": 76,
+          "params": []
+        },
+        {
+          "name": "createProbeJob",
+          "startLine": 78,
+          "endLine": 84,
+          "params": []
+        },
+        {
+          "name": "getJob",
+          "startLine": 86,
+          "endLine": 88,
+          "params": [
+            "id"
+          ]
+        },
+        {
+          "name": "cancelJob",
+          "startLine": 90,
+          "endLine": 92,
+          "params": [
+            "id"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "getHealth",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "getSystemStatus",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "createProbeJob",
+          "line": 78,
+          "isDefault": false
+        },
+        {
+          "name": "getJob",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "cancelJob",
+          "line": 90,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "apiBaseUrl",
+          "callee": "runtimeConfig",
+          "lineNumber": 51
+        },
+        {
+          "caller": "request",
+          "callee": "headers.set",
+          "lineNumber": 56
+        },
+        {
+          "caller": "request",
+          "callee": "runtimeConfig",
+          "lineNumber": 57
+        },
+        {
+          "caller": "request",
+          "callee": "headers.set",
+          "lineNumber": 58
+        },
+        {
+          "caller": "request",
+          "callee": "fetch",
+          "lineNumber": 59
+        },
+        {
+          "caller": "request",
+          "callee": "apiBaseUrl",
+          "lineNumber": 59
+        },
+        {
+          "caller": "request",
+          "callee": "response.json().catch",
+          "lineNumber": 61
+        },
+        {
+          "caller": "request",
+          "callee": "response.json",
+          "lineNumber": 61
+        },
+        {
+          "caller": "request",
+          "callee": "response.json",
+          "lineNumber": 64
+        },
+        {
+          "caller": "getHealth",
+          "callee": "fetch(`${apiBaseUrl().replace(/\\/$/, \"\")}/healthz`).then",
+          "lineNumber": 68
+        },
+        {
+          "caller": "getHealth",
+          "callee": "fetch",
+          "lineNumber": 68
+        },
+        {
+          "caller": "getHealth",
+          "callee": "apiBaseUrl().replace",
+          "lineNumber": 68
+        },
+        {
+          "caller": "getHealth",
+          "callee": "apiBaseUrl",
+          "lineNumber": 68
+        },
+        {
+          "caller": "getHealth",
+          "callee": "response.json",
+          "lineNumber": 70
+        },
+        {
+          "caller": "getSystemStatus",
+          "callee": "request",
+          "lineNumber": 75
+        },
+        {
+          "caller": "createProbeJob",
+          "callee": "request",
+          "lineNumber": 79
+        },
+        {
+          "caller": "createProbeJob",
+          "callee": "crypto.randomUUID",
+          "lineNumber": 81
+        },
+        {
+          "caller": "createProbeJob",
+          "callee": "JSON.stringify",
+          "lineNumber": 82
+        },
+        {
+          "caller": "getJob",
+          "callee": "request",
+          "lineNumber": 87
+        },
+        {
+          "caller": "cancelJob",
+          "callee": "request",
+          "lineNumber": 91
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "apps/desktop/src/main.tsx",
+      "language": "typescript",
+      "fileCategory": "code",
+      "totalLines": 9,
+      "nonEmptyLines": 8,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

@@ -8,6 +8,9 @@ lessons:
     objective_refs:
       - "course://objective/u0-explain-learning-evidence"
       - "course://objective/u0-run-python"
+    delayed_review:
+      delay_days: 2
+      prompt: "不查看笔记：分别举出一个“只接触内容”的行为和一个“能证明独立应用”的行为，再说明判断 Python 环境可用需要核对的两个事实。"
     stages:
       - key: "retrieval"
         estimated_minutes: 5
@@ -21,9 +24,6 @@ lessons:
       - key: "practice"
         estimated_minutes: 7
         assessment_group_ref: "course://assessment-group/u00-readiness-check"
-      - key: "lab"
-        estimated_minutes: 15
-        lab_ref: "course://lab/u00-environment-check"
       - key: "reflection"
         estimated_minutes: 5
         resource_refs:

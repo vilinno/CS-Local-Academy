@@ -17,6 +17,10 @@ from academy_core.course_packages import (  # noqa: E402
     validate_package_files,
     validate_relative_path,
 )
+try:  # noqa: E402
+    from .course_learning_audit import audit_learning_package
+except ImportError:  # pragma: no cover - direct script execution
+    from course_learning_audit import audit_learning_package
 
 
 SCHEMA_PATH = ROOT / "packages" / "course-schema" / "schema" / "1.0" / "course.schema.json"
@@ -92,8 +96,23 @@ def lock(course_dir: Path) -> dict:
     return lock_body
 
 
-def pack(course_dir: Path, output: Path) -> None:
+def learning_audit(course_dir: Path, *, required_units: list[str] | None = None) -> dict:
+    document, files = load_course(course_dir)
+    return audit_learning_package(document, files, required_units=required_units)
+
+
+def pack(
+    course_dir: Path,
+    output: Path,
+    *,
+    learning_gate: bool = False,
+    required_units: list[str] | None = None,
+) -> None:
     validate(course_dir, strict=True)
+    if learning_gate:
+        audit = learning_audit(course_dir, required_units=required_units)
+        if not audit["passed"]:
+            raise ValueError("learning evidence audit failed: " + "; ".join(audit["errors"]))
     if not (course_dir / "package.lock").is_file():
         raise ValueError("package.lock is required")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -116,6 +135,28 @@ def main() -> int:
     pack_parser = subparsers.add_parser("pack")
     pack_parser.add_argument("directory", type=Path)
     pack_parser.add_argument("--out", required=True, type=Path)
+    pack_parser.add_argument(
+        "--learning-gate",
+        action="store_true",
+        help="要求每个要求单元具备真实学习证据链后才打包",
+    )
+    pack_parser.add_argument(
+        "--required-unit",
+        action="append",
+        default=None,
+        help="覆盖课程 completion.required_units；可重复指定",
+    )
+    audit_parser = subparsers.add_parser(
+        "audit-learning",
+        help="审计课程包是否具备可执行的真实学习证据链",
+    )
+    audit_parser.add_argument("directory", type=Path)
+    audit_parser.add_argument(
+        "--required-unit",
+        action="append",
+        default=None,
+        help="覆盖课程 completion.required_units；可重复指定",
+    )
     args = parser.parse_args()
     try:
         if args.command == "validate":
@@ -124,8 +165,20 @@ def main() -> int:
             result = validate(args.directory.resolve(), strict=False)
         elif args.command == "lock":
             result = lock(args.directory.resolve())
+        elif args.command == "audit-learning":
+            result = learning_audit(
+                args.directory.resolve(),
+                required_units=args.required_unit,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["passed"] else 2
         else:
-            pack(args.directory.resolve(), args.out.resolve())
+            pack(
+                args.directory.resolve(),
+                args.out.resolve(),
+                learning_gate=args.learning_gate,
+                required_units=args.required_unit,
+            )
             result = {"output": str(args.out.resolve())}
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

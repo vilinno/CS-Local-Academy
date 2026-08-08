@@ -1,0 +1,2453 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "services/academy-core/academy_core/auth.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 28,
+      "nonEmptyLines": 20,
+      "functions": [
+        {
+          "name": "bearer_token",
+          "startLine": 8,
+          "endLine": 13,
+          "params": [
+            "request"
+          ]
+        },
+        {
+          "name": "token_matches",
+          "startLine": 16,
+          "endLine": 19,
+          "params": [
+            "provided",
+            "expected"
+          ]
+        },
+        {
+          "name": "request_origin_allowed",
+          "startLine": 22,
+          "endLine": 28,
+          "params": [
+            "request",
+            "allowed_origins",
+            "test_mode"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "bearer_token",
+          "line": 8,
+          "isDefault": false
+        },
+        {
+          "name": "token_matches",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "request_origin_allowed",
+          "line": 22,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "bearer_token",
+          "callee": "request.headers.get",
+          "lineNumber": 9
+        },
+        {
+          "caller": "bearer_token",
+          "callee": "value.partition",
+          "lineNumber": 10
+        },
+        {
+          "caller": "bearer_token",
+          "callee": "scheme.lower",
+          "lineNumber": 11
+        },
+        {
+          "caller": "token_matches",
+          "callee": "secrets.compare_digest",
+          "lineNumber": 19
+        },
+        {
+          "caller": "token_matches",
+          "callee": "provided.encode",
+          "lineNumber": 19
+        },
+        {
+          "caller": "token_matches",
+          "callee": "expected.encode",
+          "lineNumber": 19
+        },
+        {
+          "caller": "request_origin_allowed",
+          "callee": "request.headers.get",
+          "lineNumber": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/config.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 60,
+      "nonEmptyLines": 55,
+      "classes": [
+        {
+          "name": "Settings",
+          "startLine": 10,
+          "endLine": 60,
+          "methods": [
+            "from_env"
+          ],
+          "properties": [
+            "data_dir",
+            "ui_token",
+            "core_token",
+            "host",
+            "port",
+            "api_version",
+            "app_version",
+            "emit_ready",
+            "test_mode",
+            "allowed_origins"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "Settings",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "from_env",
+          "callee": "Path",
+          "lineNumber": 35
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 36
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 41
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 44
+        },
+        {
+          "caller": "from_env",
+          "callee": "tuple",
+          "lineNumber": 46
+        },
+        {
+          "caller": "from_env",
+          "callee": "origin.strip",
+          "lineNumber": 47
+        },
+        {
+          "caller": "from_env",
+          "callee": "raw_origins.split",
+          "lineNumber": 47
+        },
+        {
+          "caller": "from_env",
+          "callee": "origin.strip",
+          "lineNumber": 47
+        },
+        {
+          "caller": "from_env",
+          "callee": "cls",
+          "lineNumber": 49
+        },
+        {
+          "caller": "from_env",
+          "callee": "configured_data_dir.resolve",
+          "lineNumber": 50
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "from_env",
+          "callee": "secrets.token_hex",
+          "lineNumber": 51
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 52
+        },
+        {
+          "caller": "from_env",
+          "callee": "secrets.token_hex",
+          "lineNumber": 52
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 53
+        },
+        {
+          "caller": "from_env",
+          "callee": "int",
+          "lineNumber": 54
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 54
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 55
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 56
+        },
+        {
+          "caller": "from_env",
+          "callee": "os.environ.get",
+          "lineNumber": 57
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/database.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 69,
+      "nonEmptyLines": 55,
+      "functions": [
+        {
+          "name": "sqlite_version_tuple",
+          "startLine": 16,
+          "endLine": 20,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "wal_supported",
+          "startLine": 23,
+          "endLine": 25,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "_alembic_config",
+          "startLine": 36,
+          "endLine": 41,
+          "params": [
+            "database_path"
+          ]
+        },
+        {
+          "name": "initialize_database",
+          "startLine": 44,
+          "endLine": 69,
+          "params": [
+            "database_path"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "DatabaseInfo",
+          "startLine": 29,
+          "endLine": 33,
+          "methods": [],
+          "properties": [
+            "path",
+            "sqlite_version",
+            "journal_mode",
+            "wal_supported"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "sqlite_version_tuple",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "wal_supported",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "DatabaseInfo",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "_alembic_config",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "initialize_database",
+          "line": 44,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sqlite_version_tuple",
+          "callee": "raw.split",
+          "lineNumber": 18
+        },
+        {
+          "caller": "sqlite_version_tuple",
+          "callee": "int",
+          "lineNumber": 19
+        },
+        {
+          "caller": "sqlite_version_tuple",
+          "callee": "tuple",
+          "lineNumber": 20
+        },
+        {
+          "caller": "wal_supported",
+          "callee": "sqlite_version_tuple",
+          "lineNumber": 24
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "Path(__file__).resolve",
+          "lineNumber": 37
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "Path",
+          "lineNumber": 37
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "Config",
+          "lineNumber": 38
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "str",
+          "lineNumber": 38
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "config.set_main_option",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "str",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "config.set_main_option",
+          "lineNumber": 40
+        },
+        {
+          "caller": "_alembic_config",
+          "callee": "database_path.as_posix",
+          "lineNumber": 40
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "database_path.parent.mkdir",
+          "lineNumber": 45
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "create_engine",
+          "lineNumber": 46
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "database_path.as_posix",
+          "lineNumber": 47
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "engine.begin",
+          "lineNumber": 51
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 52
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 52
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 53
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 53
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 54
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 54
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "wal_supported",
+          "lineNumber": 55
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 56
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 56
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 58
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 58
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "command.upgrade",
+          "lineNumber": 59
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "_alembic_config",
+          "lineNumber": 59
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "engine.connect",
+          "lineNumber": 60
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 61
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 61
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "str",
+          "lineNumber": 62
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "version.scalar_one",
+          "lineNumber": 62
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "str",
+          "lineNumber": 63
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute(text(\"PRAGMA journal_mode\")).scalar_one",
+          "lineNumber": 63
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "connection.execute",
+          "lineNumber": 63
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "text",
+          "lineNumber": 63
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "DatabaseInfo",
+          "lineNumber": 64
+        },
+        {
+          "caller": "initialize_database",
+          "callee": "wal_supported",
+          "lineNumber": 68
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 4,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/errors.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 29,
+      "nonEmptyLines": 25,
+      "functions": [
+        {
+          "name": "error_response",
+          "startLine": 9,
+          "endLine": 29,
+          "params": [
+            "request",
+            "code",
+            "message",
+            "status_code",
+            "details",
+            "action"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "error_response",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "error_response",
+          "callee": "JSONResponse",
+          "lineNumber": 18
+        },
+        {
+          "caller": "error_response",
+          "callee": "request.headers.get",
+          "lineNumber": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/jobs.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 95,
+      "nonEmptyLines": 79,
+      "functions": [
+        {
+          "name": "request_hash",
+          "startLine": 20,
+          "endLine": 23,
+          "params": [
+            "payload"
+          ]
+        },
+        {
+          "name": "event_frame",
+          "startLine": 93,
+          "endLine": 95,
+          "params": [
+            "event"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "DemoJobService",
+          "startLine": 26,
+          "endLine": 90,
+          "methods": [
+            "__init__",
+            "create",
+            "_run",
+            "get",
+            "cancel",
+            "retry",
+            "public_job"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "request_hash",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "DemoJobService",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "event_frame",
+          "line": 93,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "request_hash",
+          "callee": "hashlib.sha256(\n        json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")).encode(\"utf-8\")\n    ).hexdigest",
+          "lineNumber": 21
+        },
+        {
+          "caller": "request_hash",
+          "callee": "hashlib.sha256",
+          "lineNumber": 21
+        },
+        {
+          "caller": "request_hash",
+          "callee": "json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")).encode",
+          "lineNumber": 22
+        },
+        {
+          "caller": "request_hash",
+          "callee": "json.dumps",
+          "lineNumber": 22
+        },
+        {
+          "caller": "create",
+          "callee": "self.store.create_job",
+          "lineNumber": 32
+        },
+        {
+          "caller": "create",
+          "callee": "str",
+          "lineNumber": 33
+        },
+        {
+          "caller": "create",
+          "callee": "payload.get",
+          "lineNumber": 33
+        },
+        {
+          "caller": "create",
+          "callee": "request_hash",
+          "lineNumber": 34
+        },
+        {
+          "caller": "create",
+          "callee": "asyncio.create_task",
+          "lineNumber": 38
+        },
+        {
+          "caller": "create",
+          "callee": "self._run",
+          "lineNumber": 38
+        },
+        {
+          "caller": "create",
+          "callee": "self.public_job",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.update_job",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_run",
+          "callee": "utc_now",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.append_event",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_run",
+          "callee": "max",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_run",
+          "callee": "min",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_run",
+          "callee": "int",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_run",
+          "callee": "payload.get",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_run",
+          "callee": "range",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_run",
+          "callee": "asyncio.sleep",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.get_job",
+          "lineNumber": 47
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.update_job",
+          "lineNumber": 51
+        },
+        {
+          "caller": "_run",
+          "callee": "utc_now",
+          "lineNumber": 51
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.append_event",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_run",
+          "callee": "int",
+          "lineNumber": 54
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.update_job",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.append_event",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.update_job",
+          "lineNumber": 57
+        },
+        {
+          "caller": "_run",
+          "callee": "utc_now",
+          "lineNumber": 61
+        },
+        {
+          "caller": "_run",
+          "callee": "self.store.append_event",
+          "lineNumber": 64
+        },
+        {
+          "caller": "get",
+          "callee": "self.store.get_job",
+          "lineNumber": 67
+        },
+        {
+          "caller": "get",
+          "callee": "self.public_job",
+          "lineNumber": 68
+        },
+        {
+          "caller": "cancel",
+          "callee": "self.store.get_job",
+          "lineNumber": 71
+        },
+        {
+          "caller": "cancel",
+          "callee": "KeyError",
+          "lineNumber": 73
+        },
+        {
+          "caller": "cancel",
+          "callee": "self.public_job",
+          "lineNumber": 75
+        },
+        {
+          "caller": "cancel",
+          "callee": "self.store.update_job",
+          "lineNumber": 76
+        },
+        {
+          "caller": "cancel",
+          "callee": "self.store.append_event",
+          "lineNumber": 77
+        },
+        {
+          "caller": "cancel",
+          "callee": "self.get",
+          "lineNumber": 78
+        },
+        {
+          "caller": "retry",
+          "callee": "self.store.get_job",
+          "lineNumber": 81
+        },
+        {
+          "caller": "retry",
+          "callee": "job.get",
+          "lineNumber": 82
+        },
+        {
+          "caller": "retry",
+          "callee": "ValueError",
+          "lineNumber": 83
+        },
+        {
+          "caller": "retry",
+          "callee": "self.create",
+          "lineNumber": 84
+        },
+        {
+          "caller": "public_job",
+          "callee": "job.items",
+          "lineNumber": 90
+        },
+        {
+          "caller": "event_frame",
+          "callee": "json.dumps",
+          "lineNumber": 94
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/main.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 387,
+      "nonEmptyLines": 335,
+      "functions": [
+        {
+          "name": "_free_port",
+          "startLine": 80,
+          "endLine": 83,
+          "params": [
+            "host"
+          ]
+        },
+        {
+          "name": "_safe_token_for_test",
+          "startLine": 86,
+          "endLine": 87,
+          "params": [
+            "settings"
+          ]
+        },
+        {
+          "name": "create_app",
+          "startLine": 90,
+          "endLine": 372,
+          "params": [
+            "settings"
+          ]
+        },
+        {
+          "name": "run",
+          "startLine": 378,
+          "endLine": 383,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "JobRequest",
+          "startLine": 29,
+          "endLine": 31,
+          "methods": [],
+          "properties": [
+            "job_type",
+            "steps"
+          ]
+        },
+        {
+          "name": "CredentialLeaseRequest",
+          "startLine": 34,
+          "endLine": 38,
+          "methods": [],
+          "properties": [
+            "provider_id",
+            "job_id",
+            "secret",
+            "expires_in_seconds"
+          ]
+        },
+        {
+          "name": "FileHandleRequest",
+          "startLine": 41,
+          "endLine": 44,
+          "methods": [],
+          "properties": [
+            "category",
+            "display_name",
+            "expires_in_seconds"
+          ]
+        },
+        {
+          "name": "TransferPreviewRequest",
+          "startLine": 47,
+          "endLine": 51,
+          "methods": [],
+          "properties": [
+            "purpose",
+            "provider",
+            "model",
+            "items"
+          ]
+        },
+        {
+          "name": "TransferConsumeRequest",
+          "startLine": 54,
+          "endLine": 57,
+          "methods": [],
+          "properties": [
+            "provider",
+            "model",
+            "manifest_hash"
+          ]
+        },
+        {
+          "name": "Runtime",
+          "startLine": 60,
+          "endLine": 77,
+          "methods": [
+            "__init__"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "JobRequest",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "CredentialLeaseRequest",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "FileHandleRequest",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "TransferPreviewRequest",
+          "line": 47,
+          "isDefault": false
+        },
+        {
+          "name": "TransferConsumeRequest",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "Runtime",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "_free_port",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "_safe_token_for_test",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "create_app",
+          "line": 90,
+          "isDefault": false
+        },
+        {
+          "name": "run",
+          "line": 378,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "settings.data_dir.mkdir",
+          "lineNumber": 63
+        },
+        {
+          "caller": "__init__",
+          "callee": "initialize_database",
+          "lineNumber": 64
+        },
+        {
+          "caller": "__init__",
+          "callee": "RuntimeStore",
+          "lineNumber": 65
+        },
+        {
+          "caller": "__init__",
+          "callee": "self.store.reconcile_jobs",
+          "lineNumber": 66
+        },
+        {
+          "caller": "__init__",
+          "callee": "DemoJobService",
+          "lineNumber": 67
+        },
+        {
+          "caller": "__init__",
+          "callee": "TransferPreviewManager",
+          "lineNumber": 68
+        },
+        {
+          "caller": "__init__",
+          "callee": "fixed_workspace_path.mkdir",
+          "lineNumber": 73
+        },
+        {
+          "caller": "__init__",
+          "callee": "str",
+          "lineNumber": 75
+        },
+        {
+          "caller": "_free_port",
+          "callee": "socket.socket",
+          "lineNumber": 81
+        },
+        {
+          "caller": "_free_port",
+          "callee": "sock.bind",
+          "lineNumber": 82
+        },
+        {
+          "caller": "_free_port",
+          "callee": "int",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_free_port",
+          "callee": "sock.getsockname",
+          "lineNumber": 83
+        },
+        {
+          "caller": "create_app",
+          "callee": "Settings.from_env",
+          "lineNumber": 91
+        },
+        {
+          "caller": "create_app",
+          "callee": "Runtime",
+          "lineNumber": 95
+        },
+        {
+          "caller": "create_app",
+          "callee": "type",
+          "lineNumber": 97
+        },
+        {
+          "caller": "lifespan",
+          "callee": "print",
+          "lineNumber": 102
+        },
+        {
+          "caller": "lifespan",
+          "callee": "json.dumps",
+          "lineNumber": 103
+        },
+        {
+          "caller": "lifespan",
+          "callee": "__import__(\"os\").getpid",
+          "lineNumber": 107
+        },
+        {
+          "caller": "lifespan",
+          "callee": "__import__",
+          "lineNumber": 107
+        },
+        {
+          "caller": "create_app",
+          "callee": "FastAPI",
+          "lineNumber": 117
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.add_middleware",
+          "lineNumber": 121
+        },
+        {
+          "caller": "create_app",
+          "callee": "list",
+          "lineNumber": 123
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "get_openapi",
+          "lineNumber": 132
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "document.setdefault(\"components\", {}).setdefault",
+          "lineNumber": 138
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "document.setdefault",
+          "lineNumber": 138
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "document[\"components\"][\"securitySchemes\"].update",
+          "lineNumber": 139
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "document.get(\"paths\", {}).items",
+          "lineNumber": 145
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "document.get",
+          "lineNumber": 145
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "path.startswith",
+          "lineNumber": 146
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "operations.values",
+          "lineNumber": 147
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "isinstance",
+          "lineNumber": 148
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "path.startswith",
+          "lineNumber": 150
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "operations.values",
+          "lineNumber": 151
+        },
+        {
+          "caller": "custom_openapi",
+          "callee": "isinstance",
+          "lineNumber": 152
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.middleware",
+          "lineNumber": 159
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "request_origin_allowed",
+          "lineNumber": 162
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "error_response",
+          "lineNumber": 163
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "call_next",
+          "lineNumber": 165
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "request.headers.get",
+          "lineNumber": 167
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "host.startswith",
+          "lineNumber": 168
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "host.startswith",
+          "lineNumber": 168
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "error_response",
+          "lineNumber": 169
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "path.startswith",
+          "lineNumber": 170
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "token_matches",
+          "lineNumber": 170
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "bearer_token",
+          "lineNumber": 170
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "error_response",
+          "lineNumber": 171
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "path.startswith",
+          "lineNumber": 172
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "token_matches",
+          "lineNumber": 172
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "bearer_token",
+          "lineNumber": 172
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "error_response",
+          "lineNumber": 173
+        },
+        {
+          "caller": "security_boundary",
+          "callee": "call_next",
+          "lineNumber": 174
+        },
+        {
+          "caller": "require_runtime",
+          "callee": "RuntimeError",
+          "lineNumber": 179
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 182
+        },
+        {
+          "caller": "healthz",
+          "callee": "JSONResponse",
+          "lineNumber": 185
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 188
+        },
+        {
+          "caller": "system_status",
+          "callee": "require_runtime",
+          "lineNumber": 190
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 204
+        },
+        {
+          "caller": "test_tokens",
+          "callee": "error_response",
+          "lineNumber": 207
+        },
+        {
+          "caller": "test_tokens",
+          "callee": "_safe_token_for_test",
+          "lineNumber": 208
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 210
+        },
+        {
+          "caller": "create_job",
+          "callee": "require_runtime",
+          "lineNumber": 212
+        },
+        {
+          "caller": "create_job",
+          "callee": "request.headers.get",
+          "lineNumber": 213
+        },
+        {
+          "caller": "create_job",
+          "callee": "runtime_value.jobs.create",
+          "lineNumber": 214
+        },
+        {
+          "caller": "create_job",
+          "callee": "payload.model_dump",
+          "lineNumber": 214
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 217
+        },
+        {
+          "caller": "get_job",
+          "callee": "require_runtime",
+          "lineNumber": 219
+        },
+        {
+          "caller": "get_job",
+          "callee": "runtime_value.jobs.get",
+          "lineNumber": 220
+        },
+        {
+          "caller": "get_job",
+          "callee": "error_response",
+          "lineNumber": 222
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 225
+        },
+        {
+          "caller": "cancel_job",
+          "callee": "require_runtime",
+          "lineNumber": 227
+        },
+        {
+          "caller": "cancel_job",
+          "callee": "runtime_value.jobs.cancel",
+          "lineNumber": 229
+        },
+        {
+          "caller": "cancel_job",
+          "callee": "error_response",
+          "lineNumber": 231
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 233
+        },
+        {
+          "caller": "retry_job",
+          "callee": "require_runtime",
+          "lineNumber": 235
+        },
+        {
+          "caller": "retry_job",
+          "callee": "runtime_value.jobs.retry",
+          "lineNumber": 237
+        },
+        {
+          "caller": "retry_job",
+          "callee": "error_response",
+          "lineNumber": 239
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 241
+        },
+        {
+          "caller": "job_events",
+          "callee": "require_runtime",
+          "lineNumber": 243
+        },
+        {
+          "caller": "job_events",
+          "callee": "runtime_value.jobs.get",
+          "lineNumber": 244
+        },
+        {
+          "caller": "job_events",
+          "callee": "error_response",
+          "lineNumber": 245
+        },
+        {
+          "caller": "job_events",
+          "callee": "int",
+          "lineNumber": 247
+        },
+        {
+          "caller": "job_events",
+          "callee": "request.headers.get",
+          "lineNumber": 247
+        },
+        {
+          "caller": "stream",
+          "callee": "runtime_value.store.events_after",
+          "lineNumber": 255
+        },
+        {
+          "caller": "stream",
+          "callee": "event_frame",
+          "lineNumber": 260
+        },
+        {
+          "caller": "stream",
+          "callee": "runtime_value.jobs.get",
+          "lineNumber": 263
+        },
+        {
+          "caller": "stream",
+          "callee": "asyncio.sleep",
+          "lineNumber": 266
+        },
+        {
+          "caller": "job_events",
+          "callee": "StreamingResponse",
+          "lineNumber": 268
+        },
+        {
+          "caller": "job_events",
+          "callee": "stream",
+          "lineNumber": 268
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 270
+        },
+        {
+          "caller": "create_credential_lease",
+          "callee": "require_runtime",
+          "lineNumber": 272
+        },
+        {
+          "caller": "create_credential_lease",
+          "callee": "runtime_value.jobs.get",
+          "lineNumber": 273
+        },
+        {
+          "caller": "create_credential_lease",
+          "callee": "error_response",
+          "lineNumber": 275
+        },
+        {
+          "caller": "create_credential_lease",
+          "callee": "secrets.token_hex",
+          "lineNumber": 276
+        },
+        {
+          "caller": "create_credential_lease",
+          "callee": "datetime.now",
+          "lineNumber": 281
+        },
+        {
+          "caller": "create_credential_lease",
+          "callee": "timedelta",
+          "lineNumber": 281
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 286
+        },
+        {
+          "caller": "consume_credential_lease",
+          "callee": "require_runtime",
+          "lineNumber": 288
+        },
+        {
+          "caller": "consume_credential_lease",
+          "callee": "runtime_value.leases.get",
+          "lineNumber": 289
+        },
+        {
+          "caller": "consume_credential_lease",
+          "callee": "datetime.now",
+          "lineNumber": 290
+        },
+        {
+          "caller": "consume_credential_lease",
+          "callee": "error_response",
+          "lineNumber": 291
+        },
+        {
+          "caller": "consume_credential_lease",
+          "callee": "len",
+          "lineNumber": 295
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 298
+        },
+        {
+          "caller": "create_file_handle",
+          "callee": "require_runtime",
+          "lineNumber": 300
+        },
+        {
+          "caller": "create_file_handle",
+          "callee": "secrets.token_hex",
+          "lineNumber": 301
+        },
+        {
+          "caller": "create_file_handle",
+          "callee": "datetime.now",
+          "lineNumber": 305
+        },
+        {
+          "caller": "create_file_handle",
+          "callee": "timedelta",
+          "lineNumber": 305
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 310
+        },
+        {
+          "caller": "editor_intent",
+          "callee": "require_runtime",
+          "lineNumber": 312
+        },
+        {
+          "caller": "editor_intent",
+          "callee": "error_response",
+          "lineNumber": 314
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 317
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "require_runtime",
+          "lineNumber": 319
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "error_response",
+          "lineNumber": 321
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "str",
+          "lineNumber": 324
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "item.get",
+          "lineNumber": 324
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "str",
+          "lineNumber": 325
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "item.get",
+          "lineNumber": 325
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "str(item.get(\"content\", \"\")).encode",
+          "lineNumber": 326
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "str",
+          "lineNumber": 326
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "item.get",
+          "lineNumber": 326
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "source_items.append",
+          "lineNumber": 327
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "runtime_value.transfer_manager.create",
+          "lineNumber": 328
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "runtime_value.store.create_transfer_preview",
+          "lineNumber": 334
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.get",
+          "lineNumber": 336
+        },
+        {
+          "caller": "get_transfer_preview",
+          "callee": "require_runtime",
+          "lineNumber": 338
+        },
+        {
+          "caller": "get_transfer_preview",
+          "callee": "runtime_value.store.get_transfer_preview",
+          "lineNumber": 339
+        },
+        {
+          "caller": "get_transfer_preview",
+          "callee": "error_response",
+          "lineNumber": 341
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 344
+        },
+        {
+          "caller": "approve_transfer_preview",
+          "callee": "require_runtime",
+          "lineNumber": 346
+        },
+        {
+          "caller": "approve_transfer_preview",
+          "callee": "runtime_value.store.get_transfer_preview",
+          "lineNumber": 347
+        },
+        {
+          "caller": "approve_transfer_preview",
+          "callee": "error_response",
+          "lineNumber": 348
+        },
+        {
+          "caller": "approve_transfer_preview",
+          "callee": "runtime_value.transfer_manager.approve",
+          "lineNumber": 350
+        },
+        {
+          "caller": "approve_transfer_preview",
+          "callee": "error_response",
+          "lineNumber": 352
+        },
+        {
+          "caller": "approve_transfer_preview",
+          "callee": "runtime_value.store.update_transfer_preview",
+          "lineNumber": 353
+        },
+        {
+          "caller": "create_app",
+          "callee": "app.post",
+          "lineNumber": 355
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "require_runtime",
+          "lineNumber": 357
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "runtime_value.store.get_transfer_preview",
+          "lineNumber": 358
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "error_response",
+          "lineNumber": 359
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "runtime_value.transfer_manager.consume",
+          "lineNumber": 361
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "error_response",
+          "lineNumber": 368
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "runtime_value.store.update_transfer_preview",
+          "lineNumber": 369
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "utc_now",
+          "lineNumber": 369
+        },
+        {
+          "caller": "consume_transfer_preview",
+          "callee": "len",
+          "lineNumber": 370
+        },
+        {
+          "caller": "run",
+          "callee": "Settings.from_env",
+          "lineNumber": 379
+        },
+        {
+          "caller": "run",
+          "callee": "Settings",
+          "lineNumber": 381
+        },
+        {
+          "caller": "run",
+          "callee": "_free_port",
+          "lineNumber": 381
+        },
+        {
+          "caller": "run",
+          "callee": "create_app",
+          "lineNumber": 382
+        },
+        {
+          "caller": "run",
+          "callee": "uvicorn.run",
+          "lineNumber": 383
+        }
+      ],
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 10,
+        "functionCount": 4,
+        "classCount": 6
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/storage/runtime.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 164,
+      "nonEmptyLines": 146,
+      "functions": [
+        {
+          "name": "utc_now",
+          "startLine": 13,
+          "endLine": 14,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "RuntimeStore",
+          "startLine": 17,
+          "endLine": 164,
+          "methods": [
+            "__init__",
+            "_load",
+            "_save",
+            "create_job",
+            "get_job",
+            "update_job",
+            "append_event",
+            "events_after",
+            "create_transfer_preview",
+            "get_transfer_preview",
+            "update_transfer_preview",
+            "reconcile_jobs"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "utc_now",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "RuntimeStore",
+          "line": 17,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "utc_now",
+          "callee": "datetime.now(timezone.utc).isoformat().replace",
+          "lineNumber": 14
+        },
+        {
+          "caller": "utc_now",
+          "callee": "datetime.now(timezone.utc).isoformat",
+          "lineNumber": 14
+        },
+        {
+          "caller": "utc_now",
+          "callee": "datetime.now",
+          "lineNumber": 14
+        },
+        {
+          "caller": "__init__",
+          "callee": "self.path.parent.mkdir",
+          "lineNumber": 26
+        },
+        {
+          "caller": "__init__",
+          "callee": "threading.RLock",
+          "lineNumber": 27
+        },
+        {
+          "caller": "__init__",
+          "callee": "self._load",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_load",
+          "callee": "self.path.exists",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_load",
+          "callee": "json.loads",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_load",
+          "callee": "self.path.read_text",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_load",
+          "callee": "isinstance",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_load",
+          "callee": "raw.get",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_load",
+          "callee": "isinstance",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_save",
+          "callee": "json.dumps",
+          "lineNumber": 49
+        },
+        {
+          "caller": "_save",
+          "callee": "tempfile.mkstemp",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_save",
+          "callee": "os.fdopen",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_save",
+          "callee": "handle.write",
+          "lineNumber": 53
+        },
+        {
+          "caller": "_save",
+          "callee": "handle.flush",
+          "lineNumber": 54
+        },
+        {
+          "caller": "_save",
+          "callee": "os.fsync",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_save",
+          "callee": "handle.fileno",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_save",
+          "callee": "os.replace",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_save",
+          "callee": "os.path.exists",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_save",
+          "callee": "os.unlink",
+          "lineNumber": 59
+        },
+        {
+          "caller": "create_job",
+          "callee": "self._state[\"idempotency\"].get",
+          "lineNumber": 64
+        },
+        {
+          "caller": "create_job",
+          "callee": "str",
+          "lineNumber": 67
+        },
+        {
+          "caller": "create_job",
+          "callee": "uuid.uuid7",
+          "lineNumber": 67
+        },
+        {
+          "caller": "create_job",
+          "callee": "hasattr",
+          "lineNumber": 67
+        },
+        {
+          "caller": "create_job",
+          "callee": "str",
+          "lineNumber": 67
+        },
+        {
+          "caller": "create_job",
+          "callee": "uuid.uuid4",
+          "lineNumber": 67
+        },
+        {
+          "caller": "create_job",
+          "callee": "utc_now",
+          "lineNumber": 74
+        },
+        {
+          "caller": "create_job",
+          "callee": "self.append_event",
+          "lineNumber": 84
+        },
+        {
+          "caller": "create_job",
+          "callee": "self._save",
+          "lineNumber": 85
+        },
+        {
+          "caller": "get_job",
+          "callee": "self._state[\"jobs\"].get",
+          "lineNumber": 90
+        },
+        {
+          "caller": "get_job",
+          "callee": "json.loads",
+          "lineNumber": 91
+        },
+        {
+          "caller": "get_job",
+          "callee": "json.dumps",
+          "lineNumber": 91
+        },
+        {
+          "caller": "update_job",
+          "callee": "job.update",
+          "lineNumber": 96
+        },
+        {
+          "caller": "update_job",
+          "callee": "self._save",
+          "lineNumber": 97
+        },
+        {
+          "caller": "update_job",
+          "callee": "json.loads",
+          "lineNumber": 98
+        },
+        {
+          "caller": "update_job",
+          "callee": "json.dumps",
+          "lineNumber": 98
+        },
+        {
+          "caller": "append_event",
+          "callee": "len",
+          "lineNumber": 103
+        },
+        {
+          "caller": "append_event",
+          "callee": "utc_now",
+          "lineNumber": 108
+        },
+        {
+          "caller": "append_event",
+          "callee": "job[\"events\"].append",
+          "lineNumber": 110
+        },
+        {
+          "caller": "append_event",
+          "callee": "self._save",
+          "lineNumber": 111
+        },
+        {
+          "caller": "append_event",
+          "callee": "json.loads",
+          "lineNumber": 112
+        },
+        {
+          "caller": "append_event",
+          "callee": "json.dumps",
+          "lineNumber": 112
+        },
+        {
+          "caller": "events_after",
+          "callee": "self._state[\"jobs\"].get",
+          "lineNumber": 116
+        },
+        {
+          "caller": "events_after",
+          "callee": "json.loads",
+          "lineNumber": 120
+        },
+        {
+          "caller": "events_after",
+          "callee": "json.dumps",
+          "lineNumber": 120
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "self._save",
+          "lineNumber": 128
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "json.loads",
+          "lineNumber": 129
+        },
+        {
+          "caller": "create_transfer_preview",
+          "callee": "json.dumps",
+          "lineNumber": 129
+        },
+        {
+          "caller": "get_transfer_preview",
+          "callee": "self._state[\"transfer_previews\"].get",
+          "lineNumber": 133
+        },
+        {
+          "caller": "get_transfer_preview",
+          "callee": "json.loads",
+          "lineNumber": 134
+        },
+        {
+          "caller": "get_transfer_preview",
+          "callee": "json.dumps",
+          "lineNumber": 134
+        },
+        {
+          "caller": "update_transfer_preview",
+          "callee": "value.update",
+          "lineNumber": 139
+        },
+        {
+          "caller": "update_transfer_preview",
+          "callee": "self._save",
+          "lineNumber": 140
+        },
+        {
+          "caller": "update_transfer_preview",
+          "callee": "json.loads",
+          "lineNumber": 141
+        },
+        {
+          "caller": "update_transfer_preview",
+          "callee": "json.dumps",
+          "lineNumber": 141
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "self._state[\"jobs\"].items",
+          "lineNumber": 146
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "job.update",
+          "lineNumber": 148
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "utc_now",
+          "lineNumber": 150
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "job[\"events\"].append",
+          "lineNumber": 153
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "len",
+          "lineNumber": 155
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "utc_now",
+          "lineNumber": 158
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "interrupted.append",
+          "lineNumber": 161
+        },
+        {
+          "caller": "reconcile_jobs",
+          "callee": "self._save",
+          "lineNumber": 163
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "services/academy-core/academy_core/transfers.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 129,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "_now",
+          "startLine": 13,
+          "endLine": 14,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "TransferItem",
+          "startLine": 18,
+          "endLine": 23,
+          "methods": [],
+          "properties": [
+            "name",
+            "category",
+            "content_hash",
+            "size_bytes",
+            "staging_path"
+          ]
+        },
+        {
+          "name": "TransferPreviewManager",
+          "startLine": 26,
+          "endLine": 129,
+          "methods": [
+            "__init__",
+            "create",
+            "approve",
+            "consume",
+            "public_view",
+            "_ensure_live"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_now",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "TransferItem",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "TransferPreviewManager",
+          "line": 26,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_now",
+          "callee": "datetime.now",
+          "lineNumber": 14
+        },
+        {
+          "caller": "__init__",
+          "callee": "self.staging_dir.mkdir",
+          "lineNumber": 31
+        },
+        {
+          "caller": "create",
+          "callee": "str",
+          "lineNumber": 43
+        },
+        {
+          "caller": "create",
+          "callee": "uuid.uuid4",
+          "lineNumber": 43
+        },
+        {
+          "caller": "create",
+          "callee": "secrets.token_hex",
+          "lineNumber": 46
+        },
+        {
+          "caller": "create",
+          "callee": "tempfile.NamedTemporaryFile",
+          "lineNumber": 48
+        },
+        {
+          "caller": "create",
+          "callee": "temporary.write",
+          "lineNumber": 53
+        },
+        {
+          "caller": "create",
+          "callee": "temporary.flush",
+          "lineNumber": 54
+        },
+        {
+          "caller": "create",
+          "callee": "os.fsync",
+          "lineNumber": 55
+        },
+        {
+          "caller": "create",
+          "callee": "temporary.fileno",
+          "lineNumber": 55
+        },
+        {
+          "caller": "create",
+          "callee": "Path",
+          "lineNumber": 56
+        },
+        {
+          "caller": "create",
+          "callee": "os.replace",
+          "lineNumber": 57
+        },
+        {
+          "caller": "create",
+          "callee": "hashlib.sha256(content).hexdigest",
+          "lineNumber": 58
+        },
+        {
+          "caller": "create",
+          "callee": "hashlib.sha256",
+          "lineNumber": 58
+        },
+        {
+          "caller": "create",
+          "callee": "item_records.append",
+          "lineNumber": 59
+        },
+        {
+          "caller": "create",
+          "callee": "len",
+          "lineNumber": 64
+        },
+        {
+          "caller": "create",
+          "callee": "str",
+          "lineNumber": 65
+        },
+        {
+          "caller": "create",
+          "callee": "hashlib.sha256(\n            __import__(\"json\").dumps(manifest, sort_keys=True, separators=(\",\", \":\")).encode(\"utf-8\")\n        ).hexdigest",
+          "lineNumber": 69
+        },
+        {
+          "caller": "create",
+          "callee": "hashlib.sha256",
+          "lineNumber": 69
+        },
+        {
+          "caller": "create",
+          "callee": "__import__(\"json\").dumps(manifest, sort_keys=True, separators=(\",\", \":\")).encode",
+          "lineNumber": 70
+        },
+        {
+          "caller": "create",
+          "callee": "__import__(\"json\").dumps",
+          "lineNumber": 70
+        },
+        {
+          "caller": "create",
+          "callee": "__import__",
+          "lineNumber": 70
+        },
+        {
+          "caller": "create",
+          "callee": "_now().isoformat",
+          "lineNumber": 80
+        },
+        {
+          "caller": "create",
+          "callee": "_now",
+          "lineNumber": 80
+        },
+        {
+          "caller": "create",
+          "callee": "(_now() + timedelta(seconds=ttl_seconds)).isoformat",
+          "lineNumber": 81
+        },
+        {
+          "caller": "create",
+          "callee": "_now",
+          "lineNumber": 81
+        },
+        {
+          "caller": "create",
+          "callee": "timedelta",
+          "lineNumber": 81
+        },
+        {
+          "caller": "create",
+          "callee": "secrets.token_hex",
+          "lineNumber": 82
+        },
+        {
+          "caller": "create",
+          "callee": "self.public_view",
+          "lineNumber": 85
+        },
+        {
+          "caller": "approve",
+          "callee": "self._ensure_live",
+          "lineNumber": 89
+        },
+        {
+          "caller": "approve",
+          "callee": "ValueError",
+          "lineNumber": 91
+        },
+        {
+          "caller": "approve",
+          "callee": "_now().isoformat",
+          "lineNumber": 93
+        },
+        {
+          "caller": "approve",
+          "callee": "_now",
+          "lineNumber": 93
+        },
+        {
+          "caller": "approve",
+          "callee": "self.public_view",
+          "lineNumber": 94
+        },
+        {
+          "caller": "consume",
+          "callee": "self._ensure_live",
+          "lineNumber": 98
+        },
+        {
+          "caller": "consume",
+          "callee": "ValueError",
+          "lineNumber": 100
+        },
+        {
+          "caller": "consume",
+          "callee": "ValueError",
+          "lineNumber": 102
+        },
+        {
+          "caller": "consume",
+          "callee": "ValueError",
+          "lineNumber": 105
+        },
+        {
+          "caller": "consume",
+          "callee": "_now().isoformat",
+          "lineNumber": 107
+        },
+        {
+          "caller": "consume",
+          "callee": "_now",
+          "lineNumber": 107
+        },
+        {
+          "caller": "consume",
+          "callee": "Path(item[\"staging_path\"]).read_bytes",
+          "lineNumber": 108
+        },
+        {
+          "caller": "consume",
+          "callee": "Path",
+          "lineNumber": 108
+        },
+        {
+          "caller": "public_view",
+          "callee": "preview.items",
+          "lineNumber": 113
+        },
+        {
+          "caller": "_ensure_live",
+          "callee": "datetime.fromisoformat",
+          "lineNumber": 127
+        },
+        {
+          "caller": "_ensure_live",
+          "callee": "_now",
+          "lineNumber": 127
+        },
+        {
+          "caller": "_ensure_live",
+          "callee": "ValueError",
+          "lineNumber": 129
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 1,
+        "classCount": 2
+      }
+    }
+  ]
+}

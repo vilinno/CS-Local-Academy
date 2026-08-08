@@ -118,10 +118,11 @@ CLI 生成加密 bundle、注册本机密钥并可选导出恢复密钥。恢复
 academy course validate courses/cs106a-local --strict
 academy course inspect courses/cs106a-local
 academy course lock courses/cs106a-local
-academy course pack courses/cs106a-local --out dist/cs106a-local.academy-course
+academy course audit-learning courses/cs106a-local
+academy course pack courses/cs106a-local --out dist/cs106a-local.academy-course --learning-gate
 ```
 
-任何内容变化后重新 validate/lock。不要手改 `package.lock`。
+任何内容变化后重新 validate/lock/audit-learning。不要手改 `package.lock`。审计失败时不得通过删掉练习、实验或复测字段来“放宽”门槛；应补齐真实学习证据。
 
 ## 12. 试学检查
 

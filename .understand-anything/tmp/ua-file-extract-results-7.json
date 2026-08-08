@@ -1,0 +1,448 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 11,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "docs/adr/ADR-0001-tauri-python-sidecar.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 43,
+      "nonEmptyLines": 28,
+      "sections": [
+        {
+          "heading": "ADR-0001：桌面应用采用 Tauri 2 与 Python Sidecar",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "选择理由",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "负面影响与风险",
+          "level": 2,
+          "line": 24
+        },
+        {
+          "heading": "实施要求",
+          "level": 2,
+          "line": 30
+        },
+        {
+          "heading": "验证方式",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "回滚条件",
+          "level": 2,
+          "line": 41
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0002-loopback-http-business-api.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 36,
+      "nonEmptyLines": 23,
+      "sections": [
+        {
+          "heading": "ADR-0002：普通业务通信采用受认证的 loopback HTTP",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "安全边界",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "选择理由",
+          "level": 2,
+          "line": 24
+        },
+        {
+          "heading": "验证方式",
+          "level": 2,
+          "line": 30
+        },
+        {
+          "heading": "回滚条件",
+          "level": 2,
+          "line": 34
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0003-privileged-tauri-command-surface.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 41,
+      "nonEmptyLines": 28,
+      "sections": [
+        {
+          "heading": "ADR-0003：桌面高权限能力使用独立 Tauri Command Surface",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "实施要求",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "风险",
+          "level": 2,
+          "line": 35
+        },
+        {
+          "heading": "验证方式",
+          "level": 2,
+          "line": 39
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0004-paused-primary-does-not-release-slot.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 25,
+      "nonEmptyLines": 16,
+      "sections": [
+        {
+          "heading": "ADR-0004：暂停主线课程不释放主线名额",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "影响",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "验证",
+          "level": 2,
+          "line": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0005-engineering-acceptance-vs-product-validation.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 21,
+      "nonEmptyLines": 13,
+      "sections": [
+        {
+          "heading": "ADR-0005：工程发布验收与产品有效性验证分离",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "影响",
+          "level": 2,
+          "line": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0006-untrusted-course-package-lifecycle.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 18,
+      "nonEmptyLines": 11,
+      "sections": [
+        {
+          "heading": "ADR-0006：不可信课程包采用四阶段信任生命周期",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "验证",
+          "level": 2,
+          "line": 16
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0007-cloud-transfer-immutable-snapshot.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 18,
+      "nonEmptyLines": 11,
+      "sections": [
+        {
+          "heading": "ADR-0007：云端发送批准绑定不可变内容快照",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "验证",
+          "level": 2,
+          "line": 16
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0008-active-enrollment-pins-course-content.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 14,
+      "nonEmptyLines": 9,
+      "sections": [
+        {
+          "heading": "ADR-0008：活动课程固定课程包内容哈希",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "验证",
+          "level": 2,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0009-rich-content-is-untrusted.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 14,
+      "nonEmptyLines": 9,
+      "sections": [
+        {
+          "heading": "ADR-0009：课程与模型富内容默认不可信",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "验证",
+          "level": 2,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0010-fetch-stream-sse.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 31,
+      "nonEmptyLines": 20,
+      "sections": [
+        {
+          "heading": "ADR-0010：长任务事件采用带认证头的 fetch 流",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "背景",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "实施要求",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "备选方案",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "验证方式",
+          "level": 2,
+          "line": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "docs/adr/ADR-0011-sqlite-sqlalchemy-alembic.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 25,
+      "nonEmptyLines": 17,
+      "sections": [
+        {
+          "heading": "ADR-0011：持久化采用 SQLite、SQLAlchemy 与 Alembic",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "决策",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "实施要求",
+          "level": 2,
+          "line": 15
+        },
+        {
+          "heading": "验证方式",
+          "level": 2,
+          "line": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    }
+  ]
+}

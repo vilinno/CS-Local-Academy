@@ -11,6 +11,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
+from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
 from zipfile import BadZipFile, ZipFile, ZipInfo
@@ -54,6 +55,65 @@ REGISTERED_CAPABILITIES = {
     "python.execution-trace.v1",
     "ml.training-metrics.v1",
 }
+
+
+def _definition_id(record_id: str, entity_type: str, entity_id: str) -> str:
+    digest = hashlib.sha256(f"{record_id}:{entity_type}:{entity_id}".encode("utf-8")).hexdigest()
+    return f"pkg-{digest[:32]}"
+
+
+def _definition_hash(value: dict[str, Any]) -> str:
+    payload = json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _course_ref_parts(value: str, expected_type: str) -> str:
+    match = COURSE_REF_PATTERN.fullmatch(value)
+    if not match or match.group(1) != expected_type:
+        raise ValueError(f"expected course://{expected_type}/... reference")
+    return match.group(2)
+
+
+def _package_entities(files: dict[str, bytes]) -> dict[tuple[str, str], dict[str, Any]]:
+    entities: dict[tuple[str, str], dict[str, Any]] = {}
+    for path, content in sorted(files.items()):
+        if not path.endswith((".yaml", ".yml")):
+            continue
+        document = yaml.safe_load(content.decode("utf-8"))
+        if not isinstance(document, dict):
+            continue
+        for collection_name, entity_type in ENTITY_COLLECTIONS.items():
+            collection = document.get(collection_name, [])
+            if not isinstance(collection, list):
+                continue
+            for item in collection:
+                if isinstance(item, dict) and isinstance(item.get("id"), str):
+                    entities[(entity_type, item["id"])] = item
+    return entities
+
+
+def _expand_package_globs(
+    files: dict[str, bytes],
+    root: str,
+    patterns: list[str],
+) -> list[str]:
+    prefix = root.rstrip("/") + "/"
+    candidates = [
+        path[len(prefix) :]
+        for path in files
+        if path.startswith(prefix) and path != prefix
+    ]
+    selected = {
+        candidate
+        for candidate in candidates
+        if any(fnmatchcase(candidate, pattern) for pattern in patterns)
+    }
+    return sorted(selected)
 
 
 def _normalized_collision_key(path: str) -> str:
@@ -158,6 +218,66 @@ def _validate_package_semantics(
                         f"duplicate {entity_type} id {entity_id}: {entities[key]} and {path}"
                     )
                 entities[key] = path
+
+    allowed_stages = {
+        "resume",
+        "retrieval",
+        "instruction",
+        "practice",
+        "lab",
+        "assessment",
+        "reflection",
+        "review",
+    }
+    for path, parsed in parsed_documents:
+        for lesson in parsed.get("lessons", []):
+            stages = lesson.get("stages", [])
+            if not isinstance(stages, list) or not stages:
+                raise ValueError(f"lesson stages are missing: {path}")
+            stage_keys = [stage.get("key") for stage in stages if isinstance(stage, dict)]
+            if (
+                len(stage_keys) != len(stages)
+                or len(set(stage_keys)) != len(stage_keys)
+                or any(stage_key not in allowed_stages for stage_key in stage_keys)
+            ):
+                raise ValueError(f"lesson stages are invalid or duplicated: {path}")
+        for assessment in parsed.get("assessment_items", []):
+            item_type = assessment.get("type")
+            if item_type == "single_choice":
+                option_ids = [
+                    option.get("id")
+                    for option in assessment.get("options", [])
+                    if isinstance(option, dict)
+                ]
+                if (
+                    not option_ids
+                    or len(set(option_ids)) != len(option_ids)
+                    or assessment.get("correct_option_id") not in option_ids
+                ):
+                    raise ValueError(f"single-choice assessment is not deterministically gradable: {path}")
+            elif item_type == "multiple_choice":
+                option_ids = {
+                    option.get("id")
+                    for option in assessment.get("options", [])
+                    if isinstance(option, dict)
+                }
+                correct_ids = assessment.get("correct_option_ids", [])
+                if (
+                    not option_ids
+                    or not isinstance(correct_ids, list)
+                    or not correct_ids
+                    or not set(correct_ids) <= option_ids
+                ):
+                    raise ValueError(
+                        f"multiple-choice assessment is not deterministically gradable: {path}"
+                    )
+            elif item_type in {"short_text", "structured_text"}:
+                minimum = assessment.get("minimum_characters")
+                if not isinstance(minimum, int) or minimum < 1 or minimum > 4000:
+                    raise ValueError(f"text assessment minimum is invalid: {path}")
+            elif item_type == "true_false":
+                if not isinstance(assessment.get("correct_answer"), bool):
+                    raise ValueError(f"true-false assessment is not deterministically gradable: {path}")
 
     def walk(value: Any, *, key_name: str | None = None) -> None:
         if isinstance(value, dict):
@@ -330,6 +450,27 @@ class CoursePackageImportService:
         self.engine = engine
         self.data_dir = data_dir
         self.schema_path = schema_path
+        self._reconcile_published_courses()
+
+    def _reconcile_published_courses(self) -> None:
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    """
+                    SELECT * FROM course_packages
+                    WHERE lifecycle_status IN ('Executable', 'Active')
+                    ORDER BY created_at, id
+                    """
+                )
+            ).all()
+        for row_value in rows:
+            row = dict(row_value._mapping)
+            files = self._stored_files(row)
+            validation = validate_package_files(files, self._schema(), require_lock=True)
+            if validation["content_hash"] != row["content_hash"]:
+                raise ValueError("stored executable course package content changed")
+            with self.engine.begin() as connection:
+                self._publish_course(connection, row["id"], validation, files)
 
     def _schema(self) -> dict[str, Any]:
         try:
@@ -587,6 +728,30 @@ class CoursePackageImportService:
         if not environments:
             raise ValueError("no executable environment was declared")
         for path, document in documents:
+            for lesson in document.get("lessons", []):
+                stages = lesson.get("stages", [])
+                stage_keys = [
+                    stage.get("key")
+                    for stage in stages
+                    if isinstance(stage, dict)
+                ]
+                if (
+                    not stage_keys
+                    or stage_keys[0] != "retrieval"
+                    or stage_keys[-1] != "reflection"
+                    or any(
+                        stage.get("lab_ref")
+                        or (
+                            stage.get("key") == "reflection"
+                            and stage.get("assessment_group_ref")
+                        )
+                        for stage in stages
+                        if isinstance(stage, dict)
+                    )
+                ):
+                    raise ValueError(
+                        f"lesson uses a stage capability not yet executable: {path}"
+                    )
             for lab in document.get("labs", []):
                 environment_ref = lab.get("runner", {}).get("environment_ref", "")
                 match = COURSE_REF_PATTERN.fullmatch(environment_ref)
@@ -633,6 +798,9 @@ class CoursePackageImportService:
         files: dict[str, bytes],
     ) -> None:
         package = validation["document"]["package"]
+        entities = _package_entities(files)
+        content_hash = validation["content_hash"]
+        created_at = datetime.now(timezone.utc)
         connection.execute(
             text(
                 """
@@ -644,42 +812,371 @@ class CoursePackageImportService:
                 "id": record_id,
                 "title": package["title"],
                 "summary": package.get("description", ""),
-                "created_at": datetime.now(timezone.utc),
+                "created_at": created_at,
             },
         )
+
+        for (entity_type, entity_key), item in entities.items():
+            if entity_type != "resource":
+                continue
+            resource_id = _definition_id(record_id, entity_type, entity_key)
+            content_text: str | None = None
+            resource_path = item.get("path")
+            if isinstance(resource_path, str):
+                if resource_path not in files:
+                    raise ValueError(f"course resource is missing: {resource_path}")
+                if len(files[resource_path]) > 1024 * 1024:
+                    raise ValueError(f"course resource is too large: {resource_path}")
+                content_text = files[resource_path].decode("utf-8")
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO course_resources
+                    (id, course_id, resource_key, resource_type, title, content_text,
+                     external_url, definition_hash)
+                    VALUES
+                    (:id, :course_id, :resource_key, :resource_type, :title, :content_text,
+                     :external_url, :definition_hash)
+                    ON CONFLICT(id) DO UPDATE SET
+                      title = excluded.title,
+                      content_text = excluded.content_text,
+                      external_url = excluded.external_url,
+                      definition_hash = excluded.definition_hash
+                    """
+                ),
+                {
+                    "id": resource_id,
+                    "course_id": record_id,
+                    "resource_key": entity_key,
+                    "resource_type": str(item.get("type", "markdown")),
+                    "title": self._title(item.get("title"), entity_key),
+                    "content_text": content_text,
+                    "external_url": item.get("url"),
+                    "definition_hash": _definition_hash(item),
+                },
+            )
+
+        for (entity_type, entity_key), item in entities.items():
+            if entity_type != "assessment-item":
+                continue
+            item_id = _definition_id(record_id, entity_type, entity_key)
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO course_assessment_items
+                    (id, course_id, item_key, item_type, prompt, definition_json, definition_hash)
+                    VALUES
+                    (:id, :course_id, :item_key, :item_type, :prompt, :definition_json,
+                     :definition_hash)
+                    ON CONFLICT(id) DO UPDATE SET
+                      item_type = excluded.item_type,
+                      prompt = excluded.prompt,
+                      definition_json = excluded.definition_json,
+                      definition_hash = excluded.definition_hash
+                    """
+                ),
+                {
+                    "id": item_id,
+                    "course_id": record_id,
+                    "item_key": entity_key,
+                    "item_type": str(item.get("type", "structured_text")),
+                    "prompt": str(item.get("prompt", "")),
+                    "definition_json": json.dumps(
+                        item,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ),
+                    "definition_hash": _definition_hash(item),
+                },
+            )
+
+        for (entity_type, entity_key), item in entities.items():
+            if entity_type != "assessment-group":
+                continue
+            group_id = _definition_id(record_id, entity_type, entity_key)
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO course_assessment_groups
+                    (id, course_id, group_key, title, required, definition_hash)
+                    VALUES (:id, :course_id, :group_key, :title, :required, :definition_hash)
+                    ON CONFLICT(id) DO UPDATE SET
+                      title = excluded.title,
+                      required = excluded.required,
+                      definition_hash = excluded.definition_hash
+                    """
+                ),
+                {
+                    "id": group_id,
+                    "course_id": record_id,
+                    "group_key": entity_key,
+                    "title": self._title(item.get("title"), entity_key),
+                    "required": bool(item.get("required", False)),
+                    "definition_hash": _definition_hash(item),
+                },
+            )
+            for index, item_ref in enumerate(item.get("item_refs", [])):
+                item_key = _course_ref_parts(item_ref, "assessment-item")
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO course_assessment_group_items
+                        (group_id, item_id, sort_order)
+                        VALUES (:group_id, :item_id, :sort_order)
+                        ON CONFLICT(group_id, item_id) DO UPDATE SET
+                          sort_order = excluded.sort_order
+                        """
+                    ),
+                    {
+                        "group_id": group_id,
+                        "item_id": _definition_id(record_id, "assessment-item", item_key),
+                        "sort_order": index,
+                    },
+                )
+
+        for (entity_type, entity_key), item in entities.items():
+            if entity_type != "lab":
+                continue
+            lab_id = _definition_id(record_id, entity_type, entity_key)
+            workspace = item.get("workspace", {})
+            starter_dir = workspace.get("starter_dir")
+            if not isinstance(starter_dir, str):
+                raise ValueError(f"course lab starter directory is missing: {entity_key}")
+            starter_files = _expand_package_globs(files, starter_dir, ["**", "*"])
+            snapshot_patterns = workspace.get("snapshot", {}).get("include", [])
+            editable_patterns = workspace.get("editable", [])
+            if not starter_files or not isinstance(snapshot_patterns, list):
+                raise ValueError(f"course lab starter or snapshot set is empty: {entity_key}")
+            snapshot_files = _expand_package_globs(files, starter_dir, snapshot_patterns)
+            editable_files = _expand_package_globs(files, starter_dir, editable_patterns)
+            visible_tests_path = item.get("grading", {}).get("visible_tests_path")
+            if not isinstance(visible_tests_path, str):
+                raise ValueError(f"course lab visible tests are missing: {entity_key}")
+            visible_test_files = _expand_package_globs(files, visible_tests_path, ["**", "*"])
+            if not visible_test_files:
+                raise ValueError(f"course lab visible tests are empty: {entity_key}")
+            environment_ref = item.get("runner", {}).get("environment_ref")
+            environment_key = _course_ref_parts(environment_ref, "environment")
+            environment = entities[("environment", environment_key)]
+            base_images = environment.get("image", {}).get("base_images", [])
+            if not base_images or not isinstance(base_images[0].get("ref"), str):
+                raise ValueError(f"course lab image digest is missing: {entity_key}")
+            lab_definition = {
+                "package_content_hash": content_hash,
+                "starter_dir": starter_dir,
+                "starter_files": starter_files,
+                "editable_files": editable_files,
+                "snapshot_files": snapshot_files,
+                "visible_tests_path": visible_tests_path,
+                "visible_test_files": visible_test_files,
+                "command": item.get("runner", {}).get("command", {}),
+                "limits": item.get("limits", {}),
+                "runner_image_digest": base_images[0]["ref"],
+            }
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO lab_definitions
+                    (id, course_id, title, summary, runner_type, created_at, source_kind,
+                     definition_json, definition_hash, learning_task_id)
+                    VALUES
+                    (:id, :course_id, :title, :summary, 'python_project', :created_at,
+                     'course_package', :definition_json, :definition_hash, NULL)
+                    ON CONFLICT(id) DO UPDATE SET
+                      title = excluded.title,
+                      summary = excluded.summary,
+                      definition_json = excluded.definition_json,
+                      definition_hash = excluded.definition_hash
+                    """
+                ),
+                {
+                    "id": lab_id,
+                    "course_id": record_id,
+                    "title": self._title(item.get("title"), entity_key),
+                    "summary": str(
+                        item.get(
+                            "summary",
+                            "课程包固定实验；使用不可变快照和受限 Runner 形成确定性证据。",
+                        )
+                    ),
+                    "created_at": created_at,
+                    "definition_json": json.dumps(
+                        lab_definition,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ),
+                    "definition_hash": _definition_hash(item),
+                },
+            )
+
+        for (entity_type, entity_key), item in entities.items():
+            if entity_type != "lesson":
+                continue
+            lesson_id = _definition_id(record_id, entity_type, entity_key)
+            stages: list[dict[str, Any]] = []
+            for stage in item.get("stages", []):
+                stage_value = {
+                    "key": stage["key"],
+                    "estimated_minutes": int(stage.get("estimated_minutes", 5)),
+                    "resource_ids": [
+                        _definition_id(
+                            record_id,
+                            "resource",
+                            _course_ref_parts(resource_ref, "resource"),
+                        )
+                        for resource_ref in stage.get("resource_refs", [])
+                    ],
+                    "assessment_group_id": (
+                        _definition_id(
+                            record_id,
+                            "assessment-group",
+                            _course_ref_parts(
+                                stage["assessment_group_ref"],
+                                "assessment-group",
+                            ),
+                        )
+                        if stage.get("assessment_group_ref")
+                        else None
+                    ),
+                    "lab_definition_id": (
+                        _definition_id(
+                            record_id,
+                            "lab",
+                            _course_ref_parts(stage["lab_ref"], "lab"),
+                        )
+                        if stage.get("lab_ref")
+                        else None
+                    ),
+                }
+                stages.append(stage_value)
+            if not stages:
+                raise ValueError(f"course lesson has no stages: {entity_key}")
+            delayed_review = item.get("delayed_review")
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO course_lessons
+                    (id, course_id, lesson_key, title, estimated_minutes, stages_json,
+                     delayed_review_json, definition_hash)
+                    VALUES
+                    (:id, :course_id, :lesson_key, :title, :estimated_minutes, :stages_json,
+                     :delayed_review_json, :definition_hash)
+                    ON CONFLICT(id) DO UPDATE SET
+                      title = excluded.title,
+                      estimated_minutes = excluded.estimated_minutes,
+                      stages_json = excluded.stages_json,
+                      delayed_review_json = excluded.delayed_review_json,
+                      definition_hash = excluded.definition_hash
+                    """
+                ),
+                {
+                    "id": lesson_id,
+                    "course_id": record_id,
+                    "lesson_key": entity_key,
+                    "title": self._title(item.get("title"), entity_key),
+                    "estimated_minutes": int(item.get("estimated_minutes", 20)),
+                    "stages_json": json.dumps(
+                        stages,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    ),
+                    "delayed_review_json": (
+                        json.dumps(
+                            delayed_review,
+                            ensure_ascii=False,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                        )
+                        if isinstance(delayed_review, dict)
+                        else None
+                    ),
+                    "definition_hash": _definition_hash(item),
+                },
+            )
+
+        ordered_refs: list[tuple[str, str]] = []
+        units = sorted(
+            (
+                item
+                for (entity_type, _), item in entities.items()
+                if entity_type == "unit"
+            ),
+            key=lambda value: (int(value.get("sequence", 0)), str(value["id"])),
+        )
+        for unit in units:
+            ordered_refs.extend(
+                ("lesson", _course_ref_parts(reference, "lesson"))
+                for reference in unit.get("lesson_refs", [])
+            )
+            ordered_refs.extend(
+                ("lab", _course_ref_parts(reference, "lab"))
+                for reference in unit.get("lab_refs", [])
+            )
+        if not ordered_refs:
+            ordered_refs = sorted(
+                (entity_type, entity_key)
+                for entity_type, entity_key in entities
+                if entity_type in {"lesson", "lab"}
+            )
+
+        seen: set[tuple[str, str]] = set()
         sort_order = 100
-        for path, content in sorted(files.items()):
-            if not path.endswith((".yaml", ".yml")):
+        for task_kind, entity_key in ordered_refs:
+            if (task_kind, entity_key) in seen:
                 continue
-            document = yaml.safe_load(content.decode("utf-8"))
-            if not isinstance(document, dict):
-                continue
-            for collection_name, task_kind in (("lessons", "lesson"), ("labs", "lab")):
-                for item in document.get(collection_name, []):
-                    entity_id = item["id"]
-                    task_id = "pkg-" + hashlib.sha256(
-                        f"{record_id}:{task_kind}:{entity_id}".encode("utf-8")
-                    ).hexdigest()[:32]
-                    connection.execute(
-                        text(
-                            """
-                            INSERT OR IGNORE INTO learning_tasks
-                            (id, course_id, kind, title, reason, estimated_minutes, status, sort_order)
-                            VALUES
-                            (:id, :course_id, :kind, :title, :reason, :minutes, 'pending', :sort_order)
-                            """
-                        ),
-                        {
-                            "id": task_id,
-                            "course_id": record_id,
-                            "kind": task_kind,
-                            "title": self._title(item.get("title"), entity_id),
-                            "reason": "按课程包固定内容推进，并形成可验证的学习证据。",
-                            "minutes": int(item.get("estimated_minutes", 20)),
-                            "sort_order": sort_order,
-                        },
-                    )
-                    sort_order += 10
+            seen.add((task_kind, entity_key))
+            item = entities[(task_kind, entity_key)]
+            definition_id = _definition_id(record_id, task_kind, entity_key)
+            # 沿用 0005 纵向切片已发布的任务 ID 算法，升级后不会产生重复任务。
+            task_id = definition_id
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO learning_tasks
+                    (id, course_id, kind, title, reason, estimated_minutes, status, sort_order,
+                     target_definition_id, definition_hash)
+                    VALUES
+                    (:id, :course_id, :kind, :title, :reason, :minutes, 'pending', :sort_order,
+                     :target_definition_id, :definition_hash)
+                    ON CONFLICT(id) DO UPDATE SET
+                      title = excluded.title,
+                      reason = excluded.reason,
+                      estimated_minutes = excluded.estimated_minutes,
+                      sort_order = excluded.sort_order,
+                      target_definition_id = excluded.target_definition_id,
+                      definition_hash = excluded.definition_hash
+                    """
+                ),
+                {
+                    "id": task_id,
+                    "course_id": record_id,
+                    "kind": task_kind,
+                    "title": self._title(item.get("title"), entity_key),
+                    "reason": (
+                        "依次完成提取、导读、练习与复盘；仅有可验证证据才推进。"
+                        if task_kind == "lesson"
+                        else "使用课程包 starter、不可变快照和受限测试形成实验正确性证据。"
+                    ),
+                    "minutes": int(item.get("estimated_minutes", 20)),
+                    "sort_order": sort_order,
+                    "target_definition_id": definition_id,
+                    "definition_hash": _definition_hash(item),
+                },
+            )
+            if task_kind == "lab":
+                connection.execute(
+                    text(
+                        """
+                        UPDATE lab_definitions SET learning_task_id = :task_id
+                        WHERE id = :definition_id
+                        """
+                    ),
+                    {"task_id": task_id, "definition_id": definition_id},
+                )
+            sort_order += 10
 
     def authorize_execution(self, record_id: str) -> dict[str, Any]:
         row = self._row(record_id)

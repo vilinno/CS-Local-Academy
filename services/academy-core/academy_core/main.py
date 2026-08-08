@@ -39,6 +39,12 @@ from .labs import (
     RunnerUnavailable,
 )
 from .learning import LearningConflict, LearningNotFound, LearningService
+from .materials import (
+    MaterialsConflict,
+    MaterialsNotFound,
+    MaterialsRejected,
+    MaterialsService,
+)
 from .storage.runtime import IdempotencyKeyReusedError, RuntimeStore, utc_now
 from .transfers import TransferPreviewManager
 from .tutor import TutorRejected, TutorService
@@ -112,17 +118,48 @@ class SessionStartRequest(BaseModel):
 
 
 class SessionSaveRequest(BaseModel):
-    stage: str = Field(pattern="^(teaching|practice|reflection)$")
+    stage: str = Field(
+        pattern="^(resume|retrieval|instruction|teaching|practice|lab|assessment|reflection|review)$"
+    )
     resume: dict[str, Any] = Field(default_factory=dict)
+
+
+class SessionStageCompleteRequest(BaseModel):
+    response: dict[str, Any] = Field(default_factory=dict)
 
 
 class SessionCompleteRequest(BaseModel):
     reflection: str = Field(min_length=3, max_length=4000)
 
 
+class AssessmentAttemptRequest(BaseModel):
+    session_id: str = Field(min_length=36, max_length=36)
+    answer: str | list[str] | bool
+
+
 class QuickNoteRequest(BaseModel):
     body: str = Field(min_length=1, max_length=4000)
     session_id: str | None = Field(default=None, max_length=36)
+
+
+class UserDocumentImportRequest(BaseModel):
+    file_handle_id: str = Field(min_length=32, max_length=32)
+    course_id: str | None = Field(default=None, min_length=1, max_length=64)
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+
+
+class LearningNoteRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    body_markdown: str = Field(min_length=1, max_length=200_000)
+    course_id: str | None = Field(default=None, min_length=1, max_length=64)
+    unit_key: str | None = Field(default=None, min_length=1, max_length=64)
+    objective_key: str | None = Field(default=None, min_length=1, max_length=128)
+    session_id: str | None = Field(default=None, min_length=36, max_length=36)
+    workspace_id: str | None = Field(default=None, min_length=36, max_length=36)
+
+
+class LearningNoteUpdateRequest(LearningNoteRequest):
+    expected_version: int = Field(ge=1)
 
 
 class ReviewCompleteRequest(BaseModel):
@@ -179,6 +216,7 @@ class Runtime:
         self.engine, self.db_info = initialize_database(settings.data_dir / "academy.db")
         self.learning = LearningService(self.engine)
         self.continuity = LearningContinuityService(self.engine, self.learning)
+        self.materials = MaterialsService(self.engine, settings.data_dir)
         packaged_root = getattr(sys, "_MEIPASS", None)
         schema_path = (
             Path(packaged_root) / "course-schema" / "schema" / "1.0" / "course.schema.json"
@@ -801,6 +839,41 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except LearningConflict as exc:
             return error_response(request, "SESSION_CONFLICT", str(exc), status_code=409)
 
+    @app.post("/api/v1/study-sessions/{session_id}/stages/{stage_key}/complete")
+    async def complete_session_stage(
+        request: Request,
+        session_id: str,
+        stage_key: str,
+        payload: SessionStageCompleteRequest,
+    ):
+        try:
+            return require_runtime(request).learning.complete_stage(
+                session_id,
+                stage_key,
+                payload.response,
+            )
+        except LearningNotFound:
+            return error_response(request, "SESSION_NOT_FOUND", "学习会话不存在。", status_code=404)
+        except LearningConflict as exc:
+            return error_response(request, "SESSION_CONFLICT", str(exc), status_code=409)
+
+    @app.post("/api/v1/assessment-items/{assessment_item_id}/attempts")
+    async def submit_assessment_attempt(
+        request: Request,
+        assessment_item_id: str,
+        payload: AssessmentAttemptRequest,
+    ):
+        try:
+            return require_runtime(request).learning.submit_assessment(
+                payload.session_id,
+                assessment_item_id,
+                payload.answer,
+            )
+        except LearningNotFound:
+            return error_response(request, "SESSION_NOT_FOUND", "学习会话不存在。", status_code=404)
+        except LearningConflict as exc:
+            return error_response(request, "ASSESSMENT_INVALID", str(exc), status_code=409)
+
     @app.get("/api/v1/quick-notes")
     async def list_notes(request: Request):
         return {"items": require_runtime(request).learning.notes()}
@@ -811,6 +884,176 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return require_runtime(request).learning.add_note(payload.body, payload.session_id)
         except LearningConflict as exc:
             return error_response(request, "NOTE_INVALID", str(exc), status_code=400)
+
+    @app.get("/api/v1/user-documents")
+    async def list_user_documents(
+        request: Request,
+        query: str | None = None,
+        course_id: str | None = None,
+    ):
+        try:
+            return {
+                "items": require_runtime(request).materials.documents(
+                    query=query,
+                    course_id=course_id,
+                )
+            }
+        except MaterialsRejected as exc:
+            return error_response(request, "DOCUMENT_QUERY_INVALID", str(exc), status_code=400)
+
+    @app.post("/api/v1/user-documents/import-jobs")
+    async def import_user_document(
+        request: Request,
+        payload: UserDocumentImportRequest,
+    ):
+        runtime_value = require_runtime(request)
+        try:
+            source_path = _consume_file_handle(
+                runtime_value,
+                payload.file_handle_id,
+                expected_category="user_document",
+                require_source=True,
+            )
+            assert source_path is not None
+            document = runtime_value.materials.import_document(
+                source_path,
+                course_id=payload.course_id,
+                title=payload.title,
+            )
+        except MaterialsConflict as exc:
+            return error_response(
+                request,
+                "DOCUMENT_ASSOCIATION_INVALID",
+                str(exc),
+                status_code=409,
+            )
+        except (MaterialsRejected, OSError) as exc:
+            message = str(exc) if isinstance(exc, MaterialsRejected) else "教材文件无法读取。"
+            return error_response(
+                request,
+                "DOCUMENT_IMPORT_REJECTED",
+                message,
+                status_code=400,
+            )
+        except ValueError:
+            return error_response(
+                request,
+                "DOCUMENT_HANDLE_INVALID",
+                "教材文件句柄无效、已过期或已消费。",
+                status_code=400,
+            )
+        return {
+            "job_type": "user_document_import",
+            "status": "completed",
+            "document": document,
+        }
+
+    @app.get("/api/v1/user-documents/{document_id}")
+    async def get_user_document(request: Request, document_id: str):
+        try:
+            return require_runtime(request).materials.document(document_id)
+        except MaterialsNotFound:
+            return error_response(
+                request,
+                "DOCUMENT_NOT_FOUND",
+                "教材不存在。",
+                status_code=404,
+            )
+
+    @app.get("/api/v1/user-documents/{document_id}/locators")
+    async def get_document_locators(
+        request: Request,
+        document_id: str,
+        query: str | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ):
+        try:
+            return {
+                "items": require_runtime(request).materials.locators(
+                    document_id,
+                    query=query,
+                    offset=offset,
+                    limit=limit,
+                )
+            }
+        except MaterialsNotFound:
+            return error_response(
+                request,
+                "DOCUMENT_NOT_FOUND",
+                "教材不存在。",
+                status_code=404,
+            )
+        except MaterialsRejected as exc:
+            return error_response(request, "DOCUMENT_QUERY_INVALID", str(exc), status_code=400)
+
+    @app.get("/api/v1/learning-notes")
+    async def list_learning_notes(
+        request: Request,
+        course_id: str | None = None,
+    ):
+        return {
+            "items": require_runtime(request).materials.learning_notes(
+                course_id=course_id,
+            )
+        }
+
+    @app.post("/api/v1/learning-notes")
+    async def create_learning_note(
+        request: Request,
+        payload: LearningNoteRequest,
+    ):
+        try:
+            return require_runtime(request).materials.add_learning_note(
+                **payload.model_dump(),
+            )
+        except MaterialsConflict as exc:
+            return error_response(
+                request,
+                "LEARNING_NOTE_ASSOCIATION_INVALID",
+                str(exc),
+                status_code=409,
+            )
+        except MaterialsRejected as exc:
+            return error_response(
+                request,
+                "LEARNING_NOTE_INVALID",
+                str(exc),
+                status_code=400,
+            )
+
+    @app.patch("/api/v1/learning-notes/{note_id}")
+    async def update_learning_note(
+        request: Request,
+        note_id: str,
+        payload: LearningNoteUpdateRequest,
+    ):
+        try:
+            return require_runtime(request).materials.update_learning_note(
+                note_id,
+                **payload.model_dump(),
+            )
+        except MaterialsNotFound:
+            return error_response(
+                request,
+                "LEARNING_NOTE_NOT_FOUND",
+                "学习笔记不存在。",
+                status_code=404,
+            )
+        except MaterialsConflict as exc:
+            return error_response(
+                request,
+                "LEARNING_NOTE_CONFLICT",
+                str(exc),
+                status_code=409,
+            )
+        except MaterialsRejected as exc:
+            return error_response(
+                request,
+                "LEARNING_NOTE_INVALID",
+                str(exc),
+                status_code=400,
+            )
 
     @app.get("/api/v1/reviews/today")
     async def list_reviews(request: Request):
@@ -1204,6 +1447,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ),
                 "quick_notes": int(
                     connection.execute(text("SELECT COUNT(*) FROM quick_notes")).scalar_one()
+                ),
+                "user_documents": int(
+                    connection.execute(text("SELECT COUNT(*) FROM user_documents")).scalar_one()
+                ),
+                "document_locators": int(
+                    connection.execute(text("SELECT COUNT(*) FROM document_locators")).scalar_one()
+                ),
+                "learning_notes": int(
+                    connection.execute(text("SELECT COUNT(*) FROM learning_notes")).scalar_one()
                 ),
                 "mastery_evidence": int(
                     connection.execute(text("SELECT COUNT(*) FROM mastery_evidence")).scalar_one()

@@ -9,7 +9,7 @@
 > approved_at：2026-07-24
 > upstream_versions：PRD-001 v1.1.0；ADR-0006、0008、0009  
 > supersedes：`docs/02-课程包Schema详细规范.md` v0.2.0  
-> last_reviewed_at：2026-07-24
+> last_reviewed_at：2026-07-31
 
 ## 1. 契约地位与范围
 
@@ -331,9 +331,12 @@ academy course init <dir>
 academy course validate <dir> [--strict]
 academy course inspect <dir>
 academy course lock <dir>
-academy course pack <dir> --out <file>
+academy course audit-learning <dir> [--required-unit <unit-id>]
+academy course pack <dir> --out <file> [--learning-gate]
 academy course import <file>
 ```
+
+`audit-learning` 是内容打包前的真实学习证据链门：对每个要求单元检查目标、提取、教学、练习、反思阶段的顺序和非空可执行证据、确定性评估、延迟复测和核心实验的可执行材料。`pack --learning-gate` 会在生成归档前强制通过该门；不带该选项只表示 Schema/路径/lock 严格校验通过，不代表课程可以用于真实学习。
 
 AI 生成课程包初稿属于制作辅助能力，不是 V1 运行时 P0，也不阻塞开发。V1 CLI 只需提供模板、验证、锁定和打包。
 
@@ -360,3 +363,16 @@ packages/course-schema/
 - 活动课程版本和评分上下文可固定。
 
 本版关闭 `REV-SCHEMA-001` 至 `REV-SCHEMA-006`。隐藏材料加密封装细节由 06 文档规定。
+
+## 20. 当前 U0 真实学习纵向切片
+
+2026-07-31 的实现已把 `courses/cs106a-local-sample` 更新为 `0.2.0` 可试学候选，并把课程包定义接入实际学习与实验流程：
+
+- 只有 `Executable|Active` 包会发布课时、资源、测验组、测验题、实验和有序学习任务索引；
+- 课时按 `retrieval → instruction → practice → reflection` 推进，每阶段必须留下独立作答或满足必做测验门槛；最终反思至少 40 个字符；
+- `single_choice`、`multiple_choice` 和 `true_false` 使用课程包定义做确定性判定；开放文本只判定是否提交了足够证据，不把长度伪装成知识正确性；
+- 普通 API 只返回可展示的题干、选项和反馈，不返回正确选项字段；课程资源按安全文本展示，外链只作为链接索引；
+- 每个已发布实体和学习任务都固定 `definition_hash`，完成课时后按包内声明安排延迟复测；
+- 课程包实验只复制 starter 到工作区，测试文件在运行时进入核心私有 staging；正式通过后写掌握证据并完成对应学习任务。
+
+该切片只证明 U0 单课时和环境微实验能够形成真实的“提取—教学—练习—反思—实验—复测”链。它不代表正式 U0—U9 已完成，也不替代项目所有者真实试学、protected bundle lease 或四周使用证据。

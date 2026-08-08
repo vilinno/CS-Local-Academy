@@ -1,0 +1,125 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/specs/01-技术预研与选型报告_V1.1.md",
+      "type": "document",
+      "name": "01-技术预研与选型报告_V1.1.md",
+      "filePath": "docs/specs/01-技术预研与选型报告_V1.1.md",
+      "summary": "给出 Tauri、FastAPI、loopback HTTP、Worker、SQLite 与安全桥接的技术选型，并定义 M0 风险验证与降级路径。",
+      "tags": ["documentation", "technical-architecture", "m0-validation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "type": "document",
+      "name": "02-课程包Schema详细规范_V1.1.md",
+      "filePath": "docs/specs/02-课程包Schema详细规范_V1.1.md",
+      "summary": "定义课程包目录、CourseRef、教学实体、条件 DSL、实验环境、锁文件、信任授权和机器契约。",
+      "tags": ["documentation", "course-schema", "contract-definition"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "type": "document",
+      "name": "03-数据库设计与迁移方案_V1.1.md",
+      "filePath": "docs/specs/03-数据库设计与迁移方案_V1.1.md",
+      "summary": "规定 SQLite 表结构、文件记录、学习证据、云端快照、Job 事件、事务、备份恢复和 Alembic 迁移策略。",
+      "tags": ["documentation", "database-design", "migration-strategy"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/04-本地API接口规范_V1.1.md",
+      "type": "document",
+      "name": "04-本地API接口规范_V1.1.md",
+      "filePath": "docs/specs/04-本地API接口规范_V1.1.md",
+      "summary": "定义本地 API 的认证、错误、幂等、SSE、课程包、Enrollment、实验、Tutor、备份和 OpenAPI 契约。",
+      "tags": ["documentation", "api-contract", "security-boundary"],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "type": "document",
+      "name": "05-AI私教策略与提示词规范_V1.0.md",
+      "filePath": "docs/specs/05-AI私教策略与提示词规范_V1.0.md",
+      "summary": "约束 AI 私教的苏格拉底式提示层级、输入输出 Schema、泄漏检查、强制解锁补偿、审计与隐私。",
+      "tags": ["documentation", "ai-tutoring", "answer-leakage"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/06-实验运行器安全设计_V1.0.md",
+      "type": "document",
+      "name": "06-实验运行器安全设计_V1.0.md",
+      "filePath": "docs/specs/06-实验运行器安全设计_V1.0.md",
+      "summary": "定义实验 Runner 的信任门、Docker 隔离、快照、隐藏测试、评分、资源限制、取消恢复与日志脱敏。",
+      "tags": ["documentation", "sandbox-security", "experiment-runner"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "type": "document",
+      "name": "07-CS106A课程资源调查与适配计划_V1.0.md",
+      "filePath": "docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md",
+      "summary": "说明 CS106A 官方资源、许可边界、课程结构、实验与评分映射，以及首批本地适配顺序。",
+      "tags": ["documentation", "course-adaptation", "content-licensing"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "type": "document",
+      "name": "08-V1任务分解与开发顺序_V1.0.md",
+      "filePath": "docs/specs/08-V1任务分解与开发顺序_V1.0.md",
+      "summary": "将 V1 拆分为 M0 至 M8 的顺序里程碑，规定 Definition of Done、范围门和首个 M0 纵向切片。",
+      "tags": ["documentation", "delivery-plan", "milestone-gate"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/09-课程包制作操作手册_MVP.md",
+      "type": "document",
+      "name": "09-课程包制作操作手册_MVP.md",
+      "filePath": "docs/specs/09-课程包制作操作手册_MVP.md",
+      "summary": "提供课程包从目录、来源、目标、课时和实验编写到验证、锁定、试学与发布检查的操作流程。",
+      "tags": ["documentation", "authoring-guide", "course-package"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/10-测试与验收用例_MVP.md",
+      "type": "document",
+      "name": "10-测试与验收用例_MVP.md",
+      "filePath": "docs/specs/10-测试与验收用例_MVP.md",
+      "summary": "定义 M0 阻塞用例、课程制度、实验评分、AI 隐私、备份迁移和端到端场景的测试与验收门。",
+      "tags": ["documentation", "test-plan", "acceptance-criteria"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "type": "document",
+      "name": "11-需求设计追踪矩阵_MVP.md",
+      "filePath": "docs/specs/11-需求设计追踪矩阵_MVP.md",
+      "summary": "把核心需求和非功能需求映射到设计规范、测试用例与里程碑，提供需求覆盖的追踪入口。",
+      "tags": ["documentation", "traceability-matrix", "requirements-coverage"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "type": "document",
+      "name": "12-桌面信息架构与关键交互_MVP.md",
+      "filePath": "docs/specs/12-桌面信息架构与关键交互_MVP.md",
+      "summary": "定义桌面应用的主导航、托盘通知、今日页、学习会话、实验工作台、AI 私教和恢复流程。",
+      "tags": ["documentation", "information-architecture", "desktop-interaction"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {"source":"document:docs/specs/01-技术预研与选型报告_V1.1.md","target":"document:docs/specs/03-数据库设计与迁移方案_V1.1.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/01-技术预研与选型报告_V1.1.md","target":"document:docs/specs/04-本地API接口规范_V1.1.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/01-技术预研与选型报告_V1.1.md","target":"document:docs/specs/06-实验运行器安全设计_V1.0.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/02-课程包Schema详细规范_V1.1.md","target":"document:docs/specs/07-CS106A课程资源调查与适配计划_V1.0.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/02-课程包Schema详细规范_V1.1.md","target":"document:docs/specs/09-课程包制作操作手册_MVP.md","type":"documents","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/03-数据库设计与迁移方案_V1.1.md","target":"document:docs/specs/04-本地API接口规范_V1.1.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/04-本地API接口规范_V1.1.md","target":"document:docs/specs/05-AI私教策略与提示词规范_V1.0.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/05-AI私教策略与提示词规范_V1.0.md","target":"document:docs/specs/06-实验运行器安全设计_V1.0.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/08-V1任务分解与开发顺序_V1.0.md","target":"document:docs/specs/10-测试与验收用例_MVP.md","type":"related","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/10-测试与验收用例_MVP.md","target":"document:docs/specs/11-需求设计追踪矩阵_MVP.md","type":"documents","direction":"forward","weight":0.5},
+    {"source":"document:docs/specs/12-桌面信息架构与关键交互_MVP.md","target":"document:docs/specs/08-V1任务分解与开发顺序_V1.0.md","type":"related","direction":"forward","weight":0.5}
+  ]
+}

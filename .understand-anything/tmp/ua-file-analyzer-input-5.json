@@ -1,0 +1,28 @@
+{
+  "projectRoot": "E:\\CS Academy Local",
+  "batchFiles": [
+    {
+      "path": "apps/desktop/index.html",
+      "language": "html",
+      "sizeLines": 13,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "language": "json",
+      "sizeLines": 26,
+      "fileCategory": "config"
+    },
+    {
+      "path": "apps/desktop/tsconfig.json",
+      "language": "json",
+      "sizeLines": 21,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "apps/desktop/index.html": [],
+    "apps/desktop/package.json": [],
+    "apps/desktop/tsconfig.json": []
+  }
+}

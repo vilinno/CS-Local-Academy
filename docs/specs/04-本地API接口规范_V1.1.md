@@ -9,7 +9,7 @@
 > approved_at：2026-07-24
 > upstream_versions：PRD-001 v1.1.0；TECH-001 v1.1.0；DB-001 v1.1.0  
 > supersedes：`docs/04-本地API接口规范.md` v0.2.0  
-> last_reviewed_at：2026-07-24
+> last_reviewed_at：2026-07-31
 
 ## 1. 边界与命名
 
@@ -367,6 +367,15 @@ DOCKER_UNAVAILABLE
 WORKSPACE_LOCKED
 HIDDEN_RESOURCE_FORBIDDEN
 RESOURCE_GRANT_INVALID
+DOCUMENT_IMPORT_REJECTED
+DOCUMENT_HANDLE_INVALID
+DOCUMENT_NOT_FOUND
+DOCUMENT_QUERY_INVALID
+DOCUMENT_ASSOCIATION_INVALID
+LEARNING_NOTE_INVALID
+LEARNING_NOTE_NOT_FOUND
+LEARNING_NOTE_CONFLICT
+LEARNING_NOTE_ASSOCIATION_INVALID
 ```
 
 错误文案可本地化，错误码不可随意改变。
@@ -405,3 +414,43 @@ FastAPI OpenAPI 是 API 机器单一来源，生成 TypeScript 类型和客户�
 ## 20. 当前恢复状态切片
 
 `GET /recovery/status` 已提供只读恢复诊断摘要：检测活动会话、暂停主线和到期复测，优先返回恢复上下文或记录中断原因的下一步；它明确返回 `task_debt_created=false`，不把缺课机械转换为待办债务。前端今日页在需要恢复时展示该摘要。恢复原因持久化、诊断题和原子应用重排仍使用第 10 节后续接口完成。
+
+## 21. 当前课程包学习交付切片
+
+2026-07-31 已在现有稳定路径下补齐课程包驱动的课时和测验接口：
+
+```text
+POST /study-sessions/{session_id}/stages/{stage}/complete
+POST /assessment-items/{assessment_item_id}/attempts
+```
+
+- `POST /study-sessions` 对课程包 lesson 返回当前阶段、阶段清单、安全资源、公开测验配置和本会话最近结果；
+- 阶段完成接口只接受当前阶段；前序阶段、必做题结果和最终反思长度不满足时返回稳定的 409 错误，不推进任务；
+- 测验作答必须绑定活动会话和当前阶段；选择题返回 `correct|incorrect` 与公开反馈，开放题返回 `submitted`，不会声称自动判对；
+- 完成最终反思后，服务写入掌握证据、完成 lesson task，并按课程包定义安排延迟复测；
+- 课程包 lab 继续使用第 12 节的 workspace/snapshot/test-run 路径；普通 lab definition 响应不返回 starter 路径、测试路径、命令、评分器正文或绝对路径。
+
+OpenAPI 已重新生成。当前实现只覆盖 U0 所需的受审查题型和阶段，不把任意课程 YAML 当作可执行程序。
+
+## 22. 当前本地教材与学习笔记切片
+
+2026-07-31 补齐第 11 节的本地资料接口，并增加记录页所需的教材列表：
+
+```text
+GET   /user-documents?query=&course_id=
+POST  /user-documents/import-jobs
+GET   /user-documents/{document_id}
+GET   /user-documents/{document_id}/locators?query=&offset=&limit=
+GET   /learning-notes?course_id=
+POST  /learning-notes
+PATCH /learning-notes/{note_id}
+```
+
+- 教材导入只接受 `user_document` 一次性 `file_handle_id`，允许 `.pdf|.md|.txt`；源文件变化、重复消费、损坏 PDF、非 UTF-8 文本和大小上限错误均拒绝；
+- 导入响应只返回 opaque ID、标题、MIME、SHA-256、大小、索引状态和课程关联，不返回绝对路径、核心相对路径或文件记录 ID；
+- locator 只返回页/章节/行范围、片段正文和片段哈希；默认分页 100 条、单次最多 200 条，带检索词时最多返回 50 个命中；
+- 教材查询只在本机数据库中搜索标题、文件显示名和已提取片段；不会联网、抓取网页或把内容交给 AI；
+- 学习笔记以 Markdown 原文保存；`PATCH` 必须带 `expected_version`，过期写入返回 409，正文不会被当作 HTML 执行；
+- 当前云端发送清单尚未接入教材/笔记选择器，因此本切片只声明本地保存、定位和检索完成，不声称已发送给真实 Provider。
+
+OpenAPI 已重新生成。本切片新增稳定错误族 `DOCUMENT_*` 与 `LEARNING_NOTE_*`，错误正文不包含源文件绝对路径。

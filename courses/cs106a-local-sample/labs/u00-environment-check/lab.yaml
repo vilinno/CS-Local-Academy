@@ -23,9 +23,11 @@ labs:
         executable: "python"
         args:
           - "-m"
-          - "pytest"
-          - "-q"
+          - "unittest"
+          - "discover"
+          - "-s"
           - "tests"
+          - "-v"
     limits:
       cpu: 1.0
       memory_mb: 256

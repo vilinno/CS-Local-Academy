@@ -45,10 +45,10 @@ powershell -ExecutionPolicy Bypass -File scripts\windows_installer_smoke.ps1
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\windows_cross_version_upgrade.ps1 `
-  -PreviousInstaller <旧安装包路径> `
-  -CurrentInstaller <新安装包路径> `
-  -ExpectedPreviousRevision 0005_course_package_lifecycle `
-  -ExpectedCurrentRevision 0006_notebook_recovery_reports
+  -PreviousInstaller <0007安装包路径> `
+  -CurrentInstaller <0008安装包路径> `
+  -ExpectedPreviousRevision 0007_course_learning_delivery `
+  -ExpectedCurrentRevision 0008_local_materials_notes
 ```
 
 脚本拒绝相同路径或相同 SHA-256 的两个产物；在两个独立随机临时目录中完成旧版启动、新版覆盖安装、Alembic 跨版本迁移、SQLite integrity/foreign key、核心 profile 计数、外部数据标记保留、进程生命周期和卸载验证。它不会读写正式用户数据。

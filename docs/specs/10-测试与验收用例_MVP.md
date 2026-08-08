@@ -7,7 +7,7 @@
 > reviewers：开发前一致性自审（2026-07-17）  
 > approved_at：2026-07-24
 > upstream_versions：PRD-001 v1.1.0；TECH-001 至 PLAN-001  
-> last_reviewed_at：2026-07-24
+> last_reviewed_at：2026-07-31
 
 ## 1. 目的
 
@@ -154,7 +154,26 @@ python scripts/docker_lab_m4_harness.py
 
 锁定并打包 `courses/cs106a-local-sample` → Tauri 选择 `.academy-course` → WebView 只取得一次性 `file_handle_id` → 教学核心执行 ZIP 安全、Schema、YAML、ID、CourseRef、内容哈希和 lock hash 校验 → 归档写入课程包数据目录 → 数据库登记为 `Validated`。同一句柄重复消费必须失败；直接执行授权必须失败；四项信任确认缺一必须失败。完整确认后进入 `Trusted`，独立策略审计通过后进入 `Executable` 并建立课程索引；创建 Trial 时固定 package/lock/grader/environment，Activate 后进入 `Active`。
 
-当前样例只覆盖 U0 单课时和环境微实验。它证明制作、锁定、导入、信任、执行审计和固定版本 Trial 边界，不代表正式 U0—U9、课程包自定义 Runner 或真实试学已经完成。
+激活后必须按课程包顺序完成：
+
+1. 提取阶段留下独立判断；
+2. 教学阶段展示本地原创导读和 `link_only` 外链索引；
+3. 练习阶段对单选、多选做确定性判定，对开放题只记录提交；
+4. 不满足必做题或反思长度时阻止推进；
+5. 完成反思后生成两天后复测；
+6. 创建课程包实验工作区时只出现 starter，不出现测试目录；
+7. starter 在锁定镜像中失败，参考实现通过，实际 Runner digest 与 package lock 一致。
+
+自动化入口：
+
+```powershell
+python -m pytest -q
+python scripts/docker_course_u0_harness.py
+```
+
+浏览器验收还应检查阶段正文、题目反馈、复测计数和课程包实验选择器真实渲染，且控制台无错误。当前样例仍只覆盖 U0 单课时和环境微实验；自动化和浏览器代走不能冒充项目所有者的真实试学，也不代表正式 U0—U9、protected bundle lease 或四周使用 Gate 已完成。
+
+Windows 工程回归还要使用两个不同 SHA-256 的安装包验证 `0006_notebook_recovery_reports → 0007_course_learning_delivery`，并检查 SQLite integrity、foreign key、profile 计数、外部数据标记、进程生命周期和卸载保留。
 
 ### E2E-LOCAL-05 Windows 工程发布链
 
@@ -184,6 +203,33 @@ powershell -ExecutionPolicy Bypass -File scripts\windows_cross_version_upgrade.p
 ```
 
 该场景证明工程与确定性恢复切片，不替代 Candidate 的一次真实中断恢复和四周使用证据。
+
+### E2E-LOCAL-07 本地教材、定位检索与学习笔记
+
+Tauri 选择 PDF/Markdown/纯文本 → Core 注册一次性 `user_document` handle → 教学核心复制到本地严格数据区并计算文件 SHA-256 → PDF 按页、Markdown 按章节、纯文本按行范围建立定位片段 → 普通 API 不返回绝对路径或核心相对路径 → 记录页用正文关键词检索并显示命中片段 → 创建课程关联 Markdown 学习笔记 → 使用正确版本更新成功、过期版本更新被拒。
+
+随后创建核心备份并执行隔离恢复验证：教材原文件必须出现在 manifest 中，`file_records` 大小/哈希与 `user_documents` 引用一致；篡改备份中的教材后恢复验证必须失败。空 PDF 可以保存为 `text_unavailable`，损坏/密码 PDF、非 UTF-8 文本和重复消费 handle 必须 fail closed。
+
+自动化入口：
+
+```powershell
+python -m pytest -q tests/integration/test_materials.py
+```
+
+浏览器验收路径为“记录 → 教材正文检索 → 查看定位片段 → 新建笔记 → 重新打开并更新”，同时检查错误覆盖层、控制台告警和 1024 px 最小桌面宽度。本场景不把本地资料功能描述为真实云 Provider 已接入。
+
+### E2E-LOCAL-08 课程包真实学习证据链审计
+
+运行 `python scripts/course_cli.py audit-learning <dir>`，对 `completion.required_units` 中的每个单元验证目标引用、`retrieval → instruction → practice → reflection` 顺序、每个必需阶段的非空教材/练习证据、必做且可确定性判定的练习、真实反思材料、延迟复测，以及核心单元的 starter、可见测试、受限 runner 和资源限制。将课程包删除阶段证据、练习、反思或延迟复测后，审计必须失败；用 `pack --learning-gate` 打包同样必须失败。
+
+自动化入口：
+
+```powershell
+python -m pytest -q tests/unit/test_course_cli.py
+python scripts/course_cli.py audit-learning courses/cs106a-local-sample
+```
+
+该门只证明课程包具备可执行学习结构，不替代项目所有者真实试学，也不把单元数量不足误报为完整课程。
 
 ### E2E-01 首次试学
 

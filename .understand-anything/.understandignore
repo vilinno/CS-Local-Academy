@@ -1,0 +1,23 @@
+# .understandignore —— 代码库分析排除规则
+# 语法与 .gitignore 相同；测试、脚本和正式文档均保留在分析范围内。
+
+# 本地运行数据、缓存和工具私有目录
+.academy-data/
+.agents/
+data/
+
+# 本地环境与编辑器目录
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# 生成物；源契约仍纳入分析
+packages/contracts/generated/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/.tauri/
+
+# 本轮复审产物不反向进入代码知识图谱
+reviews/
+
